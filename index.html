@@ -230,6 +230,7 @@
   body[data-frame="neon"] .msg .avatar,body[data-frame="neon"] .pface .pf-av{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 16px rgba(127,216,232,.85),0 0 26px rgba(195,182,255,.5);}
   body[data-frame="double"] .msg .avatar,body[data-frame="double"] .pface .pf-av{outline:2px solid var(--av-border,#fff);outline-offset:3px;}
   .av-size-val{font-size:.66em;color:var(--ink-soft);font-weight:800;margin-left:8px;}
+  .ver{font-size:.52em;font-weight:800;background:rgba(255,255,255,.9);color:#8f8fa6;padding:2px 7px;border-radius:9px;align-self:flex-start;margin-top:3px;box-shadow:var(--shadow-soft);letter-spacing:.3px;}
   .fab.i4{background:linear-gradient(135deg,#8de0b6,#7fd8e8);}
   .brand-txt .title{cursor:pointer;}
   .brand-txt .title::after{content:" ▾";opacity:.5;font-size:.8em;}
@@ -327,6 +328,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
+    <span class="ver" id="verTag">v?</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -431,7 +433,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 29 · full lorebooks reach the AI</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">?</span> · tap to confirm updates</span></div>
     </div>
   </div>
 </aside>
@@ -526,6 +528,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
+  const BUILD="30";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1732,6 +1735,8 @@
   /* ---------- init ---------- */
   load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); renderChat(); renderChatList(); updateDemoBanner();
   // if a thread is active, make sure reply target valid
+  { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
+  setTimeout(()=>{ try{ toast("✅ SodaPop updated · Build "+BUILD); }catch(e){} }, 500);
   if(cur()) renderWhoRow();
 })();
 </script>
