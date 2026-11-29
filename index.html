@@ -60,7 +60,7 @@
   .col{display:flex;flex-direction:column;min-width:0;}
   .msg.user .col{align-items:flex-end;}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
-  .who-av{width:22px;height:22px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
+  .who-av{width:clamp(20px,calc(var(--av-size,44px)*0.7),54px);height:clamp(20px,calc(var(--av-size,44px)*0.7),54px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(11px,calc(var(--av-size,44px)*0.3),20px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
   .bubble{padding:14px 20px;border-radius:var(--msg-radius,20px);box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:1.55;font-size:1.02em;}
   .msg.char .bubble{background:var(--bubble-char-bg,#fff);border-bottom-left-radius:8px;color:var(--ink);border:2px solid transparent;}
@@ -413,7 +413,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 19 · avatars in header, wider bubbles</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 20 · avatar size affects header avatars</span></div>
     </div>
   </div>
 </aside>
