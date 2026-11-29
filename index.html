@@ -208,6 +208,7 @@
       </div>
     </div>
     <button class="icon-btn" id="regenBtn" aria-label="Regenerate last">↻</button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
   <div id="demoBanner" style="display:none;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(90deg,#fff3d6,#ffe3f1);font-size:.66em;color:#7a5a2a;border-bottom:1px solid rgba(255,255,255,.6);flex:0 0 auto;">
@@ -241,6 +242,7 @@
   </div>
   <div class="drawer-body">
     <div data-panel="chats">
+      <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -300,6 +302,7 @@
     <div class="field" id="baseField" style="display:none;"><label>Base URL (OpenAI-compatible)</label><input id="setBase" placeholder="https://api.openai.com/v1"></div>
     <div class="field"><label>Text model</label><input id="setModel" placeholder="deepseek-chat"></div>
     <div class="field"><label>Image model (profile pictures — OpenAI only)</label><input id="setImageModel" placeholder="gpt-image-1"></div>
+    <div class="row" style="margin-bottom:8px;"><button class="btn-ghost" id="settingsTest" style="flex:1;background:linear-gradient(135deg,#c3b6ff,#7fd8e8);color:#fff;">🔌 Test connection</button></div>
     <div class="row"><button class="btn-ghost" id="settingsCancel">Close</button><button class="btn-primary" id="settingsSave">Save</button></div>
   </div>
 </div>
@@ -447,6 +450,7 @@
   function scrollBottom(){ requestAnimationFrame(()=>{ const c=$("#chat"); c.scrollTop=c.scrollHeight; }); }
 
   function msgEl(th,m,isLast){
+    if(m.warn){ const w=document.createElement("div"); w.className="narration"; w.style.background="rgba(255,224,224,.75)"; w.style.borderLeftColor="#e58a8a"; const lb=document.createElement("span"); lb.className="nlabel"; lb.style.color="#c96a6a"; lb.textContent="⚠️ Connection"; w.appendChild(lb); w.appendChild(document.createTextNode(" "+m.text)); return w; }
     const isUser=m.role==="user";
     // user action in asterisks => narration
     if(isUser && m.text.trim().length>2 && m.text.trim()[0]==="*" && m.text.trim().slice(-1)==="*" && (m.text.match(/\*/g)||[]).length===2){
@@ -542,6 +546,10 @@
     const n = sorted.length<=2 ? sorted.length : Math.min(2, sorted.length);
     return sorted.slice(0,n);
   }
+  function connHelp(err){
+    const m=(err&&err.message)||"unknown error";
+    return "Couldn't reach the AI ("+m+"). This is a network / CORS / key problem — NOT your story. Check: (1) the site is hosted, not opened as a file; (2) your key is correct in ⚙️ Settings; (3) tap 🔌 Test connection there. Your chats are safe.";
+  }
   async function answer(th,userText){
     const targets=pickTargets(th);
     busy=true;
@@ -561,6 +569,10 @@
         th.updatedAt=Date.now(); save(); renderChat();
       }catch(err){
         hideTyping();
+        if(state.ui.provider!=="demo" && state.ui.key){
+          th.messages.push({role:"ai",speaker:"System",warn:true,text:connHelp(err),id:uid("msg"),ts:Date.now()}); save(); renderChat();
+          toast("⚠️ AI call failed — see the note in chat"); break;
+        }
         const reply= responder.name==="Narrator"? narratorDemo(th,ctxText) : demoReply(who,ctxText,th);
         th.messages.push({role:"ai",text:reply,speaker:responder.name,id:uid("msg"),ts:Date.now()}); save(); renderChat();
       }
@@ -580,7 +592,10 @@
       if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,r.kind==="narrator"?{name:"Narrator"}:v,prevUser?prevUser.text:""); }
       else { await wait(700+Math.random()*700); reply=r.kind==="narrator"?narratorDemo(th,prevUser?prevUser.text:""):demoReply(v,prevUser?prevUser.text:"",th); }
       hideTyping(); th.messages.splice(idx,0,{role:"ai",text:reply,speaker:targetMsg.speaker,id:uid("msg"),ts:Date.now()}); save(); renderChat();
-    }catch(e){ hideTyping(); th.messages.splice(idx,0,{role:"ai",text:demoReply(v,prevUser?prevUser.text:"",th),speaker:targetMsg.speaker,id:uid("msg"),ts:Date.now()}); save(); renderChat(); }
+    }catch(e){ hideTyping();
+      if(state.ui.provider!=="demo" && state.ui.key){ th.messages.splice(idx,0,{role:"ai",speaker:"System",warn:true,text:connHelp(e),id:uid("msg"),ts:Date.now()}); save(); renderChat(); toast("⚠️ AI call failed — see the note"); }
+      else { th.messages.splice(idx,0,{role:"ai",text:demoReply(v,prevUser?prevUser.text:"",th),speaker:targetMsg.speaker,id:uid("msg"),ts:Date.now()}); save(); renderChat(); }
+    }
     busy=false;
   }
   function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
@@ -643,6 +658,7 @@
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const loreAll=(th.lore||[]).filter(l=>l.enabled!==false && l.text).slice(0,20).map(l=>"["+l.title+"] "+l.text).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
+    if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
     const open=openingScene(th);
     if(open)p+="\n\n=== OPENING / FIRST MESSAGE — where the story begins; stay strictly consistent with it ===\n"+open;
@@ -655,6 +671,8 @@
     p+="\n- RESPECT EVERY CHARACTER'S ROLE. Antagonists and characters marked [NOT in the current scene] are threats working from a distance — they do NOT casually chat with or directly confront "+uname+" unless the scene explicitly puts them face to face. The abusive father, traffickers, rival idols etc. must stay off-screen unless the story brings them in.";
     p+="\n- Follow the STORY RULES and LORE exactly (including slow-burn/timeline). Do not rush or force romance or intimacy the rules forbid.";
     p+="\n- Continue directly from the most recent messages and the opening. Do NOT reset the scene, change setting, skip time, or invent unrelated events or characters.";
+    const recentLines=(th.messages||[]).slice(-4).map(mm=>((mm.speaker||mm.role||"")+": "+(mm.text||""))).join("\n");
+    if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1044,10 +1062,23 @@
     if(p==="deepseek" && !/^deepseek/i.test(v)) $("#setModel").value="";
     if(p==="openai" && !/^(gpt|o\d|chatgpt)/i.test(v)) $("#setModel").value="";
   }
+  if(!document.getElementById("settingsBtn")){ const _sb=document.createElement("button"); _sb.id="settingsBtn"; _sb.style.display="none"; document.body.appendChild(_sb); }
   $("#settingsBtn").onclick=()=>{ $("#setProvider").value=state.ui.provider||"demo"; $("#setKey").value=state.ui.key||""; $("#setModel").value=state.ui.model||""; $("#setImageModel").value=state.ui.imageModel||"gpt-image-1"; $("#setBase").value=state.ui.baseUrl||""; syncSettingsFields(); $("#settingsModal").classList.add("show"); };
   $("#setProvider").onchange=syncSettingsFields;
   $("#settingsCancel").onclick=()=>$("#settingsModal").classList.remove("show");
   $("#settingsSave").onclick=()=>{ state.ui.provider=$("#setProvider").value; state.ui.key=$("#setKey").value.trim(); state.ui.model=$("#setModel").value.trim(); state.ui.imageModel=$("#setImageModel").value.trim()||"gpt-image-1"; state.ui.baseUrl=$("#setBase").value.trim(); save(); $("#settingsModal").classList.remove("show"); toast(state.ui.provider==="demo"?"Demo mode on 🫧":("Brain connected: "+(textConfig()?textConfig().model:""))); updateDemoBanner(); };
+  $("#settingsTest").onclick=async()=>{
+    const btn=$("#settingsTest"), o=btn.textContent; btn.textContent="⏳ Testing…"; btn.disabled=true;
+    const sv={p:state.ui.provider,k:state.ui.key,m:state.ui.model,b:state.ui.baseUrl};
+    state.ui.provider=$("#setProvider").value; state.ui.key=$("#setKey").value.trim(); state.ui.model=$("#setModel").value.trim(); state.ui.baseUrl=$("#setBase").value.trim();
+    try{
+      if(state.ui.provider==="demo"){ toast("Demo mode — pick DeepSeek or OpenAI to test."); }
+      else { const cfg=textConfig(); const r=await apiChat([{role:"user",content:"Reply with exactly: OK"}],0.1); toast("✅ Connected! "+cfg.model+" replied: "+String(r).slice(0,40)); }
+    }catch(e){ toast("❌ Failed: "+((e&&e.message)||e)); }
+    state.ui.provider=sv.p; state.ui.key=sv.k; state.ui.model=sv.m; state.ui.baseUrl=sv.b;
+    btn.textContent=o; btn.disabled=false;
+  };
+  const _bb=document.getElementById("brainBtn"); if(_bb) _bb.onclick=()=>$("#settingsBtn").click();
   $("#demoBannerBtn").onclick=()=>$("#settingsBtn").click();
   $("#demoBannerX").onclick=()=>{ bannerDismissed=true; updateDemoBanner(); };
 
