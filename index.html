@@ -431,7 +431,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 28 · reliable lore + preview what AI sees</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 29 · full lorebooks reach the AI</span></div>
     </div>
   </div>
 </aside>
@@ -1051,7 +1051,7 @@
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,160); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const loreSel=selectLore(th);
-    const loreAll=loreSel.map(l=>"["+l.title+"] "+String(l.text).slice(0,680)).join("\n");
+    const loreAll=loreSel.map(l=>"["+l.title+"] "+String(l.text).slice(0,1200)).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
@@ -1620,7 +1620,7 @@
     if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder;
     system+=contentRules(th.general);
     system+=coreRecap(th.general);
-    const lore=selectLore(th).map(l=>"["+l.title+"] "+String(l.text).slice(0,680)).join("\n");
+    const lore=selectLore(th).map(l=>"["+l.title+"] "+String(l.text).slice(0,1200)).join("\n");
     if(lore) system+="\nWorld lore:\n"+lore;
     const recent=th.messages.slice(-12).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
     const messages=recent.concat([{role:"user",content:"Now write the next message. Direction from the author: "+brief}]);
