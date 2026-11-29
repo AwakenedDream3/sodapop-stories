@@ -430,7 +430,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 26 · cast=main, npcs=secondary</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 27 · story premise kept in focus</span></div>
     </div>
   </div>
 </aside>
@@ -995,6 +995,14 @@
     t+=" Swearing: "+(g.allowSwearing===false?"avoid profanity, keep language clean and in-character.":"allowed — let characters swear naturally when it fits the moment.");
     return "\nContent: "+t;
   }
+  function coreRecap(g){ g=g||{}; const d=String(g.description||""); let out="";
+    if(d) out+="\n\n=== CORE PREMISE — ALWAYS REMEMBER (never contradict) ===\n"+d.slice(0,600);
+    const probe=(d+" "+(g.reminder||"")).toLowerCase();
+    if(/idol|celebrity|famous|public image|dating ban|comeback|k-pop|sasaeng|scandal|fans\b|boy group|girl group/.test(probe)){
+      out+="\nThese characters are FAMOUS IDOLS / public figures under a strict image & dating ban. In EVERY reply keep that real: they must protect their image and HIDE this private life from fans, sasaengs, cameras, media, staff and their company — any leak could end careers. They never behave like ordinary people with nothing at stake; secrecy and the risk of being caught are always present.";
+    }
+    return out;
+  }
   function buildSystem(th,responder){
     const g=th.general||{}; const R=responder.ref||responder||{}; const whoName=responder.name||R.name||"the character"; let p="";
     const u0=activeUser(th); const uname=(u0&&u0.chatName)||"the user";
@@ -1015,7 +1023,9 @@
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,160); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,160); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
-    const loreAll=(th.lore||[]).filter(l=>l.enabled!==false && l.text).slice(0,20).map(l=>"["+l.title+"] "+l.text).join("\n");
+    const _lore=(th.lore||[]).filter(l=>l.enabled!==false && l.text);
+    const _loreSorted=[..._lore].sort((a,b)=>(b.always?1:0)-(a.always?1:0));
+    const loreAll=_loreSorted.slice(0,12).map(l=>"["+l.title+"] "+String(l.text).slice(0,700)).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
@@ -1030,6 +1040,7 @@
     p+="\n- RESPECT EVERY CHARACTER'S ROLE. Antagonists and characters marked [NOT in the current scene] are threats working from a distance — they do NOT casually chat with or directly confront "+uname+" unless the scene explicitly puts them face to face. The abusive father, traffickers, rival idols etc. must stay off-screen unless the story brings them in.";
     p+="\n- Follow the STORY RULES and LORE exactly (including slow-burn/timeline). Do not rush or force romance or intimacy the rules forbid.";
     p+="\n- Continue directly from the most recent messages and the opening. Do NOT reset the scene, change setting, skip time, or invent unrelated events or characters.";
+    p+=coreRecap(g);
     const recentLines=(th.messages||[]).slice(-4).map(mm=>((mm.speaker||mm.role||"")+": "+(mm.text||""))).join("\n");
     if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
     p+="\nRespond now, in character as "+whoName+".";
@@ -1582,6 +1593,7 @@
     if(th.general&&th.general.description) system+="\nScene: "+th.general.description;
     if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder;
     system+=contentRules(th.general);
+    system+=coreRecap(th.general);
     const lore=(th.lore||[]).filter(l=>l.enabled!==false&&l.text).slice(0,8).map(l=>"["+l.title+"] "+l.text).join("\n");
     if(lore) system+="\nWorld lore:\n"+lore;
     const recent=th.messages.slice(-12).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
