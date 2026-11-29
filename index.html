@@ -391,6 +391,7 @@
     <div data-panel="chats">
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
+      <div class="btn-row"><button class="btn soft" id="previewBtn">🔍 Preview what the AI sees</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -430,10 +431,18 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 27 · story premise kept in focus</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 28 · reliable lore + preview what AI sees</span></div>
     </div>
   </div>
 </aside>
+
+<div class="modal" id="previewModal">
+  <div class="sheet"><h3>🔍 What the AI sees</h3>
+    <div class="hint" style="margin-bottom:10px;">This is the exact instruction text sent to the AI for this chat's next reply — premise, rules, importance, and the lore books loaded. If a lorebook is missing here, the AI isn't seeing it.</div>
+    <textarea id="previewText" readonly style="width:100%;height:46vh;font:inherit;font-size:.66em;line-height:1.5;border:2px solid rgba(210,220,240,.8);border-radius:14px;padding:12px;background:#fff;white-space:pre-wrap;"></textarea>
+    <div class="row"><button class="btn-ghost" id="previewClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
 
 <div class="modal" id="galleryModal">
   <div class="sheet"><h3>🖼️ Cast Gallery</h3>
@@ -937,6 +946,13 @@
     const r=$("#chatTitle").getBoundingClientRect(); pop.style.minWidth="220px"; pop.style.maxHeight="60vh"; pop.style.overflowY="auto"; pop.classList.add("show");
     pop.style.left=Math.max(6,Math.min(r.left, window.innerWidth-240))+"px"; pop.style.top=(r.bottom+6)+"px";
   }
+  function previewAI(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    let t; try{ t=pickTargets(th)[0]||{name:"Narrator",kind:"narrator"}; }catch(e){ t={name:"Narrator",kind:"narrator"}; }
+    let txt; try{ txt=buildSystem(th,t); }catch(e){ txt="(error building prompt: "+e.message+")"; }
+    const ta=$("#previewText"); if(ta) ta.value="Replying as: "+(t.name||"?")+"\n\n"+txt;
+    $("#previewModal").classList.add("show");
+  }
   function openGallery(){
     const th=cur(); if(!th){ toast("Open a chat first"); return; }
     const grid=$("#galleryGrid"); grid.innerHTML="";
@@ -1003,6 +1019,17 @@
     }
     return out;
   }
+  function selectLore(th){
+    const lore=(th.lore||[]).filter(l=>l.enabled!==false && l.text);
+    const recent=(th.messages||[]).slice(-6).map(m=>(m.text||"")).join(" ").toLowerCase();
+    const isAlways=(l)=> l.always===true || String(l.priority)==="100";
+    const always=lore.filter(isAlways);
+    const rest=lore.filter(l=>!isAlways(l));
+    const hits=rest.filter(l=>{ const kws=String(l.keywords||"").toLowerCase().split(/[,;]+/).map(s=>s.trim()).filter(s=>s.length>2); return kws.some(k=>recent.includes(k)); });
+    const seen={}; const out=[];
+    [...always, ...hits.slice(0,8)].forEach(l=>{ const key=l.id||l.title; if(!seen[key]){ seen[key]=1; out.push(l); } });
+    return out;
+  }
   function buildSystem(th,responder){
     const g=th.general||{}; const R=responder.ref||responder||{}; const whoName=responder.name||R.name||"the character"; let p="";
     const u0=activeUser(th); const uname=(u0&&u0.chatName)||"the user";
@@ -1023,9 +1050,8 @@
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,160); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,160); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
-    const _lore=(th.lore||[]).filter(l=>l.enabled!==false && l.text);
-    const _loreSorted=[..._lore].sort((a,b)=>(b.always?1:0)-(a.always?1:0));
-    const loreAll=_loreSorted.slice(0,12).map(l=>"["+l.title+"] "+String(l.text).slice(0,700)).join("\n");
+    const loreSel=selectLore(th);
+    const loreAll=loreSel.map(l=>"["+l.title+"] "+String(l.text).slice(0,680)).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
@@ -1594,7 +1620,7 @@
     if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder;
     system+=contentRules(th.general);
     system+=coreRecap(th.general);
-    const lore=(th.lore||[]).filter(l=>l.enabled!==false&&l.text).slice(0,8).map(l=>"["+l.title+"] "+l.text).join("\n");
+    const lore=selectLore(th).map(l=>"["+l.title+"] "+String(l.text).slice(0,680)).join("\n");
     if(lore) system+="\nWorld lore:\n"+lore;
     const recent=th.messages.slice(-12).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
     const messages=recent.concat([{role:"user",content:"Now write the next message. Direction from the author: "+brief}]);
@@ -1695,6 +1721,7 @@
   function rsScene(){ const th=cur(); if(!th) return; if(!confirm("Clear this chat and start the scene over from the beginning?")) return; th.messages=[]; th.updatedAt=Date.now(); save(); renderChat(); toast("Scene restarted ⟲"); }
   const _rtb=$("#restartBtn"); if(_rtb) _rtb.onclick=openRestart; $("#fabRestart").onclick=openRestart; $("#fabContinue").onclick=continueScene;
   $("#galClose").onclick=()=>$("#galleryModal").classList.remove("show");
+  { const _pv=document.getElementById("previewBtn"); if(_pv) _pv.onclick=previewAI; const _pc=document.getElementById("previewClose"); if(_pc) _pc.onclick=()=>$("#previewModal").classList.remove("show"); }
   { const _g=document.getElementById("galleryBtn"); if(_g) _g.onclick=openGallery; }
   { const _ct=document.getElementById("chatTitle"); if(_ct) _ct.onclick=(e)=>{ e.stopPropagation(); const p=$("#storySwitch"); if(p.classList.contains("show")) p.classList.remove("show"); else openStorySwitch(); }; } const _cov=$("#coverCard"); if(_cov) _cov.onclick=()=>{ loadSceneSetup(); openDrawer(); switchTab("setup"); };
   $("#rsCancel").onclick=()=>$("#restartModal").classList.remove("show");
