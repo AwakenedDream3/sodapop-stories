@@ -43,12 +43,13 @@
   .brand-txt .title{font-weight:800;font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .brand-txt .status{font-size:.64em;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
 
-  .chat{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:16px 14px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;background-image:var(--wallpaper,none);background-size:var(--wallpaper-size,auto);background-attachment:local;}
+  .chat{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:16px 10px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;background-image:var(--wallpaper,none);background-size:var(--wallpaper-size,auto);background-attachment:local;}
   .chat::-webkit-scrollbar{width:10px;}
   .chat::-webkit-scrollbar-thumb{background:rgba(180,200,230,.6);border-radius:20px;}
 
   /* messages */
-  .msg{display:flex;gap:10px;max-width:92%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
+  .msg{display:flex;gap:0;max-width:95%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
+  .msg.char{max-width:97%;} .msg.user{max-width:88%;}
   @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
   .msg.char{align-self:flex-start;}
   .msg.user{align-self:flex-end;flex-direction:row-reverse;}
@@ -58,7 +59,9 @@
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .col{display:flex;flex-direction:column;min-width:0;}
   .msg.user .col{align-items:flex-end;}
-  .who{font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 6px 3px;}
+  .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
+  .who-av{width:22px;height:22px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
+  .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
   .bubble{padding:14px 20px;border-radius:var(--msg-radius,20px);box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:1.55;font-size:1.02em;}
   .msg.char .bubble{background:var(--bubble-char-bg,#fff);border-bottom-left-radius:8px;color:var(--ink);border:2px solid transparent;}
   .msg.char.stackTop .bubble{border-top-left-radius:6px;}
@@ -410,7 +413,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 18 · bigger bubbles + cute tails</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 19 · avatars in header, wider bubbles</span></div>
     </div>
   </div>
 </aside>
@@ -651,6 +654,7 @@
   function daySep(ts){ const d=document.createElement("div"); d.className="daysep"; d.textContent=dayLabel(ts); return d; }
   function reactionRow(m){ const keys=Object.keys(m.reactions||{}); if(!keys.length) return null; const row=document.createElement("div"); row.className="reacts";
     keys.forEach(k=>{ const c=document.createElement("span"); c.className="react-chip"+(m.reactions[k]?" mine":""); c.textContent=k; c.onclick=(e)=>{ e.stopPropagation(); toggleReaction(m,k); }; row.appendChild(c); }); return row; }
+  function innerAv(v){ const a=(v&&v.avatar)||""; return /^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" onerror="this.remove()">':'<span>'+esc(a||initials(v&&v.name))+'</span>'; }
   function msgEl(th,m,isLast,o){
     o=o||{};
     if(m.warn){ const w=document.createElement("div"); w.className="narration"; w.style.background="rgba(255,224,224,.75)"; w.style.borderLeftColor="#e58a8a"; const lb=document.createElement("span"); lb.className="nlabel"; lb.style.color="#c96a6a"; lb.textContent="⚠️ Connection"; w.appendChild(lb); w.appendChild(document.createTextNode(" "+m.text)); return w; }
@@ -692,11 +696,8 @@
       return wrap;
     }
     const v=r.v||{name:r.name,avatar:"",bubble:null};
-    if(!o.stackTop){ const avEl=document.createElement("div"); avEl.className="avatar"; avEl.style.background=v.color||""; const a=v.avatar||"";
-      avEl.innerHTML=/^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" alt="" onerror="this.remove()">':'<span>'+esc(a||initials(v.name))+'</span>'; wrap.appendChild(avEl); }
-    else { const sp=document.createElement("div"); sp.className="spacer"; wrap.appendChild(sp); }
     const col=document.createElement("div"); col.className="col";
-    if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.textContent=v.name||r.name; col.appendChild(who); }
+    if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span class="who-av">'+innerAv(v)+'</span><span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
     const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v);
     if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
@@ -718,12 +719,10 @@
 
   function showTyping(v){
     const wrap=document.createElement("div"); wrap.className="msg char typing"; wrap.id="typingRow";
-    const avEl=document.createElement("div"); avEl.className="avatar"; avEl.style.background=(v&&v.color)||"";
-    const a=(v&&v.avatar)||""; avEl.innerHTML=/^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" alt="" onerror="this.remove()">':'<span>'+esc(a||initials(v&&v.name))+'</span>';
     const col=document.createElement("div"); col.className="col";
-    if(v&&v.name){ const who=document.createElement("div"); who.className="who"; who.textContent=v.name; col.appendChild(who); }
+    if(v&&v.name){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span class="who-av">'+innerAv(v)+'</span><span>'+esc(v.name)+'</span>'; col.appendChild(who); }
     const bub=document.createElement("div"); bub.className="bubble"; bub.innerHTML="<span></span><span></span><span></span>";
-    col.appendChild(bub); wrap.appendChild(avEl); wrap.appendChild(col); $("#chat").appendChild(wrap);
+    col.appendChild(bub); wrap.appendChild(col); $("#chat").appendChild(wrap);
     if(v&&v.name){ const cs=$("#chatStatus"); if(cs) cs.textContent=v.name+" is typing…"; }
     scrollBottom();
   }
