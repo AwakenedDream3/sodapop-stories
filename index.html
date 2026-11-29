@@ -60,7 +60,7 @@
   .col{display:flex;flex-direction:column;min-width:0;}
   .msg.user .col{align-items:flex-end;}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
-  .who-av{width:clamp(20px,calc(var(--av-size,44px)*0.7),54px);height:clamp(20px,calc(var(--av-size,44px)*0.7),54px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(11px,calc(var(--av-size,44px)*0.3),20px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
+  .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
   .bubble{padding:14px 20px;border-radius:var(--msg-radius,20px);box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:1.55;font-size:1.02em;}
   .msg.char .bubble{background:var(--bubble-char-bg,#fff);border-bottom-left-radius:8px;color:var(--ink);border:2px solid transparent;}
@@ -235,9 +235,12 @@
   .msg{margin-top:7px;}
   .msg.stackTop{margin-top:1px;}
   /* tails */
-  .msg.tail .bubble::after{content:"";position:absolute;bottom:3px;width:15px;height:15px;background:var(--tail,#fff);border-radius:5px;transform:rotate(45deg);}
-  .msg.char.tail .bubble::after{left:-6px;border-top-left-radius:1px;}
-  .msg.user.tail .bubble::after{right:-6px;border-top-right-radius:1px;}
+  .msg.tail .bubble::after{content:"";position:absolute;bottom:-7px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.95), var(--tail,#fff) 64%);box-shadow:0 2px 6px rgba(140,150,190,.22);}
+  .msg.tail .bubble::before{content:"";position:absolute;bottom:-3px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), var(--tail,#fff) 66%);}
+  .msg.char.tail .bubble::after{left:1px;}
+  .msg.char.tail .bubble::before{left:17px;}
+  .msg.user.tail .bubble::after{right:1px;}
+  .msg.user.tail .bubble::before{right:17px;}
   /* grouping: rounded corners + spacing */
   .msg.char.stackMid .bubble{border-top-left-radius:6px;}
   .msg.char.stackBot .bubble{border-top-left-radius:6px;}
@@ -376,6 +379,7 @@
   <div class="drawer-body">
     <div data-panel="chats">
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
+      <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -400,7 +404,7 @@
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
-      <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="96" step="2" value="48"></div>
+      <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
       <div class="field"><label>Avatar shape</label><select id="avShape"><option value="50">Circle</option><option value="38">Rounded square</option><option value="22">Soft square</option><option value="8">Square</option></select></div>
       <div class="field"><label>Avatar border width</label><input type="range" id="avBorderW" min="0" max="6" step="1" value="2"></div>
       <div class="field"><label>Avatar border color</label><input type="color" id="avBorderColor" class="swatch" value="#ffffff"></div>
@@ -413,7 +417,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 20 · avatar size affects header avatars</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 22 · content &amp; swearing controls wired</span></div>
     </div>
   </div>
 </aside>
@@ -881,6 +885,13 @@
     const g=th.general||{};
     return g.greeting||g.description||"";
   }
+  function contentRules(g){ g=g||{}; const s=g.spiceLevel||"Mild"; let t;
+    if(s==="Explicit") t="Explicit — when the story calls for it, write mature, sensual, explicit content including sex and strong language, in the story's tone and with consent.";
+    else if(s==="Suggestive") t="Suggestive — build sensual tension and implication, but fade to black at explicit sexual acts.";
+    else t="Mild — keep it romantic and tender; no explicit sexual content.";
+    t+=" Swearing: "+(g.allowSwearing===false?"avoid profanity, keep language clean and in-character.":"allowed — let characters swear naturally when it fits the moment.");
+    return "\nContent: "+t;
+  }
   function buildSystem(th,responder){
     const g=th.general||{}; const R=responder.ref||responder||{}; const whoName=responder.name||R.name||"the character"; let p="";
     const u0=activeUser(th); const uname=(u0&&u0.chatName)||"the user";
@@ -896,7 +907,7 @@
     if(g.description)p+="\n\nSTORY PREMISE: "+g.description;
     if(g.reminder)p+="\n\nIMPORTANT STORY RULES: "+g.reminder;
     if(g.narrativeStyle==="Custom"&&g.narrativeCustom)p+="\nNarration style: "+g.narrativeCustom;
-    if(g.spiceLevel)p+="\nContent level: "+g.spiceLevel+".";
+    p+=contentRules(g);
     const roles=[];
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,160); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,160); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
@@ -1228,7 +1239,7 @@
     {key:"general.reminder",label:"Reminder / instructions to the AI",type:"textarea"},
     {key:"general.narrativeStyle",label:"Narrative style",type:"select",options:["Default","Novel","Custom"]},
     {key:"general.narrativeCustom",label:"Custom narration style",type:"textarea"},
-    {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Explicit"]},
+    {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Suggestive","Explicit"]},
     {key:"general.replyLen",label:"Reply length",type:"select",options:["Balanced","Long & detailed"]},
     {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"}
   ];
@@ -1395,6 +1406,7 @@
     btn.textContent=o; btn.disabled=false;
   };
   const _bb=document.getElementById("brainBtn"); if(_bb) _bb.onclick=()=>$("#settingsBtn").click();
+  const _csb=document.getElementById("chatSettingsBtn"); if(_csb) _csb.onclick=()=>{ if(!cur()){ toast("Open a chat first"); return; } openDetails(cur()); };
   $("#demoBannerBtn").onclick=()=>$("#settingsBtn").click();
   $("#demoBannerX").onclick=()=>{ bannerDismissed=true; updateDemoBanner(); };
 
@@ -1458,7 +1470,7 @@
     }
     if(th.general&&th.general.description) system+="\nScene: "+th.general.description;
     if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder;
-    if(th.general&&th.general.spiceLevel) system+="\nContent level: "+th.general.spiceLevel+".";
+    system+=contentRules(th.general);
     const lore=(th.lore||[]).filter(l=>l.enabled!==false&&l.text).slice(0,8).map(l=>"["+l.title+"] "+l.text).join("\n");
     if(lore) system+="\nWorld lore:\n"+lore;
     const recent=th.messages.slice(-12).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
@@ -1528,7 +1540,7 @@
     let system="You are helping a user who is STUCK on what to write in an interactive roleplay chat. Suggest 4 DIFFERENT ways the USER's character ("+ (u&&u.chatName?u.chatName:"the user") +") could respond next. Mix it up: one question, one emotional reaction, one physical action in *asterisks*, and one bold or surprising line. First person, natural texting, each under 180 characters. Output ONLY the 4 options, each on its own new line, no numbering, no quotes.";
     if(u&&u.context) system+="\nUser character context: "+u.context;
     if(th.general&&th.general.description) system+="\nScene: "+th.general.description;
-    if(th.general&&th.general.spiceLevel) system+="\nContent level: "+th.general.spiceLevel+".";
+    system+=contentRules(th.general);
     const lore=(th.lore||[]).filter(l=>l.enabled!==false&&l.text).slice(0,6).map(l=>l.text).join(" ");
     if(lore) system+="\nLore: "+lore;
     const recent=th.messages.slice(-8).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
