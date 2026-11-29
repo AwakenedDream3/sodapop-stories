@@ -230,6 +230,15 @@
   body[data-frame="neon"] .msg .avatar,body[data-frame="neon"] .pface .pf-av{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 16px rgba(127,216,232,.85),0 0 26px rgba(195,182,255,.5);}
   body[data-frame="double"] .msg .avatar,body[data-frame="double"] .pface .pf-av{outline:2px solid var(--av-border,#fff);outline-offset:3px;}
   .av-size-val{font-size:.66em;color:var(--ink-soft);font-weight:800;margin-left:8px;}
+  .fab.i4{background:linear-gradient(135deg,#8de0b6,#7fd8e8);}
+  .brand-txt .title{cursor:pointer;}
+  .brand-txt .title::after{content:" ▾";opacity:.5;font-size:.8em;}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;}
+  .gal-card{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;}
+  .gal-card .gav{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:30px;font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);border:3px solid #fff;}
+  .gal-card .gav img{width:100%;height:100%;object-fit:cover;}
+  .gal-card .gn{font-size:.68em;font-weight:800;line-height:1.1;}
+  .gal-card .gr{font-size:.56em;color:var(--ink-soft);}
 
   /* ===== messaging app look ===== */
   .msg{margin-top:7px;}
@@ -342,6 +351,7 @@
   <div class="fabrow" id="fabs" style="display:none;">
     <button class="fab i1" id="fabIdeas" aria-label="Ideas" title="Give me ideas">💡</button>
     <button class="fab i2" id="fabWrite" aria-label="Write my message" title="Write it for me">✍️</button>
+    <button class="fab i4" id="fabContinue" aria-label="Continue" title="Continue the scene ▶">▶</button>
     <button class="fab i3" id="fabRestart" aria-label="Restart" title="Restart / rewind">⟲</button>
   </div>
 
@@ -362,6 +372,7 @@
   </div>
   <div class="pop-over" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
   <div class="pop-over react-pop" id="reactPop"></div>
+  <div class="pop-over" id="storySwitch"></div>
 </div>
 
 <div class="overlay" id="overlay"></div>
@@ -385,11 +396,13 @@
       <div id="chatList"></div>
     </div>
     <div data-panel="cast" style="display:none;">
-      <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button></div>
+      <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button><button class="btn soft" id="galleryBtn">🖼️ Gallery</button></div>
+      <div class="hint" style="margin:2px 4px 8px;">⭐ <b>Cast = MAIN characters</b> — they reply most. Use ⇄ to move someone to NPCs.</div>
       <div id="castList"></div>
     </div>
     <div data-panel="npcs" style="display:none;">
       <div class="btn-row"><button class="btn alt" id="newNpcBtn">＋ New NPC</button></div>
+      <div class="hint" style="margin:2px 4px 8px;">👥 <b>NPCs = SECONDARY characters</b> — they reply less. Use ⇄ to make someone a main (Cast).</div>
       <div id="npcList"></div>
     </div>
     <div data-panel="lore" style="display:none;">
@@ -417,10 +430,17 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 22 · content &amp; swearing controls wired</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 26 · cast=main, npcs=secondary</span></div>
     </div>
   </div>
 </aside>
+
+<div class="modal" id="galleryModal">
+  <div class="sheet"><h3>🖼️ Cast Gallery</h3>
+    <div id="galleryGrid" class="gal-grid"></div>
+    <div class="row"><button class="btn-ghost" id="galClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
 
 <!-- generic form modal -->
 <div class="modal" id="formModal">
@@ -522,11 +542,11 @@
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
     appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",
-    enabled:c.enabled!==false, scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
+    enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
     appearance:n.appearance||"",personality:n.personality||"",description:n.description||"",priority:n.priority!=null?n.priority:"50",
-    enabled:n.enabled!==false,always:n.always!==false, scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
+    enabled:n.enabled!==false,always:n.always!==false, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
   function normLore(l){ l=l||{}; return {id:l.id||uid("l"),title:l.title||"Lore",keywords:l.keywords||"",text:l.text||"",priority:l.priority!=null?l.priority:"50",
     scanDepth:l.scanDepth!=null?l.scanDepth:"4",enabled:l.enabled!==false,always:l.always!==false,semantic:!!l.semantic,noChain:!!l.noChain}; }
   function normThread(t){
@@ -659,6 +679,35 @@
   function reactionRow(m){ const keys=Object.keys(m.reactions||{}); if(!keys.length) return null; const row=document.createElement("div"); row.className="reacts";
     keys.forEach(k=>{ const c=document.createElement("span"); c.className="react-chip"+(m.reactions[k]?" mine":""); c.textContent=k; c.onclick=(e)=>{ e.stopPropagation(); toggleReaction(m,k); }; row.appendChild(c); }); return row; }
   function innerAv(v){ const a=(v&&v.avatar)||""; return /^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" onerror="this.remove()">':'<span>'+esc(a||initials(v&&v.name))+'</span>'; }
+  function aliasIndex(th){
+    const idx={};
+    const add=(name)=>{ if(!name) return; const full=String(name);
+      const variants=new Set([full, full.replace(/\([^)]*\)/g,"").trim()]);
+      const pm=full.match(/\(([^)]*)\)/); if(pm) variants.add(pm[1].trim());
+      const nop=full.replace(/\([^)]*\)/g,"").trim(); const words=nop.split(/\s+/); if(words.length) variants.add(words[words.length-1]);
+      variants.forEach(v=>{ if(v&&v.length>1){ const k=v.toLowerCase(); if(!(k in idx)) idx[k]=full; } }); };
+    (th.cast||[]).forEach(c=>add(c.name)); (th.npcs||[]).forEach(n=>add(n.name));
+    idx["narrator"]="Narrator"; idx["narration"]="Narrator";
+    return idx;
+  }
+  // Split an AI reply that contains "Name: line" blocks into separate messages with correct speakers/avatars
+  function splitReply(th, raw, fallback){
+    let text=String(raw==null?"":raw).replace(/\r/g,"");
+    if(!text.trim()) return [{speaker:fallback,text:text}];
+    const idx=aliasIndex(th);
+    const nameRe=/^\s*(?:\*\*|\*)?([A-Za-z][A-Za-z0-9'’.\- ()]{0,42}?)(?:\*\*|\*)?\s*:\s*(?:\*\*)?\s*/;
+    const lines=text.split("\n"); const segs=[]; let cur=null;
+    for(const line of lines){
+      const m=line.match(nameRe); let matched=null, content=line;
+      if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key]){ matched=idx[key]; content=line.replace(nameRe,""); } }
+      if(matched){ if(cur) segs.push(cur); cur={speaker:matched,text:content}; }
+      else { if(!cur) cur={speaker:fallback,text:line}; else cur.text+=(cur.text?"\n":"")+line; }
+    }
+    if(cur) segs.push(cur);
+    let out=segs.map(s=>({speaker:s.speaker,text:String(s.text).trim()})).filter(s=>s.text.length>0);
+    if(!out.length) out=[{speaker:fallback,text:text.trim()}];
+    return out;
+  }
   function msgEl(th,m,isLast,o){
     o=o||{};
     if(m.warn){ const w=document.createElement("div"); w.className="narration"; w.style.background="rgba(255,224,224,.75)"; w.style.borderLeftColor="#e58a8a"; const lb=document.createElement("span"); lb.className="nlabel"; lb.style.color="#c96a6a"; lb.textContent="⚠️ Connection"; w.appendChild(lb); w.appendChild(document.createTextNode(" "+m.text)); return w; }
@@ -694,6 +743,7 @@
       const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI);
       const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
       const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
+      const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
       col.appendChild(acts);
       wrap.appendChild(col);
       bub.onclick=()=>wrap.classList.toggle("act");
@@ -712,6 +762,7 @@
     const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI);
     const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
     const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
+      const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
     col.appendChild(acts);
     if(!o.nextSame){ const time=document.createElement("div"); time.className="time"; time.textContent=fmtTime(m.ts); col.appendChild(time); }
     if(isLast && !isUser){ const rg=document.createElement("button"); rg.className="regen"; rg.textContent="↻ another reply"; rg.onclick=()=>regen(m); col.appendChild(rg); }
@@ -734,7 +785,7 @@
   function toggleReaction(m,e){ if(!m.reactions) m.reactions={}; if(m.reactions[e]) delete m.reactions[e]; else m.reactions[e]=true; save(); renderChat(); }
   function openReact(anchor,m){ const pop=$("#reactPop"); pop.innerHTML=""; ["❤️","😂","😮","😢","👍","🔥"].forEach(em=>{ const b=document.createElement("button"); b.textContent=em; b.onclick=(ev)=>{ev.stopPropagation(); toggleReaction(m,em); closePops(); }; pop.appendChild(b); }); posPop(pop,anchor); pop.classList.add("show"); }
   function posPop(pop,anchor){ const r=anchor.getBoundingClientRect(); pop.classList.add("show"); const pw=Math.min(pop.offsetWidth||210,window.innerWidth-16); let left=Math.min(r.left, window.innerWidth-pw-8); let top=r.top- (pop.offsetHeight||46) -6; if(top<8) top=r.bottom+6; pop.style.left=Math.max(6,left)+"px"; pop.style.top=Math.max(6,top)+"px"; }
-  function closePops(){ ["#attachMenu","#emojiPicker","#reactPop"].forEach(s=>{ const el=document.querySelector(s); if(el) el.classList.remove("show"); }); }
+  function closePops(){ ["#attachMenu","#emojiPicker","#reactPop","#storySwitch"].forEach(s=>{ const el=document.querySelector(s); if(el) el.classList.remove("show"); }); }
   function startReply(m){ pendingReply={name:renderNameOf(m),text:(m.text||(m.image?"[photo]":"")).slice(0,120)}; const rb=$("#replyBar"); $("#replyName").textContent=pendingReply.name; $("#replyText").textContent=pendingReply.text; rb.style.display="flex"; $("#input").focus(); }
   function renderNameOf(m){ if(m.role==="user"){ const u=activeUser(cur()); return u?u.chatName:"You"; } const r=resolve(cur(),m.speaker); return r.v?r.v.name:(m.speaker||"them"); }
   function clearReply(){ pendingReply=null; const rb=$("#replyBar"); if(rb) rb.style.display="none"; }
@@ -781,8 +832,11 @@
   }
   function playPop(){ if(state.ui.sound===false) return; try{ const ac=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); const o=ac.createOscillator(),g=ac.createGain(); o.type="sine"; o.frequency.setValueAtTime(520,ac.currentTime); o.frequency.exponentialRampToValueAtTime(880,ac.currentTime+0.08); g.gain.setValueAtTime(0.0001,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.12,ac.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.17);}catch(e){} }
   function isAntag(c){ const t=((c&&(c.note||c.description||""))+" "+(c&&c.personality||"")+" "+(c&&c.description||"")).toLowerCase(); return /antagonist|villain|enemy|trafficker|cruel|abusive|kidnap|monstrous/.test(t); }
-  function buildSpeakers(th){ const out=[]; (th.cast||[]).forEach(c=>{ if(c.enabled!==false && c.scene!==false) out.push({name:c.name,kind:"cast",ref:c}); }); (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && n.scene!==false) out.push({name:n.name,kind:"npc",ref:n}); }); return out; }
+  function buildSpeakers(th){ const out=[]; (th.cast||[]).forEach(c=>{ if(c.enabled!==false && c.scene!==false) out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); }); (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && n.scene!==false) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); }); return out; }
   function findAny(th,name){ const c=(th.cast||[]).find(x=>x.name===name); if(c) return {name:c.name,kind:"cast",ref:c}; const n=(th.npcs||[]).find(x=>x.name===name); if(n) return {name:n.name,kind:"npc",ref:n}; return null; }
+    function impWeight(x){ return x==="mute"?0:(x==="secondary"?2:7); }
+  function impBadge(x){ return x==="secondary"?"\u2b50":(x==="mute"?"\ud83d\udd07":"\u2b50\u2b50"); }
+  function cycleImp(x){ return x==="main"?"secondary":(x==="secondary"?"mute":"main"); }
   function pickTargets(th){
     const rt=th._replyTo||"group";
     if(rt==="narrator") return [{name:"Narrator",kind:"narrator"}];
@@ -790,10 +844,15 @@
     if(rt!=="auto" && rt!=="group"){ const s=findAny(th,rt); return s?[s]:(speakers[0]||[{name:"Narrator",kind:"narrator"}]); }
     if(!speakers.length) return [{name:"Narrator",kind:"narrator"}];
     const lastBy={}; th.messages.forEach((m,i)=>{ lastBy[m.speaker]=i; });
-    const sorted=speakers.slice().sort((a,b)=>(lastBy[a.name]!=null?lastBy[a.name]:-1)-(lastBy[b.name]!=null?lastBy[b.name]:-1));
-    if(rt==="auto") return [sorted[0]];
-    const n = sorted.length<=2 ? sorted.length : Math.min(2, sorted.length);
-    return sorted.slice(0,n);
+    const N=th.messages.length;
+    // weight by importance (main 7, secondary 2, mute 0) + small recency boost so mains rotate fairly
+    let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=((s.kind==="cast")?7:2)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
+    if(!cand.length) cand=speakers.map(s=>({s,w:1})); // all muted -> everyone equal fallback
+    if(!cand.length) return [{name:"Narrator",kind:"narrator"}];
+    if(rt==="auto"){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0) return [cand[i].s]; } return [cand[cand.length-1].s]; }
+    const n=Math.min(2, cand.length); const picked=[];
+    for(let k=0;k<n;k++){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; let idx=cand.length-1; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0){ idx=i; break; } } picked.push(cand[idx].s); cand.splice(idx,1); }
+    return picked;
   }
   function connHelp(err){
     const m=(err&&err.message)||"unknown error";
@@ -814,7 +873,7 @@
         if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,responder,userText); }
         else { await wait(600+Math.min(1800,ctxText.length*24)+Math.random()*400); reply= responder.name==="Narrator"? narratorDemo(th,ctxText) : demoReply(who,ctxText,th); }
         hideTyping();
-        th.messages.push({role:"ai",text:reply,speaker:responder.name,id:uid("msg"),ts:Date.now()});
+        splitReply(th,reply,responder.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}));
         th.updatedAt=Date.now(); save(); renderChat();
       }catch(err){
         hideTyping();
@@ -823,11 +882,14 @@
           toast("⚠️ AI call failed — see the note in chat"); break;
         }
         const reply= responder.name==="Narrator"? narratorDemo(th,ctxText) : demoReply(who,ctxText,th);
-        th.messages.push({role:"ai",text:reply,speaker:responder.name,id:uid("msg"),ts:Date.now()}); save(); renderChat();
+        splitReply(th,reply,responder.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()})); save(); renderChat();
       }
       if(targets.length>1 && ti<targets.length-1) await wait(320);
     }
     busy=false;
+  }
+  function insertSplit(idx, segs, fallbackSpeaker){
+    const th=cur(); segs.forEach((s,k)=> th.messages.splice(idx+k,0,{role:"ai",text:s.text,speaker:s.speaker||fallbackSpeaker,id:uid("msg"),ts:Date.now()}));
   }
   async function regen(targetMsg){
     if(busy) return; const th=cur(); if(!th) return;
@@ -840,12 +902,53 @@
       let reply;
       if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,r.kind==="narrator"?{name:"Narrator"}:v,prevUser?prevUser.text:""); }
       else { await wait(700+Math.random()*700); reply=r.kind==="narrator"?narratorDemo(th,prevUser?prevUser.text:""):demoReply(v,prevUser?prevUser.text:"",th); }
-      hideTyping(); th.messages.splice(idx,0,{role:"ai",text:reply,speaker:targetMsg.speaker,id:uid("msg"),ts:Date.now()}); save(); renderChat();
+      hideTyping(); insertSplit(idx, splitReply(th,reply,targetMsg.speaker), targetMsg.speaker); save(); renderChat();
     }catch(e){ hideTyping();
       if(state.ui.provider!=="demo" && state.ui.key){ th.messages.splice(idx,0,{role:"ai",speaker:"System",warn:true,text:connHelp(e),id:uid("msg"),ts:Date.now()}); save(); renderChat(); toast("⚠️ AI call failed — see the note"); }
-      else { th.messages.splice(idx,0,{role:"ai",text:demoReply(v,prevUser?prevUser.text:"",th),speaker:targetMsg.speaker,id:uid("msg"),ts:Date.now()}); save(); renderChat(); }
+      else { insertSplit(idx, splitReply(th,demoReply(v,prevUser?prevUser.text:"",th),targetMsg.speaker), targetMsg.speaker); save(); renderChat(); }
     }
     busy=false;
+  }
+  async function continueScene(){
+    if(busy){ toast("hold on a sec…"); return; } const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const target=pickTargets(th)[0]||{name:"Narrator"}; const who=target.ref||target;
+    busy=true; showTyping(target.name==="Narrator"?null:who);
+    const extra="The author tapped Continue. Advance the story: write the next natural beat from your character — act, react, or speak to move the scene forward without waiting for the user. Do NOT write the user's character.";
+    try{
+      let reply;
+      if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th, target, "__CONTINUE__", extra); }
+      else { await wait(700+Math.random()*700); reply= target.name==="Narrator"? narratorDemo(th,"continue the scene") : demoReply(who,"continue",th); }
+      hideTyping();
+      splitReply(th,reply,target.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}));
+      th.updatedAt=Date.now(); save(); renderChat();
+    }catch(e){ hideTyping(); toast("Continue failed: "+((e&&e.message)||e)); }
+    busy=false;
+  }
+  function editMessage(m){ openForm("✎ Edit message",[{key:"text",label:"Message text (you can fix a line here)",type:"textarea"}],{text:m.text||""},(d)=>{ m.text=d.text; save(); renderChat(); }); }
+  function openStorySwitch(){
+    const pop=$("#storySwitch"); if(!pop) return; pop.innerHTML="";
+    if(!state.threads.length){ pop.innerHTML='<div class="attach-item">No chats yet</div>'; }
+    state.threads.slice().sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0))).forEach(t=>{
+      const it=document.createElement("div"); it.className="attach-item";
+      it.innerHTML='<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(t.id===state.activeId?"✓ ":"")+esc(t.title||"Untitled")+'</span>';
+      it.onclick=()=>{ state.activeId=t.id; save(); renderChat(); renderChatList(); closePops(); };
+      pop.appendChild(it);
+    });
+    const r=$("#chatTitle").getBoundingClientRect(); pop.style.minWidth="220px"; pop.style.maxHeight="60vh"; pop.style.overflowY="auto"; pop.classList.add("show");
+    pop.style.left=Math.max(6,Math.min(r.left, window.innerWidth-240))+"px"; pop.style.top=(r.bottom+6)+"px";
+  }
+  function openGallery(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const grid=$("#galleryGrid"); grid.innerHTML="";
+    const ppl=[]; (th.cast||[]).forEach(c=>ppl.push({c,kind:"Cast"})); (th.npcs||[]).forEach(c=>ppl.push({c,kind:"NPC"}));
+    if(!ppl.length){ grid.innerHTML='<div class="hint" style="padding:16px;">No characters yet — add some in Cast.</div>'; }
+    ppl.forEach(({c,kind})=>{ const d=document.createElement("div"); d.className="gal-card";
+      const g=document.createElement("div"); g.className="gav"; const a=c.avatar||"";
+      g.innerHTML=/^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" onerror="this.remove()">':'<span>'+esc(a||initials(c.name))+'</span>';
+      const n=document.createElement("div"); n.className="gn"; n.textContent=c.name;
+      const rr=document.createElement("div"); rr.className="gr"; rr.textContent=kind;
+      d.appendChild(g); d.appendChild(n); d.appendChild(rr); grid.appendChild(d); });
+    $("#galleryModal").classList.add("show");
   }
   function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
@@ -870,8 +973,8 @@
     if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j.error&&j.error.message)||""; }catch(e){} throw new Error(t||("HTTP "+res.status)); }
     const d=await res.json(); return d.choices[0].message.content.trim();
   }
-  async function realReply(th,responder,lastText){
-    const sys=buildSystem(th,responder);
+  async function realReply(th,responder,lastText,extraSys){
+    let sys=buildSystem(th,responder); if(extraSys) sys+="\n\n"+extraSys;
     const history=th.messages.slice(-20).map(m=>{
       if(m.role==="user") return {role:"user",content:m.text};
       if(/^narrator$/i.test(m.speaker||"")) return {role:"assistant",content:"[Narration] "+m.text};
@@ -1036,7 +1139,8 @@
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editCast(i);
       const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete "+c.name+"?")){ th.cast.splice(i,1); save(); renderCast(); renderChat(); } };
-      card.appendChild(info); card.appendChild(e); card.appendChild(d);
+      const mv=document.createElement("button"); mv.className="mini"; mv.textContent="⇄"; mv.title="Move to NPCs (secondary)"; mv.onclick=()=>moveCharToNpc(i);
+      card.appendChild(info); card.appendChild(mv); card.appendChild(e); card.appendChild(d);
       info.onclick=()=>editCast(i);
       box.appendChild(card);
     });
@@ -1053,7 +1157,8 @@
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editNpc(i);
       const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete "+n.name+"?")){ th.npcs.splice(i,1); save(); renderNpc(); } };
-      card.appendChild(info); card.appendChild(e); card.appendChild(d); info.onclick=()=>editNpc(i); box.appendChild(card);
+      const mv=document.createElement("button"); mv.className="mini"; mv.textContent="⇄"; mv.title="Move to Cast (main)"; mv.onclick=()=>moveNpcToCast(i);
+      card.appendChild(info); card.appendChild(e); card.appendChild(d); card.appendChild(mv); info.onclick=()=>editNpc(i); box.appendChild(card);
     });
   }
   function renderLore(){
@@ -1153,7 +1258,7 @@
       const lb=document.createElement("label"); lb.textContent=f.label; w.appendChild(lb);
       let inp;
       if(f.type==="textarea"){ inp=document.createElement("textarea"); inp.value=getP(formData,f.key)||""; inp.placeholder=f.ph||""; }
-      else if(f.type==="select"){ inp=document.createElement("select"); (f.options||[]).forEach(o=>{ const op=document.createElement("option"); op.value=o; op.textContent=o; if(String(getP(formData,f.key))===String(o)) op.selected=true; inp.appendChild(op); }); }
+      else if(f.type==="select"){ inp=document.createElement("select"); (f.options||[]).forEach(o=>{ const op=document.createElement("option"); op.value=o; op.textContent=o; if(String(getP(formData,f.key)||"").toLowerCase()===String(o).toLowerCase()) op.selected=true; inp.appendChild(op); }); }
       else { inp=document.createElement("input"); inp.type=f.type||"text"; inp.value=(getP(formData,f.key)!=null?getP(formData,f.key):""); inp.placeholder=f.ph||""; }
       inp.dataset.key=f.key; inp.dataset.type=f.type||"text";
       w.appendChild(inp); box.appendChild(w);
@@ -1190,8 +1295,14 @@
     {key:"scene",label:"In the scene (can reply)",type:"checkbox"},
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
-  function editCast(i){ const th=cur(); let c=i==null?normChar({}):JSON.parse(JSON.stringify(th.cast[i])); if(!c.bubble) c.bubble={mode:"custom",c1:"#ffffff",c2:"#ffffff",text:"#3a3a4a",border:"transparent",glow:""};
-    openForm(i==null?"New character":"Edit "+(th.cast[i].name||"character"),castSpec,c,(data)=>{ data.bubble=data.bubble||{}; data.bubble.mode="custom";
+  function moveCharToNpc(i){ const th=cur(); if(!th) return; const c=th.cast[i]; if(!c) return;
+    const n=normNpc({id:c.id,name:c.name,avatar:c.avatar,appearance:c.appearance,personality:c.personality,description:c.note,enabled:c.enabled,always:false,scene:c.scene,importance:"secondary",bubble:c.bubble});
+    th.cast.splice(i,1); th.npcs.push(n); save(); renderCast(); renderNpc(); renderChat(); toast("Moved to NPCs (secondary) 🡒"); }
+  function moveNpcToCast(i){ const th=cur(); if(!th) return; const n=th.npcs[i]; if(!n) return;
+    const c=normChar({id:n.id,name:n.name,avatar:n.avatar,color:"#ffb3d9",appearance:n.appearance,personality:n.personality,example:"",note:n.description,enabled:n.enabled,scene:n.scene,importance:"main",bubble:n.bubble});
+    th.npcs.splice(i,1); th.cast.push(c); save(); renderCast(); renderNpc(); renderChat(); toast("Moved to Cast (main) ⭐"); }
+  function editCast(i){ const th=cur(); let c=i==null?Object.assign(normChar({}),{importance:"main"}):JSON.parse(JSON.stringify(th.cast[i])); if(!c.bubble) c.bubble={mode:"custom",c1:"#ffffff",c2:"#ffffff",text:"#3a3a4a",border:"transparent",glow:""};
+    openForm(i==null?"New character":"Edit "+(th.cast[i].name||"character"),castSpec,c,(data)=>{ data.bubble=data.bubble||{}; data.bubble.mode="custom"; data.importance=String(data.importance||(c.importance||"main")).toLowerCase();
       if(i==null) th.cast.push(normChar(data)); else th.cast[i]=normChar(Object.assign({id:th.cast[i].id},data)); save(); renderCast(); renderChat(); renderWhoRow(); toast("Saved ✨"); }); }
 
   const npcSpec=[
@@ -1209,7 +1320,7 @@
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
   function editNpc(i){ const th=cur(); const n=i==null?normNpc({}):JSON.parse(JSON.stringify(th.npcs[i]));
-    openForm(i==null?"New NPC":"Edit "+(th.npcs[i].name||"NPC"),npcSpec,n,(data)=>{ if(i==null) th.npcs.push(normNpc(data)); else th.npcs[i]=normNpc(Object.assign({id:th.npcs[i].id},data)); save(); renderNpc(); toast("Saved ✨"); }); }
+    openForm(i==null?"New NPC":"Edit "+(th.npcs[i].name||"NPC"),npcSpec,n,(data)=>{ data.importance=String(data.importance||(n.importance||"main")).toLowerCase(); if(i==null) th.npcs.push(normNpc(data)); else th.npcs[i]=normNpc(Object.assign({id:th.npcs[i].id},data)); save(); renderNpc(); toast("Saved ✨"); }); }
 
   const loreSpec=[
     {key:"title",label:"Title",type:"text"},
@@ -1570,7 +1681,10 @@
   function rsRedo(){ const th=cur(); if(!th) return; const last=[...th.messages].reverse().find(m=>m.role==="ai" && !m.warn); if(!last){ toast("No reply to redo yet"); return; } regen(last); }
   function rsUndo(){ const th=cur(); if(!th) return; let lastUser=-1; for(let k=th.messages.length-1;k>=0;k--){ if(th.messages[k].role==="user"){ lastUser=k; break; } } if(lastUser<0){ toast("Nothing to undo"); return; } th.messages=th.messages.slice(0,lastUser); th.updatedAt=Date.now(); save(); renderChat(); toast("Undid last exchange ↩"); }
   function rsScene(){ const th=cur(); if(!th) return; if(!confirm("Clear this chat and start the scene over from the beginning?")) return; th.messages=[]; th.updatedAt=Date.now(); save(); renderChat(); toast("Scene restarted ⟲"); }
-  const _rtb=$("#restartBtn"); if(_rtb) _rtb.onclick=openRestart; $("#fabRestart").onclick=openRestart; const _cov=$("#coverCard"); if(_cov) _cov.onclick=()=>{ loadSceneSetup(); openDrawer(); switchTab("setup"); };
+  const _rtb=$("#restartBtn"); if(_rtb) _rtb.onclick=openRestart; $("#fabRestart").onclick=openRestart; $("#fabContinue").onclick=continueScene;
+  $("#galClose").onclick=()=>$("#galleryModal").classList.remove("show");
+  { const _g=document.getElementById("galleryBtn"); if(_g) _g.onclick=openGallery; }
+  { const _ct=document.getElementById("chatTitle"); if(_ct) _ct.onclick=(e)=>{ e.stopPropagation(); const p=$("#storySwitch"); if(p.classList.contains("show")) p.classList.remove("show"); else openStorySwitch(); }; } const _cov=$("#coverCard"); if(_cov) _cov.onclick=()=>{ loadSceneSetup(); openDrawer(); switchTab("setup"); };
   $("#rsCancel").onclick=()=>$("#restartModal").classList.remove("show");
   $("#rsRedo").onclick=()=>{ $("#restartModal").classList.remove("show"); rsRedo(); };
   $("#rsUndo").onclick=()=>{ $("#restartModal").classList.remove("show"); rsUndo(); };
