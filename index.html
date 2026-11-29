@@ -59,7 +59,7 @@
   .col{display:flex;flex-direction:column;min-width:0;}
   .msg.user .col{align-items:flex-end;}
   .who{font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 6px 3px;}
-  .bubble{padding:11px 16px;border-radius:var(--msg-radius,20px);box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;position:relative;}
+  .bubble{padding:14px 20px;border-radius:var(--msg-radius,20px);box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:1.55;font-size:1.02em;}
   .msg.char .bubble{background:var(--bubble-char-bg,#fff);border-bottom-left-radius:8px;color:var(--ink);border:2px solid transparent;}
   .msg.char.stackTop .bubble{border-top-left-radius:6px;}
   .msg.user.stackTop .bubble{border-top-right-radius:6px;}
@@ -229,13 +229,12 @@
   .av-size-val{font-size:.66em;color:var(--ink-soft);font-weight:800;margin-left:8px;}
 
   /* ===== messaging app look ===== */
-  .msg{margin-top:2px;}
-  .msg.stackTop{margin-top:0;}
+  .msg{margin-top:7px;}
+  .msg.stackTop{margin-top:1px;}
   /* tails */
-  .msg.tail .bubble::after{content:"";position:absolute;bottom:0;width:12px;height:12px;background:var(--tail,#fff);
-    -webkit-mask:radial-gradient(circle at 0 0,transparent 10px,#000 11px);mask:radial-gradient(circle at 0 0,transparent 10px,#000 11px);}
-  .msg.char.tail .bubble::after{left:-7px;-webkit-mask:radial-gradient(circle at 100% 0,transparent 10px,#000 11px);mask:radial-gradient(circle at 100% 0,transparent 10px,#000 11px);}
-  .msg.user.tail .bubble::after{right:-7px;-webkit-mask:radial-gradient(circle at 0 0,transparent 10px,#000 11px);mask:radial-gradient(circle at 0 0,transparent 10px,#000 11px);}
+  .msg.tail .bubble::after{content:"";position:absolute;bottom:3px;width:15px;height:15px;background:var(--tail,#fff);border-radius:5px;transform:rotate(45deg);}
+  .msg.char.tail .bubble::after{left:-6px;border-top-left-radius:1px;}
+  .msg.user.tail .bubble::after{right:-6px;border-top-right-radius:1px;}
   /* grouping: rounded corners + spacing */
   .msg.char.stackMid .bubble{border-top-left-radius:6px;}
   .msg.char.stackBot .bubble{border-top-left-radius:6px;}
@@ -411,7 +410,7 @@
       <div class="field"><label>Bubble colors</label><select id="bubThemeSel"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono (grey)</option></select></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 17 · messaging pack</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build 18 · bigger bubbles + cute tails</span></div>
     </div>
   </div>
 </aside>
@@ -669,7 +668,9 @@
     }
     const wrap=document.createElement("div");
     wrap.className="msg "+(isUser?"user":"char")+(o.stackTop?" stackTop":"")+(o.tail?" tail":"");
-    wrap.style.setProperty("--tail", isUser?"#e2eefc":"#ffffff");
+    const _tChar={soda:"#ffffff",mint:"#eafff5",lilac:"#f4efff",peach:"#fff2e9",mono:"#f2f3f6"}[state.ui.bubbleTheme||"soda"]||"#ffffff";
+    const _tUser={soda:"#dff1ff",mint:"#d2f7e9",lilac:"#e5dbff",peach:"#ffe2cc",mono:"#e3e7ef"}[state.ui.bubbleTheme||"soda"]||"#dff1ff";
+    wrap.style.setProperty("--tail", isUser?_tUser:_tChar);
     // click toggles action bar
     // build column
     if(isUser){
