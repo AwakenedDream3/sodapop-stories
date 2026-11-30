@@ -529,7 +529,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="34";
+  const BUILD="35";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1057,7 +1057,9 @@
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,110); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const loreSel=selectLore(th);
-    const loreAll=loreSel.slice(0,12).map(l=>"["+l.title+"] "+String(l.text).slice(0,440)).join("\n");
+    const _isAlw=(l)=> l.always===true || String(l.priority)==="100";
+    const _alw=loreSel.filter(_isAlw), _hk=loreSel.filter(l=>!_isAlw(l)).slice(0,5);
+    const loreAll=_alw.map(l=>"["+l.title+"] "+String(l.text).slice(0,1300)).concat(_hk.map(l=>"["+l.title+"] "+String(l.text).slice(0,600))).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
