@@ -528,7 +528,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="31";
+  const BUILD="32";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1607,9 +1607,9 @@
   async function cwRealWrite(brief,target,th){
     const u=activeUser(th);
     const name=(u&&u.chatName)?u.chatName:"the user's character";
-    let system="You are a ghostwriter for an interactive roleplay chat. You write ONLY ONE character: "+name+" — the USER's own character. NEVER write any other character's words, thoughts, feelings, or actions — not the idols, not the narrator, not anyone but "+name+"."+BSN;
-    system+="Write exactly ONE first-person message as "+name+", in "+name+"'s real voice — natural, the way they would actually text or act. Use *asterisks* for physical actions. Output ONLY the message text, with no name label, no quotation marks, and no commentary."+BSN;
-    system+="POV reminder: I / me / my = "+name+". Everyone else is he / she / they. You may describe what "+name+" sees or reacts to, but you must NOT speak or decide for anyone else."+BSN;
+    let system="You are a ghostwriter for an interactive roleplay chat. You write ONLY ONE character: "+name+" — the USER's own character. NEVER write any other character's words, thoughts, feelings, or actions — not the idols, not the narrator, not anyone but "+name+"."+"\n";
+    system+="Write exactly ONE first-person message as "+name+", in "+name+"'s real voice — natural, the way they would actually text or act. Use *asterisks* for physical actions. Output ONLY the message text, with no name label, no quotation marks, and no commentary."+"\n";
+    system+="POV reminder: I / me / my = "+name+". Everyone else is he / she / they. You may describe what "+name+" sees or reacts to, but you must NOT speak or decide for anyone else."+"\n";
     if(u&&u.context) system+="\nWHO "+name.toUpperCase()+" IS — always write in this exact voice and body:\n"+u.context+"\n";
     if(th.general&&th.general.description) system+="\nScene: "+th.general.description+"\n";
     if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder+"\n";
@@ -1684,8 +1684,8 @@
   async function ideasReal(th){
     const u=activeUser(th);
     const name=(u&&u.chatName)?u.chatName:"the user's character";
-    let system="You help a roleplayer who is STUCK on what to write next. Suggest 4 DIFFERENT things the PLAYER'S OWN character ("+name+") could send or do next. Every option is for "+name+" ONLY — never a line for any other character."+BSN;
-    system+="Mix it up: one question, one emotional reaction, one physical action in *asterisks*, and one bold or surprising line. First person as "+name+", natural texting, each under 180 characters. Output ONLY the 4 options, each on its own line, with no numbering, no quotation marks, and no names."+BSN;
+    let system="You help a roleplayer who is STUCK on what to write next. Suggest 4 DIFFERENT things the PLAYER'S OWN character ("+name+") could send or do next. Every option is for "+name+" ONLY — never a line for any other character."+"\n";
+    system+="Mix it up: one question, one emotional reaction, one physical action in *asterisks*, and one bold or surprising line. First person as "+name+", natural texting, each under 180 characters. Output ONLY the 4 options, each on its own line, with no numbering, no quotation marks, and no names."+"\n";
     if(u&&u.context) system+="\nWHO "+name.toUpperCase()+" IS — write in this exact voice:\n"+u.context+"\n";
     if(th.general&&th.general.description) system+="\nScene: "+th.general.description+"\n";
     system+=contentRules(th.general);
