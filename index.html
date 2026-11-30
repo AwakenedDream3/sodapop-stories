@@ -395,6 +395,8 @@
       <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
       <div class="btn-row"><button class="btn soft" id="previewBtn">🔍 Preview what the AI sees</button></div>
       <div class="btn-row"><button class="btn soft" id="memoryBtn" title="See and edit what the AI remembers about the plot">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn" title="Summarize older messages into memory now">🪄 Update</button></div>
+      <div class="btn-row"><button class="btn soft" id="beatsBtn" title="One-tap dramatic scene starters">🎬 Scene beats</button></div>
+      <div class="btn-row"><button class="btn soft" id="bondsBtn" title="See how close Hyeon is to each idol">💞 Bonds</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -497,6 +499,22 @@
   </div>
 </div>
 
+<div class="modal" id="beatsModal">
+  <div class="sheet"><h3>🎬 Scene beats</h3>
+    <div class="hint" style="margin-bottom:12px;">Stuck on what happens next? Tap a beat to drop it into your message — it's written as Hyeon, so you can send or tweak it.</div>
+    <div id="beatsList"></div>
+    <div class="row"><button class="btn-ghost" id="beatsClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="bondsModal">
+  <div class="sheet"><h3>💞 Bonds</h3>
+    <div class="hint" style="margin-bottom:12px;">How close each idol is to Hyeon right now. Tap − or + to nudge a bond (saved with this chat).</div>
+    <div id="bondsList"></div>
+    <div class="row"><button class="btn-ghost" id="bondsClose">Close</button></div>
+  </div>
+</div>
+
 <div class="modal" id="cowriterModal">
   <div class="sheet"><h3>✍️ Write my message</h3>
     <div class="hint" style="margin-bottom:10px;">Tell me roughly what you want to say or do — I'll write the full message for your character. The other characters reply on their own. 🫧</div>
@@ -529,7 +547,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="36";
+  const BUILD="39";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1062,10 +1080,20 @@
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,110); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
-    const loreSel=selectLore(th);
-    const _isAlw=(l)=> l.always===true || String(l.priority)==="100";
-    const _alw=loreSel.filter(_isAlw), _hk=loreSel.filter(l=>!_isAlw(l)).slice(0,5);
-    const loreAll=_alw.map(l=>"["+l.title+"] "+String(l.text).slice(0,1300)).concat(_hk.map(l=>"["+l.title+"] "+String(l.text).slice(0,600))).join("\n");
+    const _comOff=(th.general&&th.general.comedy)==="Off";
+    const _lorePool=(th.lore||[]).filter(l=>l.enabled!==false && l.text && !(_comOff&&(l.id==="l-comedy"||l.id==="l-runninggags")));
+    const _msgs=th.messages||[]; const _rstart=_msgs.length>1?1:0; const _recent=_msgs.slice(Math.max(_rstart,_msgs.length-8)).map(m=>String(m.text||"").slice(0,300)).join(" ").toLowerCase();
+    const _present=[]; (th.cast||[]).forEach(c=>{ if(c.scene!==false)_present.push(String(c.name||"").toLowerCase()); }); (th.npcs||[]).forEach(n=>{ if(n.scene!==false)_present.push(String(n.name||"").toLowerCase()); }); (th.messages||[]).slice(-8).forEach(m=>{ if(m.speaker)_present.push(String(m.speaker).toLowerCase()); });
+    const _kwScore=(l)=>{ const kws=String(l.keywords||"").toLowerCase().split(/[,;]+/).map(s=>s.trim()).filter(s=>s.length>2); let s=0; kws.forEach(k=>{ if(_recent.includes(k)) s++; }); return s; };
+    const _nameHit=(l)=>{ const kt=(String(l.keywords||"")+" "+String(l.title||"")).toLowerCase(); return _present.some(nm=>{ const f=nm.split(" ")[0]; return f.length>2 && kt.includes(f); }); };
+    let _core=_lorePool.filter(l=>l.core===true);
+    if(!_core.length) _core=_lorePool.filter(l=>l.always===true||String(l.priority)==="100");
+    const _opt=_lorePool.filter(l=>_core.indexOf(l)<0).map(l=>({l:l, s:_kwScore(l)*2+(_nameHit(l)?0.5:0)+((l.always===true||String(l.priority)==="100")?0.3:0)})).sort((x,y)=>y.s-x.s);
+    const _corePieces=_core.map(l=>"["+l.title+"] "+String(l.text).slice(0,1300));
+    let _budget=22000 - _corePieces.join("\n").length;
+    const _picked=[];
+    for(let _i=0;_i<_opt.length;_i++){ const _p="["+_opt[_i].l.title+"] "+String(_opt[_i].l.text).slice(0,900); if(_p.length<=_budget){ _picked.push(_p); _budget-=_p.length+1; } }
+    const loreAll=_corePieces.concat(_picked).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
@@ -1082,6 +1110,8 @@
     p+=coreRecap(g);
     const recentLines=(th.messages||[]).slice(-1).map(mm=>((mm.speaker||mm.role||"")+": "+String(mm.text||"").slice(0,320))).join("\n");
     if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
+    const _com=(th.general&&th.general.comedy)||"A lot";
+    p+="\nTONE: "+(_com==="Off"?"keep it serious, grounded and sincere — little to no comedy right now.":(_com==="Light"?"allow light, natural humor where it fits; don't force it.":"lean into comedy — frequent, lively humor and banter (but never over real trauma or a sincere beat)."));
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1436,6 +1466,7 @@
     {key:"general.narrativeCustom",label:"Custom narration style",type:"textarea"},
     {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Suggestive","Explicit"]},
     {key:"general.replyLen",label:"Reply length",type:"select",options:["Balanced","Long & detailed"]},
+    {key:"general.comedy",label:"Comedy level",type:"select",options:["A lot","Light","Off"]},
     {key:"general.groupReplies",label:"Group replies per turn (Group mode — how many characters chime in)",type:"select",options:["Auto (2-5)","2","3","4","5"]},
     {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"}
   ];
@@ -1546,6 +1577,8 @@
   $("#cwRewrite").onclick=cwGenerate;
   $("#cwSend").onclick=cwSend;
   const _ibb=$("#ideasBtn"); if(_ibb) _ibb.onclick=openIdeas; $("#fabIdeas").onclick=openIdeas;
+  { const _bb=$("#beatsBtn"); if(_bb) _bb.onclick=openBeats; const _bc=$("#beatsClose"); if(_bc) _bc.onclick=function(){ $("#beatsModal").classList.remove("show"); }; }
+  { const _bd=$("#bondsBtn"); if(_bd) _bd.onclick=openBonds; const _bdc=$("#bondsClose"); if(_bdc) _bdc.onclick=function(){ $("#bondsModal").classList.remove("show"); }; }
   $("#ideasMore").onclick=()=>{ const th=cur(); if(th) loadIdeas(th); };
   $("#ideasClose").onclick=()=>$("#ideasModal").classList.remove("show");
   $("#input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
@@ -1689,6 +1722,29 @@
   }
 
   /* ---------- ideas (for the main character only) ---------- */
+  const SCENE_BEATS=["*I let my sleeve slip, and someone sees my scars before I can hide them.*","*I shift into my black cat form and slip away before anyone can stop me.*","*Someone gets too close — my galaxy eyes flare, ears flatten, and I bare my fangs.*","*A cigarette gets snatched out of my hand by a seven-foot idol who is FURIOUS about it.*","*I catch Do-hyun pocketing something of mine and call him out.*","*A cut on my hand starts to bleed, and Tae-oh goes very, very still.*","*I walk in on the five arguing over whose spot is closest to me.*","*Jinhyuk is waiting at the end of the alley. This time I don't run.*","*The room goes quiet, and I say the true thing — that being what I am is what killed my mother.*","*I shift back from cat mid-nap and realize I've been cuddled all night — by Eunu.*","*A wave of fever and heat hits me out of nowhere and I don't understand what my body is doing.*","*I meet Old Nam at the scrap shop and finally ask him what I really am.*","*I come out in look 117 and dare any of them to say a word about it.*","*My dad's voice is in my head again — I flinch at nothing and pretend I didn't.*","*I come home to find a luxury scarf — or paints, or a ribbon — left at my door. Again.*","*I wake up shifted into a cat, tangled in someone's blanket, and I have NO idea how I got here.*","*One of them casually says something that sounds a lot like 'I love you,' then freezes.*","*I stub my tail on a doorframe in front of everyone and have to play it cool while my eyes water.*","*So-mi drags me out for one normal night and every idol in the city seems to notice.*","*A thunderclap hits and I'm back on that rooftop in my head — Kangmin's storm, my ears flat, my whole body locking up.*","*I catch Tae-oh looking at the little cut on my lip like he's starving, and he won't meet my eyes.*","*I tell Old Nam to stop talking in riddles and actually say what I am.*","*I walk out wearing something deliberately scandalous and dare anyone to comment — and they all fail.*"];
+  function openBonds(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const box=$("#bondsList"); if(box){ box.innerHTML="";
+      (th.cast||[]).forEach(function(c){
+        const v=Math.max(0,Math.min(10, Number(c.closeness)||0));
+        const rowEl=document.createElement("div"); rowEl.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #eee;";
+        const nm=document.createElement("div"); nm.style.cssText="flex:1;font-weight:600;"; nm.textContent=shortName(c.name);
+        const bar=document.createElement("div"); bar.style.cssText="flex:2;height:12px;background:#eee;border-radius:6px;overflow:hidden;";
+        const fill=document.createElement("div"); fill.style.cssText="height:100%;width:"+(v*10)+"%;background:linear-gradient(90deg,#8fb8e0,#f2a9c9);"; bar.appendChild(fill);
+        const minus=document.createElement("button"); minus.className="mini"; minus.textContent="−";
+        const plus=document.createElement("button"); plus.className="mini"; plus.textContent="+";
+        minus.onclick=function(){ c.closeness=Math.max(0,v-1); save(); openBonds(); };
+        plus.onclick=function(){ c.closeness=Math.min(10,v+1); save(); openBonds(); };
+        rowEl.appendChild(nm); rowEl.appendChild(bar); rowEl.appendChild(minus); rowEl.appendChild(plus); box.appendChild(rowEl);
+      });
+    }
+    $("#bondsModal").classList.add("show");
+  }
+  function openBeats(){
+    const box=$("#beatsList"); if(box){ box.innerHTML=""; SCENE_BEATS.forEach(function(b){ const d=document.createElement("div"); d.className="idea-card"; const body=document.createElement("div"); body.className="ic-body"; body.textContent=b; d.appendChild(body); d.onclick=function(){ const inp=$("#input"); if(inp){ inp.value=b; inp.focus(); inp.style.height="auto"; inp.style.height=Math.min(140, inp.scrollHeight)+"px"; } $("#beatsModal").classList.remove("show"); }; box.appendChild(d); }); }
+    $("#beatsModal").classList.add("show");
+  }
   async function openIdeas(){
     const th=cur(); if(!th){ toast("Open a chat first"); return; }
     const u=activeUser(th); $("#ideasWho").textContent=(u&&u.chatName)?u.chatName:"you";
