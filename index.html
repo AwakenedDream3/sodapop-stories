@@ -394,6 +394,7 @@
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
       <div class="btn-row"><button class="btn soft" id="previewBtn">🔍 Preview what the AI sees</button></div>
+      <div class="btn-row"><button class="btn soft" id="memoryBtn" title="See and edit what the AI remembers about the plot">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn" title="Summarize older messages into memory now">🪄 Update</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -528,7 +529,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="33";
+  const BUILD="34";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -574,7 +575,7 @@
     th.npcs=Array.isArray(t.npcs)?t.npcs.map(normNpc):[];
     th.lore=Array.isArray(t.lore)?t.lore.map(normLore):[];
     th.messages=Array.isArray(t.messages)?t.messages.filter(m=>m&&typeof m.text==="string"):[];
-    th.memory=t.memory||""; th.bookmarks=Array.isArray(t.bookmarks)?t.bookmarks:[];
+    th.memory=t.memory||""; th.memUpto=Math.max(0, Number(t.memUpto)||0); th.bookmarks=Array.isArray(t.bookmarks)?t.bookmarks:[];
     th.chatAvatar=t.chatAvatar||""; th.narratorAvatar=t.narratorAvatar||"";
     th._replyTo=t._replyTo||"group";
     return th;
@@ -899,6 +900,7 @@
       if(targets.length>1 && ti<targets.length-1) await wait(320);
     }
     busy=false;
+    try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
   }
   function insertSplit(idx, segs, fallbackSpeaker){
     const th=cur(); segs.forEach((s,k)=> th.messages.splice(idx+k,0,{role:"ai",text:s.text,speaker:s.speaker||fallbackSpeaker,id:uid("msg"),ts:Date.now()}));
@@ -1068,6 +1070,7 @@
     p+="\n- RESPECT EVERY CHARACTER'S ROLE. Antagonists and characters marked [NOT in the current scene] are threats working from a distance — they do NOT casually chat with or directly confront "+uname+" unless the scene explicitly puts them face to face. The abusive father, traffickers, rival idols etc. must stay off-screen unless the story brings them in.";
     p+="\n- Follow the STORY RULES and LORE exactly (including slow-burn/timeline). Do not rush or force romance or intimacy the rules forbid.";
     p+="\n- Continue directly from the most recent messages and the opening. Do NOT reset the scene, change setting, skip time, or invent unrelated events or characters.";
+    p+="\n- The STORY SO FAR and WORLD LORE are CANON. Keep every established event, secret and relationship exactly as written, even if it is not in the recent messages. Never contradict or rewrite what already happened.";
     p+=coreRecap(g);
     const recentLines=(th.messages||[]).slice(-1).map(mm=>((mm.speaker||mm.role||"")+": "+String(mm.text||"").slice(0,320))).join("\n");
     if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
@@ -1075,7 +1078,41 @@
     return p;
   }
 
-  /* ---------- demo reply engine ---------- */
+  /* ---------- story memory (long-term plot recall) ---------- */
+  let memBusy=false;
+  function memoryLabel(m,u){ return (m.role==="user") ? ((u&&u.chatName)||"You") : (/^narrator$/i.test(m.speaker||"")?"Narrator":(m.speaker||"Someone")); }
+  async function condenseMemory(th, opts){
+    opts=opts||{};
+    if(!th) return false;
+    if(memBusy) return false;
+    if(!(state.ui.provider!=="demo" && state.ui.key)){ if(opts.manual) toast("Add your API key first to summarize."); return false; }
+    const keep=18;
+    const u=activeUser(th);
+    const upto=Math.max(0, Math.min(Number(th.memUpto)||0, th.messages.length));
+    const end=Math.max(0, th.messages.length-keep);
+    const need=opts.manual?2:6;
+    if(end-upto < need){ if(opts.manual) toast(end-upto<=0?"Memory is already up to date ✨":"Not enough new story to summarize yet."); return false; }
+    const chunk=th.messages.slice(upto,end).map(m=>memoryLabel(m,u)+": "+String(m.text||"")).join("\n");
+    const prev=String(th.memory||"").trim();
+    const un=(u&&u.chatName)||"the player";
+    const sys="You keep a running STORY SUMMARY (long-term memory) for an interactive roleplay so the AI never forgets the plot. Merge the EXISTING SUMMARY with the NEW EVENTS into ONE tight, factual summary in third person, under 1800 characters. Preserve: who knows what, relationships and their current state, promises, secrets, key reveals, locations, the order of events, and unresolved threads. Drop fluff and repetition. Never invent anything not in the text. Call the player's character "+un+". Output ONLY the summary text.";
+    const userMsg="EXISTING SUMMARY:\n"+(prev||"(none yet)")+"\n\nNEW EVENTS:\n"+chunk;
+    let sum;
+    memBusy=true;
+    try{ sum=await apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.3); }
+    catch(e){ memBusy=false; if(opts.manual) toast("Couldn't summarize: "+((e&&e.message)||e)); return false; }
+    memBusy=false;
+    sum=String(sum||"").trim(); if(!sum){ if(opts.manual) toast("Couldn't summarize."); return false; }
+    if(sum.length>2000) sum=sum.slice(0,2000);
+    th.memory=sum; th.memUpto=end; th.updatedAt=Date.now(); save();
+    if(opts.manual){ toast("Story memory updated ✨"); renderChat(); }
+    return true;
+  }
+  function openMemory(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    openForm("🧠 Story memory", [{key:"memory",label:"What the AI remembers about the plot — you can read and edit this anytime",type:"textarea"}], {memory:th.memory||""}, (d)=>{ th.memory=String(d.memory||"").trim(); save(); toast("Memory saved 🧠"); });
+  }
+    /* ---------- demo reply engine ---------- */
   function demoReply(c,text,th){
     const p=((c.personality||"")+" "+(c.example||"")+" "+(c.appearance||"")).toLowerCase();
     const u=(text||"").trim(); const lower=u.toLowerCase(); const words=lower.split(/\s+/).filter(Boolean);
@@ -1722,6 +1759,7 @@
   const _rtb=$("#restartBtn"); if(_rtb) _rtb.onclick=openRestart; $("#fabRestart").onclick=openRestart; $("#fabContinue").onclick=continueScene;
   $("#galClose").onclick=()=>$("#galleryModal").classList.remove("show");
   { const _pv=document.getElementById("previewBtn"); if(_pv) _pv.onclick=previewAI; const _pc=document.getElementById("previewClose"); if(_pc) _pc.onclick=()=>$("#previewModal").classList.remove("show"); }
+  { const _mb=document.getElementById("memoryBtn"); if(_mb) _mb.onclick=openMemory; const _mu=document.getElementById("memoryUpdateBtn"); if(_mu) _mu.onclick=()=>{ const th=cur(); if(!th){toast("Open a chat first");return;} condenseMemory(th,{manual:true}); }; }
   { const _g=document.getElementById("galleryBtn"); if(_g) _g.onclick=openGallery; }
   { const _ct=document.getElementById("chatTitle"); if(_ct) _ct.onclick=(e)=>{ e.stopPropagation(); const p=$("#storySwitch"); if(p.classList.contains("show")) p.classList.remove("show"); else openStorySwitch(); }; } const _cov=$("#coverCard"); if(_cov) _cov.onclick=()=>{ loadSceneSetup(); openDrawer(); switchTab("setup"); };
   $("#rsCancel").onclick=()=>$("#restartModal").classList.remove("show");
