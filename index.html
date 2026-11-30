@@ -481,7 +481,7 @@
     </select></div>
     <div class="field"><label>API key</label><input id="setKey" type="password" placeholder="paste your key" autocomplete="off"></div>
     <div class="field" id="baseField" style="display:none;"><label>Base URL (OpenAI-compatible)</label><input id="setBase" placeholder="https://api.openai.com/v1"></div>
-    <div class="field"><label>Text model</label><input id="setModel" placeholder="deepseek-chat"></div>
+    <div class="field"><label>Text model</label><input id="setModel" placeholder="deepseek-chat"><div class="hint" style="margin-top:6px;">DeepSeek: <b>deepseek-chat</b> = fast &amp; great · <b>deepseek-reasoner</b> = smarter but slower. Leave blank to use the default.</div></div>
     <div class="field"><label>Image model (profile pictures — OpenAI only)</label><input id="setImageModel" placeholder="gpt-image-1"></div>
     <div class="row" style="margin-bottom:8px;"><button class="btn-ghost" id="settingsTest" style="flex:1;background:linear-gradient(135deg,#c3b6ff,#7fd8e8);color:#fff;">🔌 Test connection</button></div>
     <div class="row"><button class="btn-ghost" id="settingsCancel">Close</button><button class="btn-primary" id="settingsSave">Save</button></div>
@@ -528,7 +528,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="32";
+  const BUILD="33";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -994,12 +994,13 @@
   }
   async function realReply(th,responder,lastText,extraSys){
     let sys=buildSystem(th,responder); if(extraSys) sys+="\n\n"+extraSys;
-    const history=th.messages.slice(-20).map(m=>{
-      if(m.role==="user") return {role:"user",content:m.text};
+    const u0=activeUser(th); const uname=(u0&&u0.chatName)||"the user";
+    const history=th.messages.slice(-18).map(m=>{
+      if(m.role==="user") return {role:"user",content:uname+": "+m.text};
       if(/^narrator$/i.test(m.speaker||"")) return {role:"assistant",content:"[Narration] "+m.text};
       return {role:"assistant",content:(m.speaker?m.speaker+": ":"")+m.text};
     });
-    return await apiChat([{role:"system",content:sys}].concat(history),0.95);
+    return await apiChat([{role:"system",content:sys}].concat(history),0.85);
   }
   function openingScene(th){
     const firstAi=(th.messages||[]).find(m=>m.role!=="user" && m.text && m.text.trim());
@@ -1045,32 +1046,30 @@
       if(R.example)p+="\nExample of their voice: "+R.example;
       if(R.note)p+="\nTheir role in the story: "+String(R.note).replace(/^Role:\s*/i,"");
     }
-    if(g.description)p+="\n\nSTORY PREMISE: "+g.description;
+    if(g.description)p+="\n\nSTORY PREMISE: "+String(g.description).slice(0,900);
     if(g.reminder)p+="\n\nIMPORTANT STORY RULES: "+g.reminder;
     if(g.narrativeStyle==="Custom"&&g.narrativeCustom)p+="\nNarration style: "+g.narrativeCustom;
     p+=contentRules(g);
     const roles=[];
-    (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,160); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
-    (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,160); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
+    (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
+    (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,110); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const loreSel=selectLore(th);
-    const loreAll=loreSel.map(l=>"["+l.title+"] "+String(l.text).slice(0,1200)).join("\n");
+    const loreAll=loreSel.slice(0,12).map(l=>"["+l.title+"] "+String(l.text).slice(0,440)).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
     if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
     const open=openingScene(th);
-    if(open)p+="\n\n=== OPENING / FIRST MESSAGE — where the story begins; stay strictly consistent with it ===\n"+open;
-    if(whoName!=="Narrator"){
-      const lastAi=[...th.messages].reverse().find(m=>m.role==="ai" && m.speaker!==whoName);
-      if(lastAi)p+="\n\nThe last line in the scene was from "+(lastAi.speaker||"someone")+": \""+lastAi.text.slice(0,220)+"\" — react to what is actually happening.";
-    }
+    if(open)p+="\n\n=== OPENING / FIRST MESSAGE — where the story begins; stay strictly consistent with it ===\n"+String(open).slice(0,700);
     p+="\n\nHARD RULES:";
     p+="\n- Write ONLY as "+whoName+". Never write "+uname+"'s dialogue, thoughts, feelings or choices.";
+    p+="\n- KEEP CHARACTERS STRAIGHT: every character has a distinct name and voice. Do not merge characters, do not write two people in one reply, and never speak for anyone but "+whoName+". If you are unsure who said what, follow the labelled transcript above.";
+    p+="\n- Only characters actually present in the current scene speak. Do not summon off-screen or brand-new characters.";
     p+="\n- RESPECT EVERY CHARACTER'S ROLE. Antagonists and characters marked [NOT in the current scene] are threats working from a distance — they do NOT casually chat with or directly confront "+uname+" unless the scene explicitly puts them face to face. The abusive father, traffickers, rival idols etc. must stay off-screen unless the story brings them in.";
     p+="\n- Follow the STORY RULES and LORE exactly (including slow-burn/timeline). Do not rush or force romance or intimacy the rules forbid.";
     p+="\n- Continue directly from the most recent messages and the opening. Do NOT reset the scene, change setting, skip time, or invent unrelated events or characters.";
     p+=coreRecap(g);
-    const recentLines=(th.messages||[]).slice(-4).map(mm=>((mm.speaker||mm.role||"")+": "+(mm.text||""))).join("\n");
+    const recentLines=(th.messages||[]).slice(-1).map(mm=>((mm.speaker||mm.role||"")+": "+String(mm.text||"").slice(0,320))).join("\n");
     if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
     p+="\nRespond now, in character as "+whoName+".";
     return p;
