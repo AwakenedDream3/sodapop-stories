@@ -528,7 +528,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="30";
+  const BUILD="31";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1605,28 +1605,22 @@
     btn.disabled=false; btn.textContent="✨ Generate";
   }
   async function cwRealWrite(brief,target,th){
-    let system="";
-    if(target==="user"){
-      const u=activeUser(th);
-      system="You are a co-writer helping the USER write their OWN message in an interactive roleplay chat. Write ONE first-person message as the user's character"+(u&&u.chatName?" ("+u.chatName+")":"")+". Natural, like texting. Use *actions in asterisks* for physical actions. Output ONLY the message text, nothing else.";
-      if(u&&u.context) system+="\nUser character context: "+u.context;
-    } else if(target==="narrator"){
-      system="You are the narrator of an interactive story. Write ONE vivid narration paragraph in present tense. Output ONLY the narration.";
-    } else {
-      const nm=target.replace(/^name:/,""); const c=(th.cast||[]).find(x=>x.name===nm)||{name:nm};
-      system="You are "+c.name+", a character in an interactive roleplay chat. Write ONE message in character as "+c.name+". Stay in character, use *actions in asterisks* for physical actions, write like real texting. Output ONLY the message text.";
-      if(c.personality) system+="\nPersonality: "+c.personality;
-      if(c.appearance) system+="\nAppearance: "+c.appearance;
-      if(c.example) system+="\nVoice example: "+c.example;
-    }
-    if(th.general&&th.general.description) system+="\nScene: "+th.general.description;
-    if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder;
+    const u=activeUser(th);
+    const name=(u&&u.chatName)?u.chatName:"the user's character";
+    let system="You are a ghostwriter for an interactive roleplay chat. You write ONLY ONE character: "+name+" — the USER's own character. NEVER write any other character's words, thoughts, feelings, or actions — not the idols, not the narrator, not anyone but "+name+"."+BSN;
+    system+="Write exactly ONE first-person message as "+name+", in "+name+"'s real voice — natural, the way they would actually text or act. Use *asterisks* for physical actions. Output ONLY the message text, with no name label, no quotation marks, and no commentary."+BSN;
+    system+="POV reminder: I / me / my = "+name+". Everyone else is he / she / they. You may describe what "+name+" sees or reacts to, but you must NOT speak or decide for anyone else."+BSN;
+    if(u&&u.context) system+="\nWHO "+name.toUpperCase()+" IS — always write in this exact voice and body:\n"+u.context+"\n";
+    if(th.general&&th.general.description) system+="\nScene: "+th.general.description+"\n";
+    if(th.general&&th.general.reminder) system+="\nNote: "+th.general.reminder+"\n";
     system+=contentRules(th.general);
     system+=coreRecap(th.general);
     const lore=selectLore(th).map(l=>"["+l.title+"] "+String(l.text).slice(0,1200)).join("\n");
-    if(lore) system+="\nWorld lore:\n"+lore;
-    const recent=th.messages.slice(-12).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
-    const messages=recent.concat([{role:"user",content:"Now write the next message. Direction from the author: "+brief}]);
+    if(lore) system+="\nWorld lore:\n"+lore+"\n";
+    const recent=th.messages.slice(-14).map(m=>{ const who=(m.role==="user")?name:(/^narrator$/i.test(m.speaker||"")?"Narrator":(m.speaker||"Narrator")); return who+": "+m.text; }).join("\n");
+    if(recent) system+="\nTHE SCENE SO FAR (already happened — do not repeat it, and do not continue it for anyone else):\n"+recent+"\n";
+    system+="\nFINAL RULE: output ONLY "+name+"'s next line or action. Never write anyone else's part — you are writing MINE, no one else's.";
+    const messages=[{role:"user",content:"What I (as "+name+") want to say or do this turn: "+brief+"\n\nNow write just my message — first person, as "+name+" only. Nothing else."}];
     return await callChat(system,messages,1.0);
   }
   function cwDemoWrite(brief,target,th){
@@ -1689,15 +1683,19 @@
   }
   async function ideasReal(th){
     const u=activeUser(th);
-    let system="You are helping a user who is STUCK on what to write in an interactive roleplay chat. Suggest 4 DIFFERENT ways the USER's character ("+ (u&&u.chatName?u.chatName:"the user") +") could respond next. Mix it up: one question, one emotional reaction, one physical action in *asterisks*, and one bold or surprising line. First person, natural texting, each under 180 characters. Output ONLY the 4 options, each on its own new line, no numbering, no quotes.";
-    if(u&&u.context) system+="\nUser character context: "+u.context;
-    if(th.general&&th.general.description) system+="\nScene: "+th.general.description;
+    const name=(u&&u.chatName)?u.chatName:"the user's character";
+    let system="You help a roleplayer who is STUCK on what to write next. Suggest 4 DIFFERENT things the PLAYER'S OWN character ("+name+") could send or do next. Every option is for "+name+" ONLY — never a line for any other character."+BSN;
+    system+="Mix it up: one question, one emotional reaction, one physical action in *asterisks*, and one bold or surprising line. First person as "+name+", natural texting, each under 180 characters. Output ONLY the 4 options, each on its own line, with no numbering, no quotation marks, and no names."+BSN;
+    if(u&&u.context) system+="\nWHO "+name.toUpperCase()+" IS — write in this exact voice:\n"+u.context+"\n";
+    if(th.general&&th.general.description) system+="\nScene: "+th.general.description+"\n";
     system+=contentRules(th.general);
     const lore=(th.lore||[]).filter(l=>l.enabled!==false&&l.text).slice(0,6).map(l=>l.text).join(" ");
-    if(lore) system+="\nLore: "+lore;
-    const recent=th.messages.slice(-8).map(m=>({role:"user",content:(m.speaker?m.speaker+": ":"")+m.text}));
-    const out=await callChat(system,recent.concat([{role:"user",content:"Give me 4 options for what I could send next."}]),1.0);
-    return out.split(/\r?\n+/).map(s=>s.replace(/^\s*(\d+[.)\-]|[-•*])\s*/,"").replace(/^["'`]+|["'`]+$/g,"").trim()).filter(Boolean).slice(0,4);
+    if(lore) system+="\nLore: "+lore+"\n";
+    const recent=th.messages.slice(-8).map(m=>{ const who=(m.role==="user")?name:(/^narrator$/i.test(m.speaker||"")?"Narrator":(m.speaker||"Narrator")); return who+": "+m.text; }).join("\n");
+    if(recent) system+="\nThe scene so far:\n"+recent+"\n";
+    system+="Remember: every option you give is something "+name+" could say or do — NOT a line for anyone else.";
+    const out=await callChat(system,[{role:"user",content:"Give me 4 options for what "+name+" could send next — only "+name+"'s own words and actions."}],1.0);
+        return out.split(/\r?\n+/).map(s=>s.replace(/^\s*(\d+[.)\-]|[-•*])\s*/,"").replace(/^["'`]+|["'`]+$/g,"").trim()).filter(Boolean).slice(0,4);
   }
   function ideasDemo(th){
     const pool=[
