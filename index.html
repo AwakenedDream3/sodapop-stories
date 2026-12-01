@@ -558,7 +558,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="43";
+  const BUILD="44";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -960,6 +960,8 @@
     const N=th.messages.length;
     // weight by importance (main 7, secondary 2, mute 0) + small recency boost so mains rotate fairly
     let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=((s.kind==="cast")?7:2)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
+    // SAFETY: NPCs only get to reply if they were actually mentioned recently (or there is no cast present). Stops random NPCs hijacking a scene they are not in.
+    try{ const _hasCast=speakers.some(s=>s.kind==="cast"); if(_hasCast && cand.length){ const _recent=(th.messages||[]).slice(-8).map(m=>String(m.text||"")).join(" ").toLowerCase(); const _mentioned=(name)=>{ const low=String(name||"").toLowerCase(); const base=low.replace(/\(.*?\)/g,"").trim().split(/\s+/).pop(); return low && (_recent.includes(low)||(_recent.includes(base)&&base.length>2)); }; const _f=cand.filter(x=> x.s.kind==="cast" || _mentioned(x.s.name)); if(_f.length) cand=_f; } }catch(e){}
     if(!cand.length) cand=speakers.map(s=>({s,w:1})); // all muted -> everyone equal fallback
     if(!cand.length) return [{name:"Narrator",kind:"narrator"}];
     if(rt==="auto"){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0) return [cand[i].s]; } return [cand[cand.length-1].s]; }
@@ -1169,6 +1171,12 @@
     if(_curLoc) p+="\n\nCURRENT LOCATION: everyone in the scene is HERE right now — "+_curLoc+". Do NOT move anyone back to an earlier place.";
     p+="\n\nSTAY IN PLACE (LOCATION LOCK): Decide where the scene is ONLY from the MOST RECENT messages. If characters have already arrived, climbed up, come inside, or sat down, they are THERE now — never reset them to the street, alley or door, and never re-stage an arrival that already happened. Move the scene FORWARD from the current spot; only change location when the story explicitly says so.";
     p+="\n\nSECRET PROTECTION (critical): A player character may have hidden identities, secrets, or a secret true form — for example being able to shift into an animal, being a demon, or their true secondary gender. NO other character may discover, guess, suspect, hint at, tease about, or 'test' that secret UNLESS the player has explicitly revealed it in character. No coincidences, no suspicious near-misses, no knowing looks. Treat the secret as still perfectly hidden.";
+    const _hereNames=[]; const _goneNames=[];
+    (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; if(c.scene===false||isAntag(c)) _goneNames.push(c.name); else _hereNames.push(c.name); });
+    (th.npcs||[]).forEach(n=>{ if(n.enabled===false) return; if(n.scene===false||isAntag(n)) _goneNames.push(n.name); else _hereNames.push(n.name); });
+    if(_hereNames.length) p+="\n\nPRESENT IN THIS SCENE (only these may speak or act right now): "+_hereNames.join(", ")+".";
+    if(_goneNames.length) p+="\n\nOFF-SCREEN — do NOT have any of these appear, speak, act, or wander into the scene unless the player explicitly brings them in: "+_goneNames.join(", ")+".";
+    p+="\n\nWrite ONLY for the character you are voicing. Never write dialogue or actions for other characters, never invent a character arriving or leaving, and never continue another character's lines for them.";
     const _comOff=(th.general&&th.general.comedy)==="Off";
     const _lorePool=(th.lore||[]).filter(l=>l.enabled!==false && l.text && !(_comOff&&(l.id==="l-comedy"||l.id==="l-runninggags")));
     const _msgs=th.messages||[]; const _rstart=_msgs.length>1?1:0; const _recent=_msgs.slice(Math.max(_rstart,_msgs.length-8)).map(m=>String(m.text||"").slice(0,300)).join(" ").toLowerCase();
