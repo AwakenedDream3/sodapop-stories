@@ -547,7 +547,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="40";
+  const BUILD="41";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -656,7 +656,7 @@
     const bC=document.createElement("button"); bC.textContent="📋"; bC.title="Copy this message";
     bC.onclick=(e)=>{e.stopPropagation(); copyText(m.text||"");}; acts.appendChild(bC);
     if(m.role==="user"){
-      const bCR=document.createElement("button"); bCR.textContent="⧉"; bCR.title="Copy ALL replies after this message";
+      const bCR=document.createElement("button"); bCR.textContent="🗂️ copy all"; bCR.title="Copy every reply that came after this message"; bCR.style.fontSize=".78em";
       bCR.onclick=(e)=>{e.stopPropagation(); copyRepliesAfter(m);}; acts.appendChild(bCR);
     }
   }
