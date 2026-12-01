@@ -547,7 +547,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="39";
+  const BUILD="40";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -635,6 +635,30 @@
       return "background:linear-gradient(135deg,"+esc(b.c1||"#fff")+","+esc(b.c2||b.c1||"#fff")+");color:"+esc(b.text||"#3a3a4a")+";border-color:"+esc(b.border||"transparent")+";";
     }
     return "";
+  }
+  function copyText(str){
+    str=String(str==null?"":str);
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(str).then(function(){toast("Copied ✓");},function(){_copyFallback(str);}); return; } }catch(e){}
+    _copyFallback(str);
+  }
+  function _copyFallback(str){
+    try{ const ta=document.createElement("textarea"); ta.value=str; ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied ✓"); }catch(e){ toast("Couldn't copy"); }
+  }
+  function copyRepliesAfter(m){
+    const th=cur(); if(!th) return;
+    const i=(th.messages||[]).indexOf(m); if(i<0){ toast("Couldn't find message"); return; }
+    const parts=[];
+    for(let j=i+1;j<th.messages.length;j++){ const x=th.messages[j]; if(x.role==="user") break; if(x.warn) continue; parts.push((x.speaker?x.speaker+": ":"")+String(x.text||"")); }
+    if(!parts.length){ toast("No replies after this one"); return; }
+    copyText(parts.join("\n\n"));
+  }
+  function addCopyButtons(acts,m){
+    const bC=document.createElement("button"); bC.textContent="📋"; bC.title="Copy this message";
+    bC.onclick=(e)=>{e.stopPropagation(); copyText(m.text||"");}; acts.appendChild(bC);
+    if(m.role==="user"){
+      const bCR=document.createElement("button"); bCR.textContent="⧉"; bCR.title="Copy ALL replies after this message";
+      bCR.onclick=(e)=>{e.stopPropagation(); copyRepliesAfter(m);}; acts.appendChild(bCR);
+    }
   }
 
   /* ---------- render chat ---------- */
@@ -775,7 +799,7 @@
       const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
       const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-      col.appendChild(acts);
+      addCopyButtons(acts,m); col.appendChild(acts);
       wrap.appendChild(col);
       bub.onclick=()=>wrap.classList.toggle("act");
       return wrap;
@@ -794,7 +818,7 @@
     const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
     const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-    col.appendChild(acts);
+    addCopyButtons(acts,m); col.appendChild(acts);
     if(!o.nextSame){ const time=document.createElement("div"); time.className="time"; time.textContent=fmtTime(m.ts); col.appendChild(time); }
     if(isLast && !isUser){ const rg=document.createElement("button"); rg.className="regen"; rg.textContent="↻ another reply"; rg.onclick=()=>regen(m); col.appendChild(rg); }
     wrap.appendChild(col);
