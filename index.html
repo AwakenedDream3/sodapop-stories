@@ -260,6 +260,16 @@
   /* day separator */
   .daysep{align-self:center;font-size:.6em;font-weight:800;color:#8f8fa6;background:rgba(255,255,255,.7);
     padding:3px 12px;border-radius:12px;margin:10px auto 2px;box-shadow:var(--shadow-soft);letter-spacing:.4px;}
+  /* scene location divider */
+  .locsep{align-self:stretch;display:flex;align-items:center;gap:9px;margin:16px 2px 7px;
+    padding:11px 16px;border-radius:15px;
+    background:linear-gradient(135deg, rgba(255,232,205,.92), rgba(255,245,224,.92));
+    border:2px solid rgba(214,170,110,.55);box-shadow:var(--shadow-soft);
+    color:#6d4e26;font-weight:800;font-size:.9em;letter-spacing:.2px;line-height:1.4;animation:pop .28s ease;}
+  .locsep .pin{font-size:1.2em;line-height:1;}
+  .locsep .loctext{flex:1;}
+  .locsep .locedit{margin-left:auto;border:none;cursor:pointer;background:rgba(255,255,255,.8);
+    border-radius:9px;font-size:.95em;padding:3px 9px;color:#6d4e26;box-shadow:var(--shadow-soft);}
   /* ticks */
   .ticks{font-size:.56em;color:#9aa9c9;margin-left:5px;font-weight:800;letter-spacing:-1px;}
   .ticks.read{color:#5aa9e6;}
@@ -397,6 +407,7 @@
       <div class="btn-row"><button class="btn soft" id="memoryBtn" title="See and edit what the AI remembers about the plot">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn" title="Summarize older messages into memory now">🪄 Update</button></div>
       <div class="btn-row"><button class="btn soft" id="beatsBtn" title="One-tap dramatic scene starters">🎬 Scene beats</button></div>
       <div class="btn-row"><button class="btn soft" id="bondsBtn" title="See how close Hyeon is to each idol">💞 Bonds</button></div>
+      <div class="btn-row"><button class="btn soft" id="locBtn" title="Label where the current scene takes place">📍 Scene location</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
       <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
       <div id="chatList"></div>
@@ -547,7 +558,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="41";
+  const BUILD="42";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -701,9 +712,11 @@
       chatEl.appendChild(d);
     }
     const near=(a,b)=>Math.abs((a||0)-(b||0))<5*60*1000;
+    let _lastLoc="";
     for(let i=0;i<msgs.length;i++){
       const m=msgs[i], prev=msgs[i-1], nxt=msgs[i+1];
       if(!prev || !sameDay(prev.ts,m.ts)) chatEl.appendChild(daySep(m.ts));
+      if(m.loc && m.loc!==_lastLoc){ chatEl.appendChild(locSep(m.loc,m)); _lastLoc=m.loc; }
       const prevSame = prev && prev.role===m.role && prev.speaker===m.speaker && near(prev.ts,m.ts) && isBubbleMsg(prev) && isBubbleMsg(m);
       const nextSame = nxt && nxt.role===m.role && nxt.speaker===m.speaker && near(m.ts,nxt.ts) && isBubbleMsg(nxt) && isBubbleMsg(m);
       const hasReplyAfter = msgs.slice(i+1).some(x=>x.role==="ai" && !x.warn);
@@ -746,6 +759,23 @@
     return idx;
   }
   // Split an AI reply that contains "Name: line" blocks into separate messages with correct speakers/avatars
+  function extractLoc(raw){
+    let text=String(raw==null?"":raw);
+    let loc="";
+    const re=/\[{1,2}\s*loc\s*:\s*([^\]]+?)\s*\]{1,2}/ig; let mm;
+    while((mm=re.exec(text))){ if(!loc) loc=mm[1].trim(); }
+    text=text.replace(re,"").replace(/[ \t]+\n/g,"\n").trim();
+    return {loc:loc, text:text};
+  }
+  function pushAiSegs(th, rawReply, speaker, insertAt){
+    const ex=extractLoc(rawReply);
+    if(!ex.text.trim()) return [];
+    const segs=splitReply(th, ex.text, speaker);
+    const built=segs.map(s=>{ const o={role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}; if(ex.loc) o.loc=ex.loc; return o; });
+    if(typeof insertAt==="number") th.messages.splice(insertAt,0,...built);
+    else built.forEach(b=>th.messages.push(b));
+    return built;
+  }
   function splitReply(th, raw, fallback){
     let text=String(raw==null?"":raw).replace(/\r/g,"");
     if(!text.trim()) return [{speaker:fallback,text:text}];
@@ -795,7 +825,7 @@
       const rr=reactionRow(m); if(rr) col.appendChild(rr);
       if(!o.nextSame){ const tline=document.createElement("div"); tline.className="time"; tline.innerHTML=fmtTime(m.ts)+' <span class="ticks'+(o.hasReplyAfter?" read":"")+'">'+(o.hasReplyAfter?"✓✓":"✓")+'</span>'; col.appendChild(tline); }
       const acts=document.createElement("div"); acts.className="msg-actions";
-      const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI);
+      const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI); const bLoc=document.createElement("button"); bLoc.textContent="📍"; bLoc.title="Set the scene location for this message"; bLoc.onclick=(e)=>{e.stopPropagation();setLocFor(m);}; acts.appendChild(bLoc);
       const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
       const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
@@ -814,7 +844,7 @@
     col.appendChild(bub);
     const rr=reactionRow(m); if(rr) col.appendChild(rr);
     const acts=document.createElement("div"); acts.className="msg-actions";
-    const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI);
+    const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI); const bLoc=document.createElement("button"); bLoc.textContent="📍"; bLoc.title="Set the scene location for this message"; bLoc.onclick=(e)=>{e.stopPropagation();setLocFor(m);}; acts.appendChild(bLoc);
     const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
     const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
@@ -824,6 +854,34 @@
     wrap.appendChild(col);
     bub.onclick=()=>wrap.classList.toggle("act");
     return wrap;
+  }
+  function locSep(loc,m){
+    const d=document.createElement("div"); d.className="locsep";
+    const pin=document.createElement("span"); pin.className="pin"; pin.textContent="📍"; d.appendChild(pin);
+    const tx=document.createElement("span"); tx.className="loctext"; tx.textContent=loc; d.appendChild(tx);
+    const eb=document.createElement("button"); eb.className="locedit"; eb.title="Change this scene's location"; eb.textContent="✎";
+    eb.onclick=(e)=>{ e.stopPropagation(); setLocFor(m); }; d.appendChild(eb);
+    return d;
+  }
+  function setLocFor(m){
+    openForm("📍 Scene location",[{key:"loc",label:"Where are the characters in this scene? (a few words)",type:"text"}],{loc:m.loc||""},function(d){
+      const vv=String(d.loc||"").trim();
+      if(vv) m.loc=vv; else delete m.loc;
+      save(); renderChat();
+    });
+  }
+  function openSceneLoc(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const list=(th.messages||[]).filter(function(x){return x.text && !x.warn;});
+    const last=list.length?list[list.length-1]:null;
+    if(!th.general) th.general={};
+    openForm("📍 Scene location",[{key:"loc",label:"Where are the characters right now? (a few words)",type:"text"}],{loc:(last&&last.loc)||th.general.location||""},function(d){
+      const vv=String(d.loc||"").trim();
+      th.general.location=vv;
+      if(last){ if(vv) last.loc=vv; else delete last.loc; }
+      save(); renderChat();
+      toast(vv?"Location set 📍":"Location cleared");
+    });
   }
   function fmtTime(ts){ if(!ts) return ""; const d=new Date(ts); let h=d.getHours(),m=d.getMinutes(); const ap=h>=12?"pm":"am"; h=h%12; if(h===0)h=12; return h+":"+(m<10?"0":"")+m+" "+ap; }
 
@@ -934,7 +992,7 @@
         if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,responder,userText); }
         else { await wait(600+Math.min(1800,ctxText.length*24)+Math.random()*400); reply= responder.name==="Narrator"? narratorDemo(th,ctxText) : demoReply(who,ctxText,th); }
         hideTyping();
-        splitReply(th,reply,responder.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}));
+        pushAiSegs(th,reply,responder.name);
         th.updatedAt=Date.now(); save(); renderChat();
       }catch(err){
         hideTyping();
@@ -943,7 +1001,7 @@
           toast("⚠️ AI call failed — see the note in chat"); break;
         }
         const reply= responder.name==="Narrator"? narratorDemo(th,ctxText) : demoReply(who,ctxText,th);
-        splitReply(th,reply,responder.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()})); save(); renderChat();
+        pushAiSegs(th,reply,responder.name); save(); renderChat();
       }
       if(targets.length>1 && ti<targets.length-1) await wait(320);
     }
@@ -964,10 +1022,10 @@
       let reply;
       if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,r.kind==="narrator"?{name:"Narrator"}:v,prevUser?prevUser.text:""); }
       else { await wait(700+Math.random()*700); reply=r.kind==="narrator"?narratorDemo(th,prevUser?prevUser.text:""):demoReply(v,prevUser?prevUser.text:"",th); }
-      hideTyping(); insertSplit(idx, splitReply(th,reply,targetMsg.speaker), targetMsg.speaker); save(); renderChat();
+      hideTyping(); pushAiSegs(th,reply,targetMsg.speaker, idx); save(); renderChat();
     }catch(e){ hideTyping();
       if(state.ui.provider!=="demo" && state.ui.key){ th.messages.splice(idx,0,{role:"ai",speaker:"System",warn:true,text:connHelp(e),id:uid("msg"),ts:Date.now()}); save(); renderChat(); toast("⚠️ AI call failed — see the note"); }
-      else { insertSplit(idx, splitReply(th,demoReply(v,prevUser?prevUser.text:"",th),targetMsg.speaker), targetMsg.speaker); save(); renderChat(); }
+      else { pushAiSegs(th,demoReply(v,prevUser?prevUser.text:"",th),targetMsg.speaker, idx); save(); renderChat(); }
     }
     busy=false;
   }
@@ -981,7 +1039,7 @@
       if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th, target, "__CONTINUE__", extra); }
       else { await wait(700+Math.random()*700); reply= target.name==="Narrator"? narratorDemo(th,"continue the scene") : demoReply(who,"continue",th); }
       hideTyping();
-      splitReply(th,reply,target.name).forEach(s=> th.messages.push({role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}));
+      pushAiSegs(th,reply,target.name);
       th.updatedAt=Date.now(); save(); renderChat();
     }catch(e){ hideTyping(); toast("Continue failed: "+((e&&e.message)||e)); }
     busy=false;
@@ -1136,6 +1194,7 @@
     if(recentLines)p+="\n\nMOST RECENT MOMENT — this is the present instant; continue from it, do NOT restart or reset the scene:\n"+recentLines;
     const _com=(th.general&&th.general.comedy)||"A lot";
     p+="\nTONE: "+(_com==="Off"?"keep it serious, grounded and sincere — little to no comedy right now.":(_com==="Light"?"allow light, natural humor where it fits; don't force it.":"lean into comedy — frequent, lively humor and banter (but never over real trauma or a sincere beat)."));
+    p+="\nSCENE LOCATION TAG: At the very START of every reply, put a location tag on its own line in exactly this format: [[loc: place]]. Use a few words for where this scene physically happens right now, drawn from the established story locations (for example [[loc: Seongsu rooftop flat]] or [[loc: NOCTURNE dorm kitchen]]). Do NOT invent new places. Then continue with the reply normally. If the scene cuts to a different place (a 'meanwhile' cut), tag THAT place so the reader always knows where the characters are.";
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1603,6 +1662,7 @@
   const _ibb=$("#ideasBtn"); if(_ibb) _ibb.onclick=openIdeas; $("#fabIdeas").onclick=openIdeas;
   { const _bb=$("#beatsBtn"); if(_bb) _bb.onclick=openBeats; const _bc=$("#beatsClose"); if(_bc) _bc.onclick=function(){ $("#beatsModal").classList.remove("show"); }; }
   { const _bd=$("#bondsBtn"); if(_bd) _bd.onclick=openBonds; const _bdc=$("#bondsClose"); if(_bdc) _bdc.onclick=function(){ $("#bondsModal").classList.remove("show"); }; }
+  { const _lb=$("#locBtn"); if(_lb) _lb.onclick=openSceneLoc; }
   $("#ideasMore").onclick=()=>{ const th=cur(); if(th) loadIdeas(th); };
   $("#ideasClose").onclick=()=>$("#ideasModal").classList.remove("show");
   $("#input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
