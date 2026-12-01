@@ -558,7 +558,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="42";
+  const BUILD="43";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -583,7 +583,7 @@
   /* ---------- normalizers ---------- */
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
-    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",
+    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",
     enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
@@ -1162,6 +1162,13 @@
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
     (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,110); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
+    const _ages=[]; (th.cast||[]).forEach(c=>{ if(c.age) _ages.push(c.name+" — "+c.age); }); (th.npcs||[]).forEach(n=>{ if(n.age) _ages.push(n.name+" — "+n.age); });
+    if(_ages.length) p+="\n\nCHARACTER AGES (use these for correct ages, relationships and Korean honorifics):\n- "+_ages.join("\n- ");
+    p+="\n\nHONORIFICS (Korean): Only an OLDER speaker may call a younger person by their bare first name or a casual nickname. A YOUNGER speaker must add -hyung (older male)/-noona (older female)/-sunbae (senior), and must NEVER use an older person's bare first name. NEVER call someone '-hyung' unless they are OLDER than the speaker — reversing this is a serious error. If you are unsure who is older, avoid honorifics and use the plain name.";
+    let _curLoc=""; for(let _i=(th.messages||[]).length-1;_i>=0;_i--){ const _mm=th.messages[_i]; if(_mm&&_mm.loc){ _curLoc=_mm.loc; break; } } if(!_curLoc && g.location) _curLoc=g.location;
+    if(_curLoc) p+="\n\nCURRENT LOCATION: everyone in the scene is HERE right now — "+_curLoc+". Do NOT move anyone back to an earlier place.";
+    p+="\n\nSTAY IN PLACE (LOCATION LOCK): Decide where the scene is ONLY from the MOST RECENT messages. If characters have already arrived, climbed up, come inside, or sat down, they are THERE now — never reset them to the street, alley or door, and never re-stage an arrival that already happened. Move the scene FORWARD from the current spot; only change location when the story explicitly says so.";
+    p+="\n\nSECRET PROTECTION (critical): A player character may have hidden identities, secrets, or a secret true form — for example being able to shift into an animal, being a demon, or their true secondary gender. NO other character may discover, guess, suspect, hint at, tease about, or 'test' that secret UNLESS the player has explicitly revealed it in character. No coincidences, no suspicious near-misses, no knowing looks. Treat the secret as still perfectly hidden.";
     const _comOff=(th.general&&th.general.comedy)==="Off";
     const _lorePool=(th.lore||[]).filter(l=>l.enabled!==false && l.text && !(_comOff&&(l.id==="l-comedy"||l.id==="l-runninggags")));
     const _msgs=th.messages||[]; const _rstart=_msgs.length>1?1:0; const _recent=_msgs.slice(Math.max(_rstart,_msgs.length-8)).map(m=>String(m.text||"").slice(0,300)).join(" ").toLowerCase();
