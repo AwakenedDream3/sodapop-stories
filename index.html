@@ -437,7 +437,7 @@
       <div id="castList"></div>
     </div>
     <div data-panel="npcs" style="display:none;">
-      <div class="btn-row"><button class="btn alt" id="newNpcBtn">＋ New NPC</button></div>
+      <div class="btn-row"><button class="btn alt" id="newNpcBtn">＋ New NPC</button><button class="btn soft" id="enableNpcsBtn" title="NPCs appear only when their name comes up — tap to switch them all on">👁️ Enable all</button></div>
       <div class="hint" style="margin:2px 4px 8px;">👥 <b>NPCs = SECONDARY characters</b> — they reply less. Use ⇄ to make someone a main (Cast).</div>
       <div id="npcList"></div>
     </div>
@@ -577,7 +577,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="52";
+  const BUILD="53";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -607,7 +607,7 @@
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
     appearance:n.appearance||"",personality:n.personality||"",description:n.description||"",priority:n.priority!=null?n.priority:"50",
-    enabled:n.enabled!==false,always:n.always!==false, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
+    enabled:n.enabled!==false,always:n.always===true, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
   function normLore(l){ l=l||{}; return {id:l.id||uid("l"),title:l.title||"Lore",keywords:l.keywords||"",text:l.text||"",priority:l.priority!=null?l.priority:"50",
     scanDepth:l.scanDepth!=null?l.scanDepth:"4",enabled:l.enabled!==false,always:l.always!==false,semantic:!!l.semantic,noChain:!!l.noChain}; }
   function normThread(t){
@@ -1021,7 +1021,10 @@
   }
   function playPop(){ if(state.ui.sound===false) return; try{ const ac=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); const o=ac.createOscillator(),g=ac.createGain(); o.type="sine"; o.frequency.setValueAtTime(520,ac.currentTime); o.frequency.exponentialRampToValueAtTime(880,ac.currentTime+0.08); g.gain.setValueAtTime(0.0001,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.12,ac.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.17);}catch(e){} }
   function isAntag(c){ const t=((c&&(c.note||c.description||""))+" "+(c&&c.personality||"")+" "+(c&&c.description||"")).toLowerCase(); return /antagonist|villain|enemy|trafficker|cruel|abusive|kidnap|monstrous/.test(t); }
-  function buildSpeakers(th){ const out=[]; (th.cast||[]).forEach(c=>{ if(c.enabled!==false && c.scene!==false) out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); }); (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && n.scene!==false) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); }); return out; }
+  function _lastText(th,n){ return (th.messages||[]).slice(-n).map(function(m){return String(m.text||"");}).join("\n").toLowerCase(); }
+  function _npcMentioned(th,npc){ try{ const hay=_lastText(th,6); const names=[npc&&npc.name].concat(String((npc&&npc.aliases)||"").split(",").map(function(s){return s.trim();})).filter(Boolean).map(function(s){return String(s).toLowerCase();}); return names.some(function(nm){ return nm && hay.indexOf(nm)>=0; }); }catch(e){ return false; } }
+  function npcActive(th,npc){ if(!npc) return false; if(npc.enabled===false) return false; if(npc.scene===false) return false; if(npc.always===true) return true; return _npcMentioned(th,npc); }
+  function buildSpeakers(th){ const out=[]; (th.cast||[]).forEach(c=>{ if(c.enabled!==false && c.scene!==false) out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); }); (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && npcActive(th,n)) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); }); return out; }
   function findAny(th,name){ const c=(th.cast||[]).find(x=>x.name===name); if(c) return {name:c.name,kind:"cast",ref:c}; const n=(th.npcs||[]).find(x=>x.name===name); if(n) return {name:n.name,kind:"npc",ref:n}; return null; }
     function impWeight(x){ return x==="mute"?0:(x==="secondary"?2:7); }
   function impBadge(x){ return x==="secondary"?"\u2b50":(x==="mute"?"\ud83d\udd07":"\u2b50\u2b50"); }
@@ -1037,7 +1040,7 @@
     // weight by importance (main 7, secondary 2, mute 0) + small recency boost so mains rotate fairly
     let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=((s.kind==="cast")?7:2)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
     // SAFETY: NPCs only get to reply if they were actually mentioned recently (or there is no cast present). Stops random NPCs hijacking a scene they are not in.
-    try{ const _hasCast=speakers.some(s=>s.kind==="cast"); if(_hasCast && cand.length){ const _recent=(th.messages||[]).slice(-8).map(m=>String(m.text||"")).join(" ").toLowerCase(); const _mentioned=(name)=>{ const low=String(name||"").toLowerCase(); const base=low.replace(/\(.*?\)/g,"").trim().split(/\s+/).pop(); return low && (_recent.includes(low)||(_recent.includes(base)&&base.length>2)); }; const _f=cand.filter(x=> x.s.kind==="cast" || _mentioned(x.s.name)); if(_f.length) cand=_f; } }catch(e){}
+    try{ const _hasCast=speakers.some(s=>s.kind==="cast"); if(_hasCast && cand.length){ const _f=cand.filter(x=> x.s.kind==="cast" || npcActive(th, x.s.ref)); if(_f.length) cand=_f; } }catch(e){}
     if(!cand.length) cand=speakers.map(s=>({s,w:1})); // all muted -> everyone equal fallback
     if(!cand.length) return [{name:"Narrator",kind:"narrator"}];
     if(rt==="auto"){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0) return [cand[i].s]; } return [cand[cand.length-1].s]; }
@@ -1238,8 +1241,12 @@
     p+=contentRules(g);
     const roles=[];
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const off=(c.scene===false||isAntag(c)); roles.push(c.name+(role?" — "+role:"")+(off?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":"")); });
-    (th.npcs||[]).forEach(n=>{ if(n.name===whoName) return; const role=String(n.description||n.personality||"").replace(/\s+/g," ").slice(0,110); const off=(n.scene===false||isAntag(n)); roles.push(n.name+" (NPC) — "+role+(off?" [off-screen]":"")); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
+    const _activeNpcs=(th.npcs||[]).filter(function(n){ return n.name!==whoName && npcActive(th,n); });
+    if(_activeNpcs.length){
+      const _npcLines=_activeNpcs.map(function(n){ const bits=["- "+n.name+(n.aliases?" (aka "+n.aliases+")":"")+(n.age?", age "+n.age:"")+(n.gender?", "+n.gender:"")]; if(n.appearance) bits.push("Appearance: "+String(n.appearance).replace(/\s+/g," ").slice(0,150)); if(n.personality) bits.push("Personality: "+String(n.personality).replace(/\s+/g," ").slice(0,140)); const role=String(n.description||"").replace(/\s+/g," ").slice(0,140); if(role) bits.push("Role: "+role); return bits.join(" "); });
+      p+="\n\nSIDE CHARACTERS IN THIS SCENE (they are here because the story brought them in — write them ONLY if it fits, in their own distinct voice):\n"+_npcLines.join("\n");
+    }
     const _ages=[]; (th.cast||[]).forEach(c=>{ if(c.age) _ages.push(c.name+" — "+c.age); }); (th.npcs||[]).forEach(n=>{ if(n.age) _ages.push(n.name+" — "+n.age); });
     if(_ages.length) p+="\n\nCHARACTER AGES (use these for correct ages, relationships and Korean honorifics):\n- "+_ages.join("\n- ");
     p+="\n\nHONORIFICS (Korean): Only an OLDER speaker may call a younger person by their bare first name or a casual nickname. A YOUNGER speaker must add -hyung (older male)/-noona (older female)/-sunbae (senior), and must NEVER use an older person's bare first name. NEVER call someone '-hyung' unless they are OLDER than the speaker — reversing this is a serious error. If you are unsure who is older, avoid honorifics and use the plain name.";
@@ -1249,7 +1256,7 @@
     p+="\n\nSECRET PROTECTION (critical): A player character may have hidden identities, secrets, or a secret true form — for example being able to shift into an animal, being a demon, or their true secondary gender. NO other character may discover, guess, suspect, hint at, tease about, or 'test' that secret UNLESS the player has explicitly revealed it in character. No coincidences, no suspicious near-misses, no knowing looks. Treat the secret as still perfectly hidden.";
     const _hereNames=[]; const _goneNames=[];
     (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; if(c.scene===false||isAntag(c)) _goneNames.push(c.name); else _hereNames.push(c.name); });
-    (th.npcs||[]).forEach(n=>{ if(n.enabled===false) return; if(n.scene===false||isAntag(n)) _goneNames.push(n.name); else _hereNames.push(n.name); });
+    (th.npcs||[]).forEach(n=>{ if(n.enabled===false) return; if(isAntag(n)){ _goneNames.push(n.name); return; } if(npcActive(th,n)) _hereNames.push(n.name); });
     if(_hereNames.length) p+="\n\nPRESENT IN THIS SCENE (only these may speak or act right now): "+_hereNames.join(", ")+".";
     if(_goneNames.length) p+="\n\nOFF-SCREEN — do NOT have any of these appear, speak, act, or wander into the scene unless the player explicitly brings them in: "+_goneNames.join(", ")+".";
     p+="\n\nWrite ONLY for the character you are voicing. Never write dialogue or actions for other characters, never invent a character arriving or leaving, and never continue another character's lines for them.";
@@ -1767,6 +1774,7 @@
   $("#exportCurBtn").onclick=exportCur;
   $("#newCastBtn").onclick=()=>{ if(!cur()){toast("Open a chat first");return;} editCast(null); };
   $("#newNpcBtn").onclick=()=>{ if(!cur()){toast("Open a chat first");return;} editNpc(null); };
+  { const _enAll=document.getElementById("enableNpcsBtn"); if(_enAll) _enAll.onclick=function(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } (th.npcs||[]).forEach(function(n){ n.enabled=true; n.scene=true; n.always=false; }); save(); renderNpc(); renderChat(); toast("All NPCs on — they appear only when mentioned 👁️"); }; }
   $("#newLoreBtn").onclick=()=>{ if(!cur()){toast("Open a chat first");return;} editLore(null); };
   $("#newUserBtn").onclick=()=>{ if(!cur()){toast("Open a chat first");return;} editUser(null); };
   $("#fontRange").oninput=e=>{ state.ui.scale=parseFloat(e.target.value); document.documentElement.style.setProperty("--font-scale",state.ui.scale); save(); };
