@@ -72,7 +72,7 @@
   .mini-av img{width:100%;height:100%;object-fit:cover;}
   .msect-name{font-size:.72em;font-weight:800;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .msect-time{font-size:.56em;color:#a9a9bd;margin-left:auto;flex:0 0 auto;}
-  .subbubble{padding:11px 15px;border-radius:16px;background:var(--bubble-char-bg,#fff);color:var(--ink);line-height:1.62;font-size:1.0em;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(120,130,180,.16);}
+  .subbubble{padding:11px 15px;border-radius:16px;background:var(--bubble-char-bg,#fff);color:var(--ink);line-height:var(--msg-leading,1.62);font-size:1.0em;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(120,130,180,.16);}
   .msect-actions{display:flex;gap:4px;margin-top:2px;justify-content:flex-start;}
   .msect-actions button{border:none;cursor:pointer;background:transparent;font:inherit;font-size:.85em;padding:1px 6px;border-radius:8px;color:var(--ink-soft);}
   .msect-actions button:hover{background:rgba(226,233,250,.95);}
@@ -81,7 +81,7 @@
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
   .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
-  .bubble{padding:16px 22px;border-radius:var(--msg-radius,20px);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:1.7;font-size:1.02em;transition:transform .18s ease, box-shadow .25s ease;}
+  .bubble{padding:16px 22px;border-radius:var(--msg-radius,20px);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:var(--msg-leading,1.7);font-size:1.02em;transition:transform .18s ease, box-shadow .25s ease;}
   .bubble:hover{transform:translateY(-1px);}
   .msg.char .bubble{background:linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 42%, rgba(120,130,180,.10) 100%), var(--bubble-char-bg,#fff);border-bottom-left-radius:8px;color:var(--ink);border:2px solid transparent;box-shadow:0 10px 26px rgba(120,130,180,.22), 0 0 16px rgba(205,210,245,.30), inset 0 1px 0 rgba(255,255,255,.90);}
   .msg.user .bubble{background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 40%, rgba(120,130,180,.10) 100%), var(--bubble-user-bg,linear-gradient(135deg,#dff1ff,#ffe3f1));border-bottom-right-radius:8px;color:var(--ink);box-shadow:0 10px 26px rgba(120,130,180,.22), 0 0 16px rgba(215,205,245,.30), inset 0 1px 0 rgba(255,255,255,.90);}
@@ -304,6 +304,7 @@
   .msg.user .msg-actions{justify-content:flex-end;}
   .msg-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font-size:.72em;line-height:1;padding:4px 9px;color:var(--ink-soft);box-shadow:var(--shadow-soft);}
   .msg-actions button:hover{background:rgba(226,233,250,.95);}
+  .msg-actions button.speaking,{background:rgba(195,182,255,.92)!important;color:#fff!important;}
   /* quoted reply inside bubble */
   .quote{border-left:3px solid var(--accent3);background:rgba(195,182,255,.16);border-radius:8px;padding:4px 9px;margin-bottom:6px;
     font-size:.82em;color:#6a5f86;}
@@ -451,6 +452,8 @@
     </div>
     <div data-panel="look" style="display:none;">
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
+      <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
+      <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
       <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
@@ -576,8 +579,9 @@
 <script>
 (function(){
   "use strict";
+  try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="53";
+  const BUILD="54";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -682,9 +686,32 @@
     if(!parts.length){ toast("No replies after this one"); return; }
     copyText(parts.join("\n\n"));
   }
+  let _speakBtn=null;
+  function speakText(text,btn){
+    try{
+      if(!("speechSynthesis" in window)){ toast("Read-aloud not supported on this device"); return; }
+      const synth=window.speechSynthesis;
+      if(synth.speaking){ synth.cancel(); if(_speakBtn){_speakBtn.classList.remove("speaking");} _speakBtn=null; if(btn)btn.classList.remove("speaking"); return; }
+      const clean=String(text||"").replace(/\*+/g,"").replace(/\[\[[^\]]*\]\]/g,"").replace(/\s+/g," ").trim();
+      if(!clean){ toast("Nothing to read"); return; }
+      const u=new SpeechSynthesisUtterance(clean); u.rate=0.98; u.pitch=1.0;
+      u.onend=function(){ if(btn)btn.classList.remove("speaking"); if(_speakBtn===btn)_speakBtn=null; };
+      synth.speak(u); if(btn){btn.classList.add("speaking"); _speakBtn=btn;}
+    }catch(e){ toast("Read-aloud failed"); }
+  }
+  function togglePin(m){
+    const th=cur(); if(!th||!m) return; if(!Array.isArray(th.pins)) th.pins=[];
+    const txt=String(m.text||"").trim(); if(!txt){ toast("Nothing to pin"); return; }
+    const idx=th.pins.findIndex(function(p){ return (typeof p==="string"?p:(p&&p.text))===txt; });
+    if(idx>=0){ th.pins.splice(idx,1); toast("Unpinned"); }
+    else { th.pins.push({text:txt, ts:Date.now()}); toast("Pinned as canon 📌"); }
+    th.updatedAt=Date.now(); save();
+  }
   function addCopyButtons(acts,m){
     const bC=document.createElement("button"); bC.textContent="📋"; bC.title="Copy this message";
     bC.onclick=(e)=>{e.stopPropagation(); copyText(m.text||"");}; acts.appendChild(bC);
+    const bS=document.createElement("button"); bS.textContent="🔊"; bS.title="Read this aloud"; bS.onclick=(e)=>{e.stopPropagation(); speakText(m.text||"", bS);}; acts.appendChild(bS);
+    const bP=document.createElement("button"); bP.textContent="📌"; bP.title="Pin as canon (AI must never contradict this)"; bP.onclick=(e)=>{e.stopPropagation(); togglePin(m);}; acts.appendChild(bP);
     if(m.role==="user"){
       const bCR=document.createElement("button"); bCR.textContent="🗂️ copy all"; bCR.title="Copy every reply that came after this message"; bCR.style.fontSize=".78em";
       bCR.onclick=(e)=>{e.stopPropagation(); copyRepliesAfter(m);}; acts.appendChild(bCR);
@@ -851,13 +878,14 @@
       if(m.text){ const tx=document.createElement("div"); tx.innerHTML=md(m.text); sub.appendChild(tx); }
       sect.appendChild(sub);
       const sa=document.createElement("div"); sa.className="msect-actions";
-      const cp=document.createElement("button"); cp.textContent="📋"; cp.title="Copy "+(v.name||r.name)+"'s part"; cp.onclick=function(e){e.stopPropagation(); copyText(m.text||"");}; sa.appendChild(cp);
+      const cp=document.createElement("button"); cp.textContent="📋"; cp.title="Copy "+(v.name||r.name)+"'s part"; cp.onclick=function(e){e.stopPropagation(); copyText(m.text||"");}; sa.appendChild(cp); const sp2=document.createElement("button"); sp2.textContent="🔊"; sp2.title="Read this part aloud"; sp2.onclick=function(e){e.stopPropagation(); speakText(m.text||"",sp2);}; sa.appendChild(sp2);
       sect.appendChild(sa);
       outer.appendChild(sect);
     });
     const bar=document.createElement("div"); bar.className="groupbub-actions";
     const c1=document.createElement("button"); c1.textContent="📋"; c1.title="Copy the whole bubble"; c1.onclick=function(e){e.stopPropagation(); copyText(run.map(function(x){return x.text||"";}).join("\n\n"));}; bar.appendChild(c1);
     const c2=document.createElement("button"); c2.textContent="🗂️ copy all"; c2.title="Copy every part with names"; c2.onclick=function(e){e.stopPropagation(); copyText(run.map(function(x){return (x.speaker?x.speaker+": ":"")+(x.text||"");}).join("\n\n"));}; bar.appendChild(c2);
+    { const rs=document.createElement("button"); rs.textContent="🔊 read all"; rs.title="Read the whole bubble aloud"; rs.onclick=function(e){e.stopPropagation(); speakText(run.map(function(x){return x.text||"";}).join(" "), rs);}; bar.appendChild(rs); }
     outer.appendChild(bar);
     wrap.appendChild(outer);
     return wrap;
@@ -1295,6 +1323,7 @@
     p+="\nSCENE LOCATION TAG: At the very START of every reply, put a location tag on its own line in exactly this format: [[loc: place]]. Use a few words for where this scene physically happens right now, drawn from the established story locations (for example [[loc: Seongsu rooftop flat]] or [[loc: NOCTURNE dorm kitchen]]). Do NOT invent new places. Then continue with the reply normally. If the scene cuts to a different place (a 'meanwhile' cut), tag THAT place so the reader always knows where the characters are.";
     const _rlen=(th.general&&th.general.replyLen)||"Balanced";
     p+="\nREPLY LENGTH: "+(_rlen==="Long & detailed"?"write full, immersive replies of about 250-450 words.":(_rlen==="Short & punchy"?"keep every reply tight and punchy, about 60-130 words.":"aim for satisfying replies of about 130-250 words."));
+    if(Array.isArray(th.pins)&&th.pins.length){ const _pin=th.pins.map(function(x){return typeof x==="string"?x:(x&&x.text)||"";}).filter(Boolean); if(_pin.length) p+="\n\nPINNED CANON (the player marked these as unchangeable truth — NEVER contradict or forget them):\n- "+_pin.join("\n- "); }
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1729,7 +1758,8 @@
     const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
     set("wallSel",wp); set("bubShapeSel",state.ui.bubbleShape||"22"); set("bubThemeSel",state.ui.bubbleTheme||"soda"); set("soundSel",state.ui.sound===false?"off":"on");
   }
-  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); makeBubbles(); applyAvatarStyle(); applyChatStyle(); }
+  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); }
+  function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
   function makeBubbles(){ const wrap=$("#bubbles"); wrap.innerHTML=""; if(state.ui.fizz==="off") return; const n=window.innerWidth<600?16:26;
     for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bub"; const s=8+Math.random()*54; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=Math.random()*100+"%"; b.style.animationDuration=(9+Math.random()*13)+"s"; b.style.animationDelay=(-Math.random()*20)+"s"; wrap.appendChild(b);} }
 
@@ -1781,6 +1811,8 @@
   $("#fizzSel").onchange=e=>{ state.ui.fizz=e.target.value; save(); makeBubbles(); };
   (function(){ const w=(id,ev,fn)=>{ const el=document.getElementById(id); if(el) el[ev]=fn; };
     w("avSize","oninput",e=>setAv({size:parseInt(e.target.value,10)}));
+    w("readFont","onchange",e=>{ state.ui.reading=Object.assign({font:"",line:1.75},state.ui.reading||{}); state.ui.reading.font=e.target.value; save(); applyReading(); });
+    w("lineSpace","oninput",e=>{ state.ui.reading=Object.assign({font:"",line:1.75},state.ui.reading||{}); const v=parseFloat(e.target.value)||1.75; state.ui.reading.line=v; save(); applyReading(); });
     w("avShape","onchange",e=>setAv({radius:parseFloat(e.target.value)}));
     w("avBorderW","oninput",e=>setAv({borderW:parseInt(e.target.value,10)}));
     w("avBorderColor","oninput",e=>setAv({borderColor:e.target.value}));
