@@ -48,7 +48,7 @@
   .chat::-webkit-scrollbar-thumb{background:rgba(180,200,230,.6);border-radius:20px;}
 
   /* messages */
-  .msg{display:flex;gap:0;max-width:95%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
+  .msg{display:flex;gap:9px;align-items:flex-start;max-width:95%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
   .msg.char{max-width:97%;} .msg.user{max-width:88%;}
   @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
   .msg.char{align-self:flex-start;}
@@ -57,7 +57,10 @@
     font-size:18px;font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);
     box-shadow:var(--shadow-soft);align-self:flex-end;overflow:hidden;position:relative;}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
-  .col{display:flex;flex-direction:column;min-width:0;}
+  .col{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;}
+  .sideAv{flex:0 0 auto;width:clamp(24px,calc(var(--av-size,44px)*0.94),150px);display:flex;align-items:flex-start;justify-content:center;align-self:flex-start;padding-top:1px;}
+  .sideAv .who-av{margin:0;}
+  .msg.user .sideAv{justify-content:flex-end;}
   .msg.user .col{align-items:flex-end;}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
   .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
@@ -558,7 +561,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="44";
+  const BUILD="45";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -816,6 +819,9 @@
     // click toggles action bar
     // build column
     if(isUser){
+      const _uov=activeUser(th);
+      const _hasUAv=!!(_uov && /^(https?:|data:)/i.test(_uov.avatar||""));
+      if(_hasUAv){ const sideAv=document.createElement("div"); sideAv.className="sideAv"; if(!o.stackTop){ const av=document.createElement("span"); av.className="who-av"; av.innerHTML=innerAv(_uov); sideAv.appendChild(av); } wrap.appendChild(sideAv); }
       const col=document.createElement("div"); col.className="col";
       const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(activeUser(th));
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
@@ -835,8 +841,11 @@
       return wrap;
     }
     const v=r.v||{name:r.name,avatar:"",bubble:null};
+    const sideAv=document.createElement("div"); sideAv.className="sideAv";
+    if(!o.stackTop){ const av=document.createElement("span"); av.className="who-av"; av.innerHTML=innerAv(v); sideAv.appendChild(av); }
+    wrap.appendChild(sideAv);
     const col=document.createElement("div"); col.className="col";
-    if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span class="who-av">'+innerAv(v)+'</span><span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
+    if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
     const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v);
     if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
@@ -1210,6 +1219,8 @@
     const _com=(th.general&&th.general.comedy)||"A lot";
     p+="\nTONE: "+(_com==="Off"?"keep it serious, grounded and sincere — little to no comedy right now.":(_com==="Light"?"allow light, natural humor where it fits; don't force it.":"lean into comedy — frequent, lively humor and banter (but never over real trauma or a sincere beat)."));
     p+="\nSCENE LOCATION TAG: At the very START of every reply, put a location tag on its own line in exactly this format: [[loc: place]]. Use a few words for where this scene physically happens right now, drawn from the established story locations (for example [[loc: Seongsu rooftop flat]] or [[loc: NOCTURNE dorm kitchen]]). Do NOT invent new places. Then continue with the reply normally. If the scene cuts to a different place (a 'meanwhile' cut), tag THAT place so the reader always knows where the characters are.";
+    const _rlen=(th.general&&th.general.replyLen)||"Balanced";
+    p+="\nREPLY LENGTH: "+(_rlen==="Long & detailed"?"write full, immersive replies of about 250-450 words.":(_rlen==="Short & punchy"?"keep every reply tight and punchy, about 60-130 words.":"aim for satisfying replies of about 130-250 words."));
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1563,7 +1574,7 @@
     {key:"general.narrativeStyle",label:"Narrative style",type:"select",options:["Default","Novel","Custom"]},
     {key:"general.narrativeCustom",label:"Custom narration style",type:"textarea"},
     {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Suggestive","Explicit"]},
-    {key:"general.replyLen",label:"Reply length",type:"select",options:["Balanced","Long & detailed"]},
+    {key:"general.replyLen",label:"Reply length",type:"select",options:["Short & punchy","Balanced","Long & detailed"]},
     {key:"general.comedy",label:"Comedy level",type:"select",options:["A lot","Light","Off"]},
     {key:"general.groupReplies",label:"Group replies per turn (Group mode — how many characters chime in)",type:"select",options:["Auto (2-5)","2","3","4","5"]},
     {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"}
