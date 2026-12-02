@@ -49,7 +49,7 @@
 
   /* messages */
   .msg{display:flex;gap:9px;align-items:flex-start;max-width:95%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
-  .msg.char{max-width:97%;} .msg.user{max-width:88%;}
+  .msg.char{max-width:97%;} .msg.user{max-width:90%;}
   @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
   .msg.char{align-self:flex-start;}
   .msg.user{align-self:flex-end;flex-direction:row-reverse;}
@@ -58,8 +58,8 @@
     box-shadow:var(--shadow-soft);align-self:flex-end;overflow:hidden;position:relative;}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   .col{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;}
-  .sideAv{flex:0 0 auto;width:clamp(24px,calc(var(--av-size,44px)*0.94),150px);display:flex;align-items:flex-start;justify-content:center;align-self:flex-start;padding-top:1px;}
-  .sideAv .who-av{margin:0;}
+  .sideAv{flex:0 0 auto;width:var(--av-size,44px);min-width:var(--av-size,44px);display:flex;align-items:flex-start;justify-content:center;align-self:flex-start;padding-top:2px;}
+  .sideAv .avatar{align-self:flex-start;margin:0;}
   .msg.user .sideAv{justify-content:flex-end;}
   .msg.user .col{align-items:flex-end;}
   .msg.merged{max-width:97%;}
@@ -575,7 +575,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="49";
+  const BUILD="50";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -869,8 +869,9 @@
     // build column
     if(isUser){
       const _uov=activeUser(th);
-      const _hasUAv=!!(_uov && /^(https?:|data:)/i.test(_uov.avatar||""));
-      if(_hasUAv){ const sideAv=document.createElement("div"); sideAv.className="sideAv"; if(!o.stackTop){ const av=document.createElement("span"); av.className="who-av"; av.innerHTML=innerAv(_uov); sideAv.appendChild(av); } wrap.appendChild(sideAv); }
+      const sideAv=document.createElement("div"); sideAv.className="sideAv";
+      if(!o.stackTop && _uov){ sideAv.innerHTML=avHTML(_uov); }
+      wrap.appendChild(sideAv);
       const col=document.createElement("div"); col.className="col";
       const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(activeUser(th));
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
@@ -891,7 +892,7 @@
     }
     const v=r.v||{name:r.name,avatar:"",bubble:null};
     const sideAv=document.createElement("div"); sideAv.className="sideAv";
-    if(!o.stackTop){ const av=document.createElement("span"); av.className="who-av"; av.innerHTML=innerAv(v); sideAv.appendChild(av); }
+    if(!o.stackTop){ sideAv.innerHTML=avHTML(v); }
     wrap.appendChild(sideAv);
     const col=document.createElement("div"); col.className="col";
     if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
