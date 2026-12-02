@@ -304,7 +304,13 @@
   .msg.user .msg-actions{justify-content:flex-end;}
   .msg-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font-size:.72em;line-height:1;padding:4px 9px;color:var(--ink-soft);box-shadow:var(--shadow-soft);}
   .msg-actions button:hover{background:rgba(226,233,250,.95);}
-  .msg-actions button.speaking,{background:rgba(195,182,255,.92)!important;color:#fff!important;}
+  .msg-actions button.speaking{background:rgba(195,182,255,.92)!important;color:#fff!important;}
+  .chipbar{display:flex;gap:6px;flex-wrap:wrap;padding:0 2px 7px;}
+  .chipbar button{border:none;cursor:pointer;background:rgba(255,255,255,.94);border-radius:14px;font:inherit;font-size:.74em;padding:6px 11px;box-shadow:var(--shadow-soft);color:var(--ink-soft);text-align:left;max-width:100%;}
+  .chipbar button:hover{background:rgba(226,233,250,.95);}
+  .search-row{padding:9px 4px;border-bottom:1px solid #eee;cursor:pointer;line-height:1.4;}
+  .search-row:hover{background:#f3f6ff;}
+  .msg.hl-flash .bubble,.msg.hl-flash .groupbub{box-shadow:0 0 0 3px #ffd83d, 0 10px 26px rgba(120,130,180,.22)!important;}
   /* quoted reply inside bubble */
   .quote{border-left:3px solid var(--accent3);background:rgba(195,182,255,.16);border-radius:8px;padding:4px 9px;margin-bottom:6px;
     font-size:.82em;color:#6a5f86;}
@@ -389,10 +395,11 @@
 
   <footer class="composer" id="composer" style="display:none;">
     <div class="replybar" id="replyBar" style="display:none;"><span>↩ <b id="replyName"></b> <span id="replyText" style="opacity:.8"></span></span><button class="qx" id="replyCancel">✕</button></div>
+    <div class="chipbar" id="chipBar" style="display:none;"></div>
     <div class="composer-row">
       <button class="cw-btn plus" id="attachBtn" aria-label="Attach">＋</button>
       <textarea id="input" rows="1" placeholder="Message as your character…"></textarea>
-      <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+      <button class="cw-btn" id="refineBtn" title="Rewrite my message">✨</button><button class="cw-btn" id="chipsBtn" title="Suggest what to do next">💭</button><button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
     </div>
   </footer>
 
@@ -428,6 +435,7 @@
       <div class="btn-row"><button class="btn soft" id="beatsBtn" title="One-tap dramatic scene starters">🎬 Scene beats</button></div>
       <div class="btn-row"><button class="btn soft" id="bondsBtn" title="See how close Hyeon is to each idol">💞 Bonds</button></div>
       <div class="btn-row"><button class="btn soft" id="locBtn" title="Label where the current scene takes place">📍 Scene location</button></div>
+      <div class="btn-row"><button class="btn soft" id="searchBtn">🔍 Search chat</button><button class="btn soft" id="exportStoryBtn">📖 Export as story</button></div>
       <div class="btn-row"><button class="btn soft" id="knowsBtn" title="Track who knows which secrets so they don't leak">🧠 Who knows what</button><button class="btn soft" id="catchupBtn" title="Quick recap of where the story is now">🔄 Catch me up</button></div>
       <div class="btn-row"><button class="btn soft" id="timelineBtn" title="Key events in order">🗓️ Timeline</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
@@ -456,6 +464,7 @@
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
       <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
+      <div class="field"><label>Scene background (image URL — optional)</label><input type="text" id="sceneBGUrl" placeholder="https://… / .jpg .png"><div class="btn-row" style="margin-top:6px;"><button class="btn soft" id="sceneBGSet">Set</button><button class="btn soft" id="sceneBGClear">Clear</button></div></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
       <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
@@ -596,6 +605,22 @@
   </div>
 </div>
 
+<div class="modal" id="searchModal">
+  <div class="sheet"><h3>🔍 Search this chat</h3>
+    <input class="txt" id="searchInput" placeholder="Type to search…" style="width:100%;margin-bottom:8px;">
+    <div id="searchResults" style="max-height:50vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn-ghost" id="searchClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="refineModal">
+  <div class="sheet"><h3>✨ Refine my message</h3>
+    <div class="hint" style="margin-bottom:8px;">Rewrite what you've typed (as Hyeon). Pick a flavour:</div>
+    <div class="field"><label>Your message</label><textarea id="refineText"></textarea></div>
+    <div class="row" id="refineModes" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;"><button class="btn soft" data-rw="shorter">Shorter</button><button class="btn soft" data-rw="softer">Softer</button><button class="btn soft" data-rw="funnier">Funnier</button><button class="btn soft" data-rw="bolder">Bolder</button></div>
+    <div class="row"><button class="btn-ghost" id="refineCancel">Cancel</button><button class="btn-primary" id="refineUse">Use this ➤</button></div>
+  </div>
+</div>
+
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none;">
 <input type="file" id="photoInput" accept="image/*" style="display:none;">
 <div class="toast" id="toast"></div>
@@ -605,7 +630,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="55";
+  const BUILD="56";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -657,6 +682,7 @@
     th.pins=Array.isArray(t.pins)?t.pins:[];
     th.knows=Array.isArray(t.knows)?t.knows:[];
     th.timeline=Array.isArray(t.timeline)?t.timeline:[];
+    th.sceneBG=t.sceneBG||"";
     return th;
   }
   function activeUser(th){ return (th.userProfiles||[]).find(u=>u.id===th.activeUserId)||th.userProfiles[0]||null; }
@@ -754,6 +780,7 @@
   }
   function renderChat(){
     const chatEl=$("#chat"); const th=cur();
+    if(th) applySceneBG(th);
     if(!th){
       $("#chatTitle").textContent="SodaPop Stories";
       $("#chatStatus").textContent="import a backup or start a new chat";
@@ -934,6 +961,7 @@
     }
     const wrap=document.createElement("div");
     wrap.className="msg "+(isUser?"user":"char")+(o.stackTop?" stackTop":"")+(o.tail?" tail":"");
+    if(m.id) wrap.dataset.mid=m.id;
     const _tChar={soda:"#ffffff",mint:"#eafff5",lilac:"#f4efff",peach:"#fff2e9",mono:"#f2f3f6"}[state.ui.bubbleTheme||"soda"]||"#ffffff";
     const _tUser={soda:"#dff1ff",mint:"#d2f7e9",lilac:"#e5dbff",peach:"#ffe2cc",mono:"#e3e7ef"}[state.ui.bubbleTheme||"soda"]||"#dff1ff";
     wrap.style.setProperty("--tail", isUser?_tUser:_tChar);
@@ -1066,7 +1094,7 @@
   function send(){
     if(busy) return; const th=cur(); if(!th) return;
     const text=$("#input").value.trim(); if(!text) return;
-    $("#input").value=""; $("#input").style.height="auto";
+    $("#input").value=""; $("#input").style.height="auto"; var _cbh=$("#chipBar"); if(_cbh) _cbh.style.display="none";
     const u=activeUser(th);
     const msg={role:"user",text:text,speaker:(u?u.chatName:"You"),id:uid("msg"),ts:Date.now()};
     if(pendingReply){ msg.reply={name:pendingReply.name,text:pendingReply.text}; clearReply(); }
@@ -1142,6 +1170,7 @@
       if(targets.length>1 && ti<targets.length-1) await wait(320);
     }
     busy=false;
+    try{ if(!(document.getElementById("input")&&document.getElementById("input").value.trim())) renderChips(CANNED_CHIPS); }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
   }
   function insertSplit(idx, segs, fallbackSpeaker){
@@ -1738,6 +1767,50 @@
     toast("Imported "+incoming.length+" chat"+(incoming.length!==1?"s":"")+" ✨ ("+added+" new, "+updated+" updated)");
   }
   function exportObj(){ return {threads:state.threads,activeId:state.activeId,seq:state.seq||1,gseq:state.gseq||1,trash:state.trash||[]}; }
+  const CANNED_CHIPS=["*stays quiet and waits*","\"...what do you want.\"","*looks away, ears flat*","*says nothing, just watches*","\"...fine.\"","*sighs and gives in*"];
+  function applySceneBG(th){ try{ const chatEl=$("#chat"); if(!chatEl) return; const url=th&&th.sceneBG; if(url){ chatEl.style.backgroundImage="linear-gradient(rgba(255,255,255,.60), rgba(255,255,255,.60)), url("+JSON.stringify(url)+")"; chatEl.style.backgroundSize="cover"; chatEl.style.backgroundPosition="center"; } else { chatEl.style.backgroundImage=""; } }catch(e){} }
+  function downloadFile(text,name,mime){ const blob=new Blob([text],{type:mime||"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500); }
+  function openSearch(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } const inp=$("#searchInput"); if(inp){ inp.value=""; } renderSearchResults(""); $("#searchModal").classList.add("show"); setTimeout(function(){ if(inp) inp.focus(); },60); }
+  function renderSearchResults(q){ const th=cur(); const box=$("#searchResults"); if(!box||!th) return; box.innerHTML=""; const ql=String(q||"").toLowerCase().trim(); const msgs=th.messages||[]; let n=0;
+    msgs.forEach(function(m){ const txt=String(m.text||""); if(m.warn) return; if(ql && txt.toLowerCase().indexOf(ql)<0) return; if(!ql && !txt) return; if(n>=80) return; n++;
+      const who=(m.role==="user")?(((activeUser(th)||{}).chatName)||"Me"):(m.speaker||"Narrator");
+      const k= ql? Math.max(0, txt.toLowerCase().indexOf(ql)-24) : 0; const snip= ql? (k>0?"…":"")+txt.slice(k, k+Math.max(60,ql.length+50))+"…" : txt.slice(0,90);
+      const row=document.createElement("div"); row.className="search-row";
+      row.innerHTML="<b>"+esc(who)+"</b> "+(m.loc?("<span style=\"opacity:.6;font-size:.85em\">📍 "+esc(m.loc)+"</span> "):"")+"<br>"+esc(snip);
+      row.onclick=function(){ $("#searchModal").classList.remove("show"); jumpToMsg(m); }; box.appendChild(row);
+    });
+    if(!n){ box.innerHTML='<div class="hint" style="padding:8px;">No matches.</div>'; }
+  }
+  function jumpToMsg(m){ try{ const id=String(m.id||""); let el=null; document.querySelectorAll(".msg").forEach(function(x){ if(x.dataset && x.dataset.mid===id) el=x; }); if(!el){ const all=document.querySelectorAll(".msg"); const idx=(cur().messages||[]).indexOf(m); if(all[idx]) el=all[idx]; } if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("hl-flash"); setTimeout(function(){ el.classList.remove("hl-flash"); },1500); } }catch(e){} }
+  function exportStory(){ const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const e2=function(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+    const fmt=function(txt){ return e2(txt).replace(/\*([^*\n]+)\*/g,"<em>$1</em>").replace(/\n/g,"<br>"); };
+    let body="";
+    (th.messages||[]).forEach(function(m){ if(!m.text||m.warn) return;
+      if(/^narrator$/i.test(m.speaker||"")){ body+='<p class="narr">'+fmt(m.text)+'</p>'; return; }
+      const isU=m.role==="user"; const who=isU?(((activeUser(th)||{}).chatName)||"Me"):(m.speaker||"Character");
+      body+='<div class="ln '+(isU?"u":"c")+'"><div class="sp">'+e2(who)+'</div><div class="tx">'+fmt(m.text)+'</div></div>';
+    });
+    const title=e2(th.title||"Story");
+    const html='<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.7;color:#2a2a35;background:#faf8ff;}h1{font-size:1.5em;}.ln{margin:14px 0;}.sp{font-weight:700;font-size:.8em;color:#7a6f9a;margin-bottom:3px;}.ln.u .sp{color:#5b7fb8;}.ln.u{margin-left:12%;}.ln.u .tx{background:#eef4ff;border-radius:14px;padding:10px 14px;}.ln.c .tx{background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 2px 10px rgba(120,130,180,.12);}.narr{font-style:italic;color:#6b6b7d;}</style></head><body><h1>'+title+'</h1>'+body+'</body></html>';
+    downloadFile(html, String(th.title||"story").replace(/[^\w\-]+/g,"_")+".html", "text/html"); toast("Story exported 📖");
+  }
+  function openRefine(){ const inp=$("#input"); const rt=$("#refineText"); if(rt) rt.value=(inp&&inp.value)||""; $("#refineModal").classList.add("show"); }
+  function refineGo(mode){ const rt=$("#refineText"); if(!rt) return; const src=rt.value.trim(); if(!src){ toast("Type something first"); return; } if(!(state.ui.provider!=="demo" && state.ui.key)){ toast("Add your API key to rewrite"); return; }
+    const prev=src; rt.value="Rewriting…";
+    const sys="Rewrite the user's roleplay message to be "+mode+". Keep the same meaning, character and point of view; only change the tone or length. Output ONLY the rewritten message, no quotes, no preamble.";
+    apiChat([{role:"system",content:sys},{role:"user",content:prev}],0.7).then(function(out){ rt.value=String(out||"").trim()||prev; }).catch(function(e){ rt.value=prev; toast("Rewrite failed: "+((e&&e.message)||e)); });
+  }
+  function renderChips(arr){ const bar=$("#chipBar"); if(!bar) return; bar.innerHTML=""; if(!arr||!arr.length){ bar.style.display="none"; return; }
+    arr.slice(0,3).forEach(function(c){ const b=document.createElement("button"); b.textContent=c; b.onclick=function(){ const inp=$("#input"); if(inp){ inp.value=c; inp.focus(); inp.style.height="auto"; } bar.style.display="none"; }; bar.appendChild(b); });
+    bar.style.display="flex";
+  }
+  function loadChips(th){ if(!th) return; const last=(th.messages||[]).slice(-1)[0]; const isAi=last && last.role!=="user";
+    if(!(state.ui.provider!=="demo" && state.ui.key) || !isAi){ renderChips(CANNED_CHIPS); return; }
+    renderChips(["thinking…"]);
+    const sys="Suggest 3 very short things the PLAYER's character could say or do next to continue this roleplay scene. Output ONLY 3 lines, each under 12 words, written as the player's character (mix *actions* and short dialogue). No numbering, no preamble. Do NOT write other characters.";
+    apiChat([{role:"system",content:sys},{role:"user",content:_transcript(th,6)}],0.9).then(function(out){ const arr=String(out||"").split(String.fromCharCode(10)).map(function(s){return s.replace(/^[\s•\d\.\-\)—]+/,"").trim();}).filter(function(s){return s.length>0;}).slice(0,3); renderChips(arr.length?arr:CANNED_CHIPS); }).catch(function(){ renderChips(CANNED_CHIPS); });
+  }
   function download(text,name){ const blob=new Blob([text],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },100); }
   function exportAll(){ download(JSON.stringify(exportObj(),null,2),"my-ai-chat-backup.json"); toast("Backup downloaded ⬇"); }
   function exportCur(){ const t=cur(); if(!t){ toast("No chat open"); return; } download(JSON.stringify({threads:[t],activeId:t.id,seq:state.seq,gseq:state.gseq,trash:[]},null,2),(t.title||"chat").replace(/[^\w\- ]+/g,"")+".json"); toast("Chat exported ⬇"); }
@@ -1832,6 +1905,11 @@
   { const _b=$("#knowsBtn"); if(_b) _b.onclick=openKnows; const _c=$("#knowsClose"); if(_c) _c.onclick=function(){ $("#knowsModal").classList.remove("show"); }; const _a=$("#knowsAdd"); if(_a) _a.onclick=addKnows; }
   { const _b=$("#catchupBtn"); if(_b) _b.onclick=openCatchup; const _c=$("#catchupClose"); if(_c) _c.onclick=function(){ $("#catchupModal").classList.remove("show"); }; const _cp=$("#catchupCopy"); if(_cp) _cp.onclick=function(){ copyText(window._lastCatchup||""); }; const _cm=$("#catchupMem"); if(_cm) _cm.onclick=function(){ const th=cur(); if(!th||!window._lastCatchup){ toast("Nothing to save yet"); return; } th.memory=[String(th.memory||"").trim(),window._lastCatchup].filter(Boolean).join(String.fromCharCode(10)); if(th.memory.length>2000) th.memory=th.memory.slice(-2000); th.memUpto=(th.messages||[]).length; save(); toast("Saved to story memory 💾"); }; }
   { const _b=$("#timelineBtn"); if(_b) _b.onclick=openTimeline; const _c=$("#tlClose"); if(_c) _c.onclick=function(){ $("#timelineModal").classList.remove("show"); }; const _a=$("#tlAdd"); if(_a) _a.onclick=addTimeline; const _g=$("#tlGen"); if(_g) _g.onclick=genTimeline; }
+  { const _s=$("#searchBtn"); if(_s) _s.onclick=openSearch; const _sc=$("#searchClose"); if(_sc) _sc.onclick=function(){ $("#searchModal").classList.remove("show"); }; const _si=$("#searchInput"); if(_si) _si.oninput=function(){ renderSearchResults(_si.value); }; }
+  { const _e=$("#exportStoryBtn"); if(_e) _e.onclick=exportStory; }
+  { const _rb=$("#refineBtn"); if(_rb) _rb.onclick=openRefine; const _rc=$("#refineCancel"); if(_rc) _rc.onclick=function(){ $("#refineModal").classList.remove("show"); }; const _ru=$("#refineUse"); if(_ru) _ru.onclick=function(){ const rt=$("#refineText"); const inp=$("#input"); if(rt&&inp) inp.value=rt.value; $("#refineModal").classList.remove("show"); if(inp) inp.focus(); }; const _rm=$("#refineModes"); if(_rm) _rm.querySelectorAll("[data-rw]").forEach(function(btn){ btn.onclick=function(){ refineGo(btn.getAttribute("data-rw")); }; }); }
+  { const _cb=$("#chipsBtn"); if(_cb) _cb.onclick=function(){ loadChips(cur()); }; }
+  { const _sb=$("#sceneBGSet"); if(_sb) _sb.onclick=function(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } const v=($("#sceneBGUrl")&&$("#sceneBGUrl").value.trim())||""; th.sceneBG=v; save(); applySceneBG(th); toast(v?"Background set 🖼️":"Background cleared"); }; const _cl=$("#sceneBGClear"); if(_cl) _cl.onclick=function(){ const th=cur(); if(!th) return; th.sceneBG=""; save(); applySceneBG(th); if($("#sceneBGUrl")) $("#sceneBGUrl").value=""; }; }
   $("#ideasMore").onclick=()=>{ const th=cur(); if(th) loadIdeas(th); };
   $("#ideasClose").onclick=()=>$("#ideasModal").classList.remove("show");
   $("#input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
