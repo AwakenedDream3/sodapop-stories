@@ -630,7 +630,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="56";
+  const BUILD="57";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -655,7 +655,7 @@
   /* ---------- normalizers ---------- */
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
-    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",
+    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
     enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
@@ -683,6 +683,7 @@
     th.knows=Array.isArray(t.knows)?t.knows:[];
     th.timeline=Array.isArray(t.timeline)?t.timeline:[];
     th.sceneBG=t.sceneBG||"";
+    th.autoBonds=(t.autoBonds!==false); th.bondUpto=Number(t.bondUpto)||0;
     return th;
   }
   function activeUser(th){ return (th.userProfiles||[]).find(u=>u.id===th.activeUserId)||th.userProfiles[0]||null; }
@@ -1172,6 +1173,7 @@
     busy=false;
     try{ if(!(document.getElementById("input")&&document.getElementById("input").value.trim())) renderChips(CANNED_CHIPS); }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
+    try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoBonds!==false){ autoBonds(th).catch(()=>{}); } }catch(e){}
   }
   function insertSplit(idx, segs, fallbackSpeaker){
     const th=cur(); segs.forEach((s,k)=> th.messages.splice(idx+k,0,{role:"ai",text:s.text,speaker:s.speaker||fallbackSpeaker,id:uid("msg"),ts:Date.now()}));
@@ -2058,7 +2060,16 @@
   /* ---------- ideas (for the main character only) ---------- */
   const SCENE_BEATS=["*I let my sleeve slip, and someone sees my scars before I can hide them.*","*I shift into my black cat form and slip away before anyone can stop me.*","*Someone gets too close — my galaxy eyes flare, ears flatten, and I bare my fangs.*","*A cigarette gets snatched out of my hand by a seven-foot idol who is FURIOUS about it.*","*I catch Do-hyun pocketing something of mine and call him out.*","*A cut on my hand starts to bleed, and Tae-oh goes very, very still.*","*I walk in on the five arguing over whose spot is closest to me.*","*Jinhyuk is waiting at the end of the alley. This time I don't run.*","*The room goes quiet, and I say the true thing — that being what I am is what killed my mother.*","*I shift back from cat mid-nap and realize I've been cuddled all night — by Eunu.*","*A wave of fever and heat hits me out of nowhere and I don't understand what my body is doing.*","*I meet Old Nam at the scrap shop and finally ask him what I really am.*","*I come out in look 117 and dare any of them to say a word about it.*","*My dad's voice is in my head again — I flinch at nothing and pretend I didn't.*","*I come home to find a luxury scarf — or paints, or a ribbon — left at my door. Again.*","*I wake up shifted into a cat, tangled in someone's blanket, and I have NO idea how I got here.*","*One of them casually says something that sounds a lot like 'I love you,' then freezes.*","*I stub my tail on a doorframe in front of everyone and have to play it cool while my eyes water.*","*So-mi drags me out for one normal night and every idol in the city seems to notice.*","*A thunderclap hits and I'm back on that rooftop in my head — Kangmin's storm, my ears flat, my whole body locking up.*","*I catch Tae-oh looking at the little cut on my lip like he's starving, and he won't meet my eyes.*","*I tell Old Nam to stop talking in riddles and actually say what I am.*","*I walk out wearing something deliberately scandalous and dare anyone to comment — and they all fail.*"];
   function _nmNorm(s){ return String(s||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim(); }
-  function _nmEq(a,b){ const A=_nmNorm(a),B=_nmNorm(b); if(!A||!B) return false; if(A===B) return true; const al=A.split(" ").pop(),bl=B.split(" ").pop(); return al===bl&&al.length>2; }
+  function _nmEq(a,b){
+    const variants=function(s){ s=String(s||""); const out=[]; const nop=s.replace(/\(.*?\)/g,"").trim(); if(nop) out.push(nop); const m=s.match(/\(([^)]*)\)/); if(m&&m[1].trim()) out.push(m[1].trim()); return out; };
+    const sq=function(x){ return x.toLowerCase().replace(/[^a-z0-9]/g,""); };
+    const asq=variants(a).map(sq).filter(Boolean), bsq=variants(b).map(sq).filter(Boolean);
+    for(let i=0;i<asq.length;i++){ for(let j=0;j<bsq.length;j++){ const x=asq[i],y=bsq[j]; if(x===y) return true; if(x.length>=4&&y.length>=3&&x.indexOf(y)>=0) return true; if(y.length>=4&&x.length>=3&&y.indexOf(x)>=0) return true; } }
+    const words=function(s){ return String(s||"").toLowerCase().replace(/\(.*?\)/g,"").split(/[^a-z0-9]+/).filter(function(w){return w.length>2;}); };
+    const aw=words(a), bw=words(b);
+    return aw.some(function(w){ return bw.indexOf(w)>=0; });
+  }
+
   function _transcript(th,n){ return (th.messages||[]).slice(-n).map(function(m){ const who=(m.role==="user")?(((activeUser(th)||{}).chatName)||"Me"):(m.speaker||"Narrator"); return who+": "+String(m.text||""); }).join(String.fromCharCode(10)); }
   function openKnows(){
     const th=cur(); if(!th){ toast("Open a chat first"); return; }
@@ -2131,23 +2142,62 @@
       save(); if(document.getElementById("timelineModal").classList.contains("show")) openTimeline(); toast(added?("Added "+added+" events"):"No new events found");
     }).catch(function(e){ tlBusy=false; toast("Couldn't generate: "+((e&&e.message)||e)); });
   }
+  function _bondLabel(v){ v=Number(v)||0; return v<=1?"stranger":(v<=3?"curious":(v<=5?"warming":(v<=7?"close":(v<=9?"smitten":"devoted")))); }
+  let bondBusy=false;
+  function autoBonds(th){
+    th=th||cur(); if(!th) return Promise.resolve(false);
+    if(!(state.ui.provider!=="demo" && state.ui.key)) return Promise.resolve(false);
+    if(bondBusy) return Promise.resolve(false);
+    const cast=(th.cast||[]).filter(function(c){ return c.enabled!==false; });
+    if(!cast.length) return Promise.resolve(false);
+    if(!th.messages || th.messages.length<2) return Promise.resolve(false);
+    bondBusy=true;
+    const names=cast.map(function(c){ return c.name; }).join(", ");
+    const cur=cast.map(function(c){ return c.name+": "+(Number(c.closeness)||0)+"/10"+(c.bondStage?(" ("+c.bondStage+")"):""); }).join("\n");
+    const sys="You score character BONDS for an interactive roleplay. For EACH character listed, rate how close/bonded they currently are to the PLAYER's character from 0 (total strangers) to 10 (deeply bonded/smitten), using ONLY the story material. Stay consistent with the current scores unless the story clearly changed things. Give a one-word stage (e.g. wary, curious, warming, close, smitten, devoted). Output ONLY one line per character, exactly: Name | score | stage. No preamble, no bullets.";
+    const userMsg="CHARACTERS: "+names+String.fromCharCode(10,10)+"CURRENT SCORES:"+String.fromCharCode(10)+cur+String.fromCharCode(10,10)+"STORY MEMORY:"+String.fromCharCode(10)+(th.memory||"(none)")+String.fromCharCode(10,10)+"RECENT MESSAGES:"+String.fromCharCode(10)+_transcript(th,16);
+    return apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.2).then(function(out){
+      bondBusy=false;
+      let changed=false;
+      String(out||"").split(String.fromCharCode(10)).forEach(function(line){
+        const parts=line.split("|"); if(parts.length<2) return;
+        const nm=parts[0].replace(/^[\s\-\*]+/,"").trim(); const sc=parseFloat(parts[1]); const stage=(parts[2]||"").trim().toLowerCase();
+        if(!nm||isNaN(sc)) return;
+        const c=cast.find(function(x){ return _nmEq(x.name,nm); });
+        if(c){ c.closeness=Math.max(0,Math.min(10,Math.round(sc*10)/10)); if(stage) c.bondStage=stage; changed=true; }
+      });
+      if(changed){ th.bondUpto=(th.messages||[]).length; save(); try{ if(document.getElementById("bondsModal")&&document.getElementById("bondsModal").classList.contains("show")) renderBondsList(th); }catch(e){} }
+      return changed;
+    }).catch(function(e){ bondBusy=false; return false; });
+  }
   function openBonds(){
     const th=cur(); if(!th){ toast("Open a chat first"); return; }
-    const box=$("#bondsList"); if(box){ box.innerHTML="";
-      (th.cast||[]).forEach(function(c){
-        const v=Math.max(0,Math.min(10, Number(c.closeness)||0));
-        const rowEl=document.createElement("div"); rowEl.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #eee;";
-        const nm=document.createElement("div"); nm.style.cssText="flex:1;font-weight:600;"; nm.textContent=shortName(c.name);
-        const bar=document.createElement("div"); bar.style.cssText="flex:2;height:12px;background:#eee;border-radius:6px;overflow:hidden;";
-        const fill=document.createElement("div"); fill.style.cssText="height:100%;width:"+(v*10)+"%;background:linear-gradient(90deg,#8fb8e0,#f2a9c9);"; bar.appendChild(fill);
-        const minus=document.createElement("button"); minus.className="mini"; minus.textContent="−";
-        const plus=document.createElement("button"); plus.className="mini"; plus.textContent="+";
-        minus.onclick=function(){ c.closeness=Math.max(0,v-1); save(); openBonds(); };
-        plus.onclick=function(){ c.closeness=Math.min(10,v+1); save(); openBonds(); };
-        rowEl.appendChild(nm); rowEl.appendChild(bar); rowEl.appendChild(minus); rowEl.appendChild(plus); box.appendChild(rowEl);
-      });
-    }
+    renderBondsList(th);
     $("#bondsModal").classList.add("show");
+  }
+  function renderBondsList(th){
+    th=th||cur(); if(!th) return;
+    const box=$("#bondsList"); if(!box) return; box.innerHTML="";
+    // header: auto toggle + update now
+    const head=document.createElement("div"); head.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;";
+    const lbl=document.createElement("label"); lbl.style.cssText="display:flex;align-items:center;gap:6px;font-size:.8em;font-weight:700;cursor:pointer;flex:1;";
+    const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=(th.autoBonds!==false); cb.onchange=function(){ th.autoBonds=!!cb.checked; save(); toast(cb.checked?"Bonds auto-update ON":"Bonds auto-update OFF"); };
+    lbl.appendChild(cb); lbl.appendChild(document.createTextNode("Update automatically from the story")); head.appendChild(lbl);
+    const upd=document.createElement("button"); upd.className="btn soft"; upd.style.cssText="font-size:.72em;padding:5px 10px;"; upd.textContent="🪄 Update now";
+    upd.onclick=function(){ if(!(state.ui.provider!=="demo" && state.ui.key)){ toast("Add your API key to auto-score bonds"); return; } upd.textContent="Reading…"; autoBonds(th).then(function(){ upd.textContent="🪄 Update now"; }); };
+    head.appendChild(upd); box.appendChild(head);
+    const tip=document.createElement("div"); tip.className="hint"; tip.style.cssText="margin:0 0 8px;"; tip.textContent="Bond strength with your character, read from the story (0–10). − / + to nudge by hand."; box.appendChild(tip);
+    (th.cast||[]).forEach(function(c){
+      const v=Math.max(0,Math.min(10, Number(c.closeness)||0));
+      const rowEl=document.createElement("div"); rowEl.style.cssText="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #eee;";
+      const nm=document.createElement("div"); nm.style.cssText="flex:1;font-weight:700;line-height:1.15;"; nm.innerHTML=esc(shortName(c.name))+'<div style="font-size:.7em;font-weight:600;opacity:.7;text-transform:capitalize;">'+esc(c.bondStage||_bondLabel(v))+' · '+v.toFixed(1)+'/10</div>';
+      const bar=document.createElement("div"); bar.style.cssText="flex:2;height:12px;background:#eee;border-radius:6px;overflow:hidden;"; const fill=document.createElement("div"); fill.style.cssText="height:100%;width:"+(v*10)+"%;background:linear-gradient(90deg,#8fb8e0,#f2a9c9);"; bar.appendChild(fill);
+      const minus=document.createElement("button"); minus.className="mini"; minus.textContent="−";
+      const plus=document.createElement("button"); plus.className="mini"; plus.textContent="+";
+      minus.onclick=function(){ c.closeness=Math.max(0,v-1); if(!c.bondStage) c.bondStage=_bondLabel(c.closeness); else c.bondStage=_bondLabel(c.closeness); save(); renderBondsList(th); };
+      plus.onclick=function(){ c.closeness=Math.min(10,v+1); c.bondStage=_bondLabel(c.closeness); save(); renderBondsList(th); };
+      rowEl.appendChild(nm); rowEl.appendChild(bar); rowEl.appendChild(minus); rowEl.appendChild(plus); box.appendChild(rowEl);
+    });
   }
   function openBeats(){
     const box=$("#beatsList"); if(box){ box.innerHTML=""; SCENE_BEATS.forEach(function(b){ const d=document.createElement("div"); d.className="idea-card"; const body=document.createElement("div"); body.className="ic-body"; body.textContent=b; d.appendChild(body); d.onclick=function(){ const inp=$("#input"); if(inp){ inp.value=b; inp.focus(); inp.style.height="auto"; inp.style.height=Math.min(140, inp.scrollHeight)+"px"; } $("#beatsModal").classList.remove("show"); }; box.appendChild(d); }); }
