@@ -49,7 +49,7 @@
 
   /* messages */
   .msg{display:flex;gap:9px;align-items:flex-start;max-width:95%;animation:pop .28s cubic-bezier(.2,1.2,.4,1);}
-  .msg.char{max-width:97%;} .msg.user{max-width:90%;}
+  .msg.char{max-width:97%;} .msg.user{max-width:95%;}
   @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
   .msg.char{align-self:flex-start;}
   .msg.user{align-self:flex-end;flex-direction:row-reverse;}
@@ -62,6 +62,7 @@
   .sideAv .avatar{align-self:flex-start;margin:0;}
   .msg.user .sideAv{justify-content:flex-end;}
   .msg.user .col{align-items:flex-end;}
+  .msg.user .bubble{width:100%;box-sizing:border-box;}
   .msg.merged{max-width:97%;}
   .groupbub{background:rgba(255,255,255,.42);border:1px solid rgba(205,215,240,.75);border-radius:22px;padding:10px 10px 8px;box-shadow:var(--shadow-soft);min-width:0;}
   .msect + .msect{margin-top:9px;}
@@ -575,7 +576,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="50";
+  const BUILD="51";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -815,6 +816,21 @@
     if(!out.length) out=[{speaker:fallback,text:text.trim()}];
     return out;
   }
+  function _avSize(){ return (state.ui&&state.ui.avatar&&state.ui.avatar.size)||48; }
+  function _resizeChatAvatars(){
+    try{
+      const sz=_avSize();
+      document.querySelectorAll('.sideAv').forEach(function(sv){ sv.style.width=sz+'px'; sv.style.minWidth=sz+'px'; const av=sv.querySelector('.avatar'); if(av){ av.style.width=sz+'px'; av.style.height=sz+'px'; av.style.minWidth=sz+'px'; av.style.fontSize=Math.round(sz*0.42)+'px'; } });
+      const m=Math.round(sz*0.46);
+      document.querySelectorAll('.mini-av').forEach(function(el){ el.style.width=m+'px'; el.style.height=m+'px'; el.style.minWidth=m+'px'; });
+    }catch(e){}
+  }
+  function sizeSideAv(sideAv){
+    if(!sideAv) return; const sz=_avSize();
+    sideAv.style.width=sz+"px"; sideAv.style.minWidth=sz+"px";
+    const av=sideAv.querySelector(".avatar");
+    if(av){ av.style.width=sz+"px"; av.style.height=sz+"px"; av.style.minWidth=sz+"px"; av.style.fontSize=Math.round(sz*0.42)+"px"; }
+  }
   function isMergeableMsg(m){ return !!(m && m.role==="ai" && !m.warn && m.text && !/^narrator$/i.test(m.speaker||"")); }
   function mergedBubbleEl(th,run){
     const wrap=document.createElement("div"); wrap.className="msg char merged";
@@ -823,7 +839,7 @@
       const r=resolve(th,m.speaker); const v=r.v||{name:r.name,avatar:"",bubble:null};
       const sect=document.createElement("div"); sect.className="msect";
       const head=document.createElement("div"); head.className="msect-head";
-      const av=document.createElement("span"); av.className="mini-av"; av.innerHTML=innerAv(v);
+      const av=document.createElement("span"); av.className="mini-av"; av.innerHTML=innerAv(v); const _msz=Math.round(_avSize()*0.46); av.style.width=_msz+"px"; av.style.height=_msz+"px"; av.style.minWidth=_msz+"px";
       const nm=document.createElement("span"); nm.className="msect-name"; nm.textContent=v.name||r.name;
       head.appendChild(av); head.appendChild(nm);
       if(m.ts){ const tm=document.createElement("span"); tm.className="msect-time"; tm.textContent=fmtTime(m.ts); head.appendChild(tm); }
@@ -871,7 +887,7 @@
       const _uov=activeUser(th);
       const sideAv=document.createElement("div"); sideAv.className="sideAv";
       if(!o.stackTop && _uov){ sideAv.innerHTML=avHTML(_uov); }
-      wrap.appendChild(sideAv);
+      wrap.appendChild(sideAv); sizeSideAv(sideAv);
       const col=document.createElement("div"); col.className="col";
       const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(activeUser(th));
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
@@ -893,7 +909,7 @@
     const v=r.v||{name:r.name,avatar:"",bubble:null};
     const sideAv=document.createElement("div"); sideAv.className="sideAv";
     if(!o.stackTop){ sideAv.innerHTML=avHTML(v); }
-    wrap.appendChild(sideAv);
+    wrap.appendChild(sideAv); sizeSideAv(sideAv);
     const col=document.createElement("div"); col.className="col";
     if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
     const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v);
@@ -1681,7 +1697,7 @@
     if(el("avGlow")) el("avGlow").value=a.glow===false?"off":"on";
     if(el("avFrame")) el("avFrame").value=a.frame||"none";
   }
-  function setAv(patch){ state.ui.avatar=Object.assign({},AV_DEF,state.ui.avatar||{},patch); save(); applyAvatarStyle(); }
+  function setAv(patch){ state.ui.avatar=Object.assign({},AV_DEF,state.ui.avatar||{},patch); save(); applyAvatarStyle(); try{ _resizeChatAvatars(); }catch(e){} }
   function svgBG(inner,w,h){ return 'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='"+w+"' height='"+h+"'>"+inner+"</svg>")+'")'; }
   const WALLS={
     bubbles:()=>svgBG("<circle cx='14' cy='14' r='7' fill='%23ffffff' opacity='.55'/><circle cx='46' cy='40' r='10' fill='%23ffffff' opacity='.4'/><circle cx='30' cy='70' r='5' fill='%23d9e8ff' opacity='.5'/>",60,90),
