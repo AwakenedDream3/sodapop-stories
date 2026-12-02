@@ -62,6 +62,22 @@
   .sideAv .who-av{margin:0;}
   .msg.user .sideAv{justify-content:flex-end;}
   .msg.user .col{align-items:flex-end;}
+  .msg.merged{max-width:97%;}
+  .groupbub{background:rgba(255,255,255,.42);border:1px solid rgba(205,215,240,.75);border-radius:22px;padding:10px 10px 8px;box-shadow:var(--shadow-soft);min-width:0;}
+  .msect + .msect{margin-top:9px;}
+  .msect-head{display:flex;align-items:center;gap:6px;margin:0 2px 4px;min-width:0;}
+  .mini-av{width:22px;height:22px;min-width:22px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:10px;font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);border:1.5px solid #fff;box-shadow:var(--shadow-soft);}
+  .mini-av img{width:100%;height:100%;object-fit:cover;}
+  .msect-name{font-size:.72em;font-weight:800;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .msect-time{font-size:.56em;color:#a9a9bd;margin-left:auto;flex:0 0 auto;}
+  .subbubble{padding:11px 15px;border-radius:16px;background:var(--bubble-char-bg,#fff);color:var(--ink);line-height:1.62;font-size:1.0em;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(120,130,180,.16);}
+  .msect-actions{display:flex;gap:4px;margin-top:3px;opacity:0;transition:opacity .15s;}
+  .msect:hover .msect-actions,.msect:focus-within .msect-actions{opacity:1;}
+  @media(hover:none){.msect-actions{opacity:1;}}
+  .msect-actions button{border:none;cursor:pointer;background:transparent;font:inherit;font-size:.85em;padding:1px 6px;border-radius:8px;color:var(--ink-soft);}
+  .msect-actions button:hover{background:rgba(226,233,250,.95);}
+  .groupbub-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(180,190,220,.6);}
+  .groupbub-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font:inherit;font-size:.76em;font-weight:700;padding:3px 9px;box-shadow:var(--shadow-soft);color:var(--ink-soft);}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
   .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
@@ -565,7 +581,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="47";
+  const BUILD="48";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -727,6 +743,11 @@
       const prevSame = prev && prev.role===m.role && prev.speaker===m.speaker && near(prev.ts,m.ts) && isBubbleMsg(prev) && isBubbleMsg(m);
       const nextSame = nxt && nxt.role===m.role && nxt.speaker===m.speaker && near(m.ts,nxt.ts) && isBubbleMsg(nxt) && isBubbleMsg(m);
       const hasReplyAfter = msgs.slice(i+1).some(x=>x.role==="ai" && !x.warn);
+      if(isMergeableMsg(m)){
+        let j=i; while(j+1<msgs.length && isMergeableMsg(msgs[j+1]) && near(msgs[j].ts,msgs[j+1].ts)) j++;
+        const _run=msgs.slice(i,j+1); const _u={}; _run.forEach(x=>{_u[(x.speaker||"").toLowerCase()]=1;});
+        if(_run.length>=2 && Object.keys(_u).length>=2){ chatEl.appendChild(mergedBubbleEl(th,_run)); i=j; continue; }
+      }
       chatEl.appendChild(msgEl(th,m,i===msgs.length-1,{stackTop:!!prevSame,nextSame:!!nextSame,tail:!nextSame,hasReplyAfter}));
     }
     scrollBottom(); renderWhoRow(); save(); updateScrollBtn();
@@ -799,6 +820,36 @@
     let out=segs.map(s=>({speaker:s.speaker,text:String(s.text).trim()})).filter(s=>s.text.length>0);
     if(!out.length) out=[{speaker:fallback,text:text.trim()}];
     return out;
+  }
+  function isMergeableMsg(m){ return !!(m && m.role==="ai" && !m.warn && m.text && !/^narrator$/i.test(m.speaker||"")); }
+  function mergedBubbleEl(th,run){
+    const wrap=document.createElement("div"); wrap.className="msg char merged";
+    const outer=document.createElement("div"); outer.className="groupbub";
+    run.forEach(function(m){
+      const r=resolve(th,m.speaker); const v=r.v||{name:r.name,avatar:"",bubble:null};
+      const sect=document.createElement("div"); sect.className="msect";
+      const head=document.createElement("div"); head.className="msect-head";
+      const av=document.createElement("span"); av.className="mini-av"; av.innerHTML=innerAv(v);
+      const nm=document.createElement("span"); nm.className="msect-name"; nm.textContent=v.name||r.name;
+      head.appendChild(av); head.appendChild(nm);
+      if(m.ts){ const tm=document.createElement("span"); tm.className="msect-time"; tm.textContent=fmtTime(m.ts); head.appendChild(tm); }
+      sect.appendChild(head);
+      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v);
+      if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); sub.appendChild(q); }
+      if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; sub.appendChild(im); }
+      if(m.text){ const tx=document.createElement("div"); tx.innerHTML=md(m.text); sub.appendChild(tx); }
+      sect.appendChild(sub);
+      const sa=document.createElement("div"); sa.className="msect-actions";
+      const cp=document.createElement("button"); cp.textContent="📋"; cp.title="Copy "+(v.name||r.name)+"'s part"; cp.onclick=function(e){e.stopPropagation(); copyText(m.text||"");}; sa.appendChild(cp);
+      sect.appendChild(sa);
+      outer.appendChild(sect);
+    });
+    const bar=document.createElement("div"); bar.className="groupbub-actions";
+    const c1=document.createElement("button"); c1.textContent="📋"; c1.title="Copy the whole bubble"; c1.onclick=function(e){e.stopPropagation(); copyText(run.map(function(x){return x.text||"";}).join("\n\n"));}; bar.appendChild(c1);
+    const c2=document.createElement("button"); c2.textContent="🗂️ copy all"; c2.title="Copy every part with names"; c2.onclick=function(e){e.stopPropagation(); copyText(run.map(function(x){return (x.speaker?x.speaker+": ":"")+(x.text||"");}).join("\n\n"));}; bar.appendChild(c2);
+    outer.appendChild(bar);
+    wrap.appendChild(outer);
+    return wrap;
   }
   function msgEl(th,m,isLast,o){
     o=o||{};
