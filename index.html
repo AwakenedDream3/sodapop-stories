@@ -71,13 +71,11 @@
   .msect-name{font-size:.72em;font-weight:800;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .msect-time{font-size:.56em;color:#a9a9bd;margin-left:auto;flex:0 0 auto;}
   .subbubble{padding:11px 15px;border-radius:16px;background:var(--bubble-char-bg,#fff);color:var(--ink);line-height:1.62;font-size:1.0em;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(120,130,180,.16);}
-  .msect-actions{display:flex;gap:4px;margin-top:3px;opacity:0;transition:opacity .15s;}
-  .msect:hover .msect-actions,.msect:focus-within .msect-actions{opacity:1;}
-  @media(hover:none){.msect-actions{opacity:1;}}
+  .msect-actions{display:flex;gap:4px;margin-top:2px;justify-content:flex-start;}
   .msect-actions button{border:none;cursor:pointer;background:transparent;font:inherit;font-size:.85em;padding:1px 6px;border-radius:8px;color:var(--ink-soft);}
   .msect-actions button:hover{background:rgba(226,233,250,.95);}
   .groupbub-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(180,190,220,.6);}
-  .groupbub-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font:inherit;font-size:.76em;font-weight:700;padding:3px 9px;box-shadow:var(--shadow-soft);color:var(--ink-soft);}
+  .groupbub-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.95);border-radius:10px;font:inherit;font-size:.82em;font-weight:700;padding:5px 12px;box-shadow:var(--shadow-soft);color:var(--ink-soft);}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
   .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
@@ -300,13 +298,9 @@
     box-shadow:var(--shadow-soft);border:1px solid rgba(200,210,230,.6);cursor:pointer;}
   .react-chip.mine{border-color:var(--accent);background:linear-gradient(135deg,#eaf9ff,#f3ecff);}
   /* per-message action bar */
-  .msg-actions{position:absolute;top:-13px;right:-2px;z-index:7;display:flex;gap:3px;align-items:center;
-    background:rgba(255,255,255,.96);border:1px solid rgba(205,215,240,.9);border-radius:999px;padding:3px 6px;
-    box-shadow:0 6px 16px rgba(120,130,180,.30);opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap;}
-  .msg.user .msg-actions{right:auto;left:-2px;}
-  .msg.act .msg-actions{opacity:1;pointer-events:auto;}
-  @media (hover:hover){ .msg:hover .msg-actions{opacity:1;pointer-events:auto;} }
-  .msg-actions button{border:none;cursor:pointer;background:transparent;border-radius:8px;font-size:.92em;line-height:1;padding:2px 5px;color:var(--ink-soft);}
+  .msg-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 2px 0;}
+  .msg.user .msg-actions{justify-content:flex-end;}
+  .msg-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font-size:.72em;line-height:1;padding:4px 9px;color:var(--ink-soft);box-shadow:var(--shadow-soft);}
   .msg-actions button:hover{background:rgba(226,233,250,.95);}
   /* quoted reply inside bubble */
   .quote{border-left:3px solid var(--accent3);background:rgba(195,182,255,.16);border-radius:8px;padding:4px 9px;margin-bottom:6px;
@@ -581,7 +575,7 @@
 (function(){
   "use strict";
   const KEY="sodapop.v3";
-  const BUILD="48";
+  const BUILD="49";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -890,7 +884,7 @@
       const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
       const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-      addCopyButtons(acts,m); bub.appendChild(acts);
+      addCopyButtons(acts,m); col.appendChild(acts);
       wrap.appendChild(col);
       bub.onclick=()=>wrap.classList.toggle("act");
       return wrap;
@@ -912,7 +906,7 @@
     const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
     const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
       const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-    addCopyButtons(acts,m); bub.appendChild(acts);
+    addCopyButtons(acts,m); col.appendChild(acts);
     if(!o.nextSame){ const time=document.createElement("div"); time.className="time"; time.textContent=fmtTime(m.ts); col.appendChild(time); }
     if(isLast && !isUser){ const rg=document.createElement("button"); rg.className="regen"; rg.textContent="↻ another reply"; rg.onclick=()=>regen(m); col.appendChild(rg); }
     wrap.appendChild(col);
