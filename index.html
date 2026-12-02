@@ -311,6 +311,10 @@
   .search-row{padding:9px 4px;border-bottom:1px solid #eee;cursor:pointer;line-height:1.4;}
   .search-row:hover{background:#f3f6ff;}
   .msg.hl-flash .bubble,.msg.hl-flash .groupbub{box-shadow:0 0 0 3px #ffd83d, 0 10px 26px rgba(120,130,180,.22)!important;}
+  .pface .pf-av{position:relative;}
+  .pf-bond{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:9px;background:linear-gradient(135deg,#ffb3d9,#c3b6ff);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;padding:0 3px;box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:2;}
+  .chapdiv{align-self:stretch;text-align:center;margin:16px 2px 3px;font-weight:800;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#8a7fb0;}
+  .chapdiv span{background:rgba(255,255,255,.82);padding:3px 14px;border-radius:12px;box-shadow:var(--shadow-soft);}
   /* quoted reply inside bubble */
   .quote{border-left:3px solid var(--accent3);background:rgba(195,182,255,.16);border-radius:8px;padding:4px 9px;margin-bottom:6px;
     font-size:.82em;color:#6a5f86;}
@@ -399,7 +403,7 @@
     <div class="composer-row">
       <button class="cw-btn plus" id="attachBtn" aria-label="Attach">＋</button>
       <textarea id="input" rows="1" placeholder="Message as your character…"></textarea>
-      <button class="cw-btn" id="refineBtn" title="Rewrite my message">✨</button><button class="cw-btn" id="chipsBtn" title="Suggest what to do next">💭</button><button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+      <button class="cw-btn" id="micBtn" title="Talk instead of typing">🎤</button><button class="cw-btn" id="refineBtn" title="Rewrite my message">✨</button><button class="cw-btn" id="chipsBtn" title="Suggest what to do next">💭</button><button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
     </div>
   </footer>
 
@@ -436,6 +440,10 @@
       <div class="btn-row"><button class="btn soft" id="bondsBtn" title="See how close Hyeon is to each idol">💞 Bonds</button></div>
       <div class="btn-row"><button class="btn soft" id="locBtn" title="Label where the current scene takes place">📍 Scene location</button></div>
       <div class="btn-row"><button class="btn soft" id="searchBtn">🔍 Search chat</button><button class="btn soft" id="exportStoryBtn">📖 Export as story</button></div>
+      <div class="btn-row"><button class="btn soft" id="threadsBtn" title="Unresolved plot points to keep simmering">📋 Open threads</button><button class="btn soft" id="consistBtn" title="Check the story for contradictions">🧩 Check consistency</button></div>
+      <div class="btn-row"><button class="btn soft" id="voiceBtn" title="How each character talks, so they sound distinct">🎭 Voice cards</button><button class="btn soft" id="directorBtn" title="Rules the AI must follow every turn">🎬 Director's notes</button></div>
+      <div class="btn-row"><button class="btn soft" id="explainBtn" title="Plain-English recap of the current scene">💬 Explain this scene</button></div>
+      <div class="btn-row"><button class="btn soft" id="chaptersBtn" title="Auto chapter titles + jump around">📖 Chapters</button><button class="btn soft" id="bookmarksBtn" title="Jump back to saved moments">🔖 Bookmarks</button></div>
       <div class="btn-row"><button class="btn soft" id="knowsBtn" title="Track who knows which secrets so they don't leak">🧠 Who knows what</button><button class="btn soft" id="catchupBtn" title="Quick recap of where the story is now">🔄 Catch me up</button></div>
       <div class="btn-row"><button class="btn soft" id="timelineBtn" title="Key events in order">🗓️ Timeline</button></div>
       <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
@@ -575,7 +583,8 @@
 </div>
 <div class="modal" id="timelineModal">
   <div class="sheet"><h3>🗓️ Timeline</h3>
-    <div class="hint" style="margin-bottom:10px;">The key events in order. The AI keeps this straight so it never scrambles the past.</div>
+    <div class="hint" style="margin-bottom:8px;">The key events in order. The AI keeps this straight so it never scrambles the past.</div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.8em;font-weight:700;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="autoTimelineChk"> Update automatically from the story</label>
     <div id="timelineList" style="max-height:52vh;overflow:auto;"></div>
     <div class="row" style="margin-top:10px;"><button class="btn alt" id="tlAdd">＋ Add</button><button class="btn soft" id="tlGen">✨ From chat</button><button class="btn-ghost" id="tlClose">Close</button></div>
   </div>
@@ -621,6 +630,51 @@
   </div>
 </div>
 
+<div class="modal" id="threadsModal">
+  <div class="sheet"><h3>📋 Open threads</h3>
+    <div class="hint" style="margin-bottom:10px;">Unresolved plot points. The AI keeps these simmering in the background. Tick one when it's resolved.</div>
+    <div id="threadsList" style="max-height:50vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn alt" id="thAdd">＋ Add thread</button><button class="btn-ghost" id="thClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="consistModal">
+  <div class="sheet"><h3>🧩 Consistency check</h3>
+    <div class="hint" style="margin-bottom:8px;">Checks the recent story against your pins, secrets and timeline and flags anything that broke.</div>
+    <div id="consistBody" style="white-space:pre-wrap;line-height:1.7;font-size:.92em;max-height:52vh;overflow:auto;padding:2px;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn soft" id="consistRe">↻ Re-check</button><button class="btn-ghost" id="consistClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="voiceModal">
+  <div class="sheet"><h3>🎭 Voice cards</h3>
+    <div class="hint" style="margin-bottom:10px;">Describe how each character TALKS — tone, quirks, catchphrases, cadence — so they all sound distinct.</div>
+    <div id="voiceList" style="max-height:55vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn-ghost" id="voiceClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="explainModal">
+  <div class="sheet"><h3>💬 Explain this scene</h3>
+    <div class="hint" style="margin-bottom:8px;">A plain-English recap of what just happened.</div>
+    <div id="explainBody" style="white-space:pre-wrap;line-height:1.7;font-size:.92em;max-height:52vh;overflow:auto;padding:2px;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn soft" id="explainRe">↻ Re-explain</button><button class="btn-ghost" id="explainClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="chaptersModal">
+  <div class="sheet"><h3>📖 Chapters</h3>
+    <div class="hint" style="margin-bottom:10px;">Auto-titles for parts of your story. Tap ✨ to generate them from the chat, then tap one to jump there.</div>
+    <div id="chaptersList" style="max-height:50vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn soft" id="chGen">✨ Generate titles</button><button class="btn-ghost" id="chClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="bookmarksModal">
+  <div class="sheet"><h3>🔖 Bookmarks</h3>
+    <div class="hint" style="margin-bottom:10px;">Moments you saved. Tap the 🔖 on any message to bookmark it; tap here to jump back.</div>
+    <div id="bookmarksList" style="max-height:52vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn-ghost" id="bmClose">Close</button></div>
+  </div>
+</div>
+
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none;">
 <input type="file" id="photoInput" accept="image/*" style="display:none;">
 <div class="toast" id="toast"></div>
@@ -630,7 +684,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="57";
+  const BUILD="60";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -655,7 +709,7 @@
   /* ---------- normalizers ---------- */
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
-    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
+    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",voice:c.voice||"",mood:c.mood||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
     enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
@@ -684,6 +738,9 @@
     th.timeline=Array.isArray(t.timeline)?t.timeline:[];
     th.sceneBG=t.sceneBG||"";
     th.autoBonds=(t.autoBonds!==false); th.bondUpto=Number(t.bondUpto)||0;
+    th.openThreads=Array.isArray(t.openThreads)?t.openThreads:[];
+    th.director=t.director||""; th.autoTimeline=(t.autoTimeline!==false); th.timelineUpto=Number(t.timelineUpto)||0;
+    th.chapters=Array.isArray(t.chapters)?t.chapters:[];
     return th;
   }
   function activeUser(th){ return (th.userProfiles||[]).find(u=>u.id===th.activeUserId)||th.userProfiles[0]||null; }
@@ -764,6 +821,7 @@
   function addCopyButtons(acts,m){
     const bC=document.createElement("button"); bC.textContent="📋"; bC.title="Copy this message";
     bC.onclick=(e)=>{e.stopPropagation(); copyText(m.text||"");}; acts.appendChild(bC);
+    const bB=document.createElement("button"); bB.textContent="🔖"; bB.title="Bookmark this moment"; bB.onclick=(e)=>{e.stopPropagation(); toggleBookmark(m);}; acts.appendChild(bB);
     const bS=document.createElement("button"); bS.textContent="🔊"; bS.title="Read this aloud"; bS.onclick=(e)=>{e.stopPropagation(); speakText(m.text||"", bS);}; acts.appendChild(bS);
     const bP=document.createElement("button"); bP.textContent="📌"; bP.title="Pin as canon (AI must never contradict this)"; bP.onclick=(e)=>{e.stopPropagation(); togglePin(m);}; acts.appendChild(bP);
     if(m.role==="user"){
@@ -814,10 +872,12 @@
     }
     const near=(a,b)=>Math.abs((a||0)-(b||0))<5*60*1000;
     let _lastLoc="";
+    const _chapAt={}; (th.chapters||[]).forEach(function(ch){ if(ch&&ch.idx!=null) _chapAt[ch.idx]=ch.title; });
     for(let i=0;i<msgs.length;i++){
       const m=msgs[i], prev=msgs[i-1], nxt=msgs[i+1];
       if(!prev || !sameDay(prev.ts,m.ts)) chatEl.appendChild(daySep(m.ts));
       if(m.loc && m.loc!==_lastLoc){ chatEl.appendChild(locSep(m.loc,m)); _lastLoc=m.loc; }
+      if(_chapAt[i]!=null){ const _cd=document.createElement("div"); _cd.className="chapdiv"; const _sp=document.createElement("span"); _sp.textContent=_chapAt[i]; _cd.appendChild(_sp); chatEl.appendChild(_cd); }
       const prevSame = prev && prev.role===m.role && prev.speaker===m.speaker && near(prev.ts,m.ts) && isBubbleMsg(prev) && isBubbleMsg(m);
       const nextSame = nxt && nxt.role===m.role && nxt.speaker===m.speaker && near(m.ts,nxt.ts) && isBubbleMsg(nxt) && isBubbleMsg(m);
       const hasReplyAfter = msgs.slice(i+1).some(x=>x.role==="ai" && !x.warn);
@@ -1075,6 +1135,8 @@
       if(/^(https?:|data:)/i.test(a)){ const im=document.createElement("img"); im.src=a; im.onerror=function(){this.remove();}; avd.appendChild(im); }
       else avd.textContent=a||initials(cfg.name);
       const nm=document.createElement("div"); nm.className="pf-nm"; nm.textContent=cfg.label||shortName(cfg.name);
+      const _mem=(th.cast||[]).find(function(x){return _nmEq(x.name,cfg.name);});
+      if(_mem && _mem.closeness!=null && Number(_mem.closeness)>0){ const _bd=document.createElement("div"); _bd.className="pf-bond"; _bd.textContent="♥"+Math.round(Number(_mem.closeness)||0); _bd.title=(_mem.bondStage||"")+(_mem.mood?(" · "+_mem.mood):"")+" bond "+_mem.closeness+"/10"; avd.appendChild(_bd); }
       b.appendChild(avd); b.appendChild(nm);
       b.title=cfg.off?"Not in scene — tap to force a reply":(cfg.name||"");
       b.onclick=()=>{ th._replyTo=cfg.value; save(); renderWhoRow(); };
@@ -1174,6 +1236,7 @@
     try{ if(!(document.getElementById("input")&&document.getElementById("input").value.trim())) renderChips(CANNED_CHIPS); }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoBonds!==false){ autoBonds(th).catch(()=>{}); } }catch(e){}
+    try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoTimeline!==false){ autoTimeline(th).catch(()=>{}); } }catch(e){}
   }
   function insertSplit(idx, segs, fallbackSpeaker){
     const th=cur(); segs.forEach((s,k)=> th.messages.splice(idx+k,0,{role:"ai",text:s.text,speaker:s.speaker||fallbackSpeaker,id:uid("msg"),ts:Date.now()}));
@@ -1319,6 +1382,7 @@
       if(R.personality)p+="\nPersonality: "+R.personality;
       if(R.appearance)p+="\nAppearance: "+R.appearance;
       if(R.example)p+="\nExample of their voice: "+R.example;
+      if(R.voice)p+="\nHOW "+whoName+" TALKS (voice card — keep this speech pattern consistent): "+R.voice;
       if(R.note)p+="\nTheir role in the story: "+String(R.note).replace(/^Role:\s*/i,"");
     }
     if(g.description)p+="\n\nSTORY PREMISE: "+String(g.description).slice(0,900);
@@ -1391,6 +1455,8 @@
     const _rlen=(th.general&&th.general.replyLen)||"Balanced";
     p+="\nREPLY LENGTH: "+(_rlen==="Long & detailed"?"write full, immersive replies of about 250-450 words.":(_rlen==="Short & punchy"?"keep every reply tight and punchy, about 60-130 words.":"aim for satisfying replies of about 130-250 words."));
     if(Array.isArray(th.pins)&&th.pins.length){ const _pin=th.pins.map(function(x){return typeof x==="string"?x:(x&&x.text)||"";}).filter(Boolean); if(_pin.length) p+="\n\nPINNED CANON (the player marked these as unchangeable truth — NEVER contradict or forget them):\n- "+_pin.join("\n- "); }
+    if(Array.isArray(th.openThreads)&&th.openThreads.length){ const _ot=th.openThreads.filter(function(x){ return x&&x.done!==true&&x.text; }).map(function(x){ return "- "+String(x.text); }); if(_ot.length) p+="\n\nOPEN THREADS (unresolved plot points — keep these simmering in the background; do NOT resolve them unless the player moves them forward):\n"+_ot.join("\n"); }
+    if(th.director&&String(th.director).trim()) p+="\n\nDIRECTOR'S NOTES (obey every turn, they override defaults but not the pinned canon): "+String(th.director).trim();
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -1813,6 +1879,153 @@
     const sys="Suggest 3 very short things the PLAYER's character could say or do next to continue this roleplay scene. Output ONLY 3 lines, each under 12 words, written as the player's character (mix *actions* and short dialogue). No numbering, no preamble. Do NOT write other characters.";
     apiChat([{role:"system",content:sys},{role:"user",content:_transcript(th,6)}],0.9).then(function(out){ const arr=String(out||"").split(String.fromCharCode(10)).map(function(s){return s.replace(/^[\s•\d\.\-\)—]+/,"").trim();}).filter(function(s){return s.length>0;}).slice(0,3); renderChips(arr.length?arr:CANNED_CHIPS); }).catch(function(){ renderChips(CANNED_CHIPS); });
   }
+  let _recog=null, _recActive=false;
+  function toggleDictation(){
+    const btn=document.getElementById("micBtn");
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ toast("Voice typing isn't supported on this browser"); return; }
+    if(_recActive && _recog){ try{ _recog.stop(); }catch(e){} _recActive=false; if(btn) btn.classList.remove("speaking"); return; }
+    try{
+      _recog=new SR(); _recog.lang="en-US"; _recog.interimResults=true; _recog.continuous=false;
+      const inp=document.getElementById("input"); const base=(inp&&inp.value)?inp.value+" ":"";
+      _recog.onresult=function(ev){ let txt=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ txt+=ev.results[i][0].transcript; } if(inp){ inp.value=base+txt; inp.style.height="auto"; } };
+      _recog.onerror=function(e){ _recActive=false; if(btn)btn.classList.remove("speaking"); if(e&&e.error==="not-allowed"){ toast("Microphone permission needed"); } };
+      _recog.onend=function(){ _recActive=false; if(btn) btn.classList.remove("speaking"); };
+      _recog.start(); _recActive=true; if(btn) btn.classList.add("speaking"); toast("Listening... tap mic to stop");
+    }catch(e){ toast("Couldn't start mic: "+((e&&e.message)||e)); }
+  }
+  function openThreads(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    if(!Array.isArray(th.openThreads)) th.openThreads=[];
+    const box=$("#threadsList");
+    if(box){ box.innerHTML="";
+      if(!th.openThreads.length){ box.innerHTML='<div class="hint" style="padding:8px;">No open threads yet. Add one (e.g. "Hyeon\'s first heat", "Min-ho returns").</div>'; }
+      th.openThreads.forEach(function(x,idx){
+        const txt=(typeof x==="string")?x:((x&&x.text)||""); const done=(typeof x==="object")&&x&&x.done===true;
+        const row=document.createElement("div"); row.style.cssText="display:flex;gap:8px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid #eee;";
+        const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=done; cb.style.cssText="margin-top:4px;"; cb.onchange=function(){ if(typeof th.openThreads[idx]==="string") th.openThreads[idx]={text:th.openThreads[idx],done:false}; th.openThreads[idx].done=cb.checked; save(); };
+        const n=document.createElement("div"); n.style.cssText="flex:1;line-height:1.4;"+(done?"opacity:.5;text-decoration:line-through;":""); n.textContent=txt;
+        const ed=document.createElement("button"); ed.className="mini"; ed.textContent="✎"; ed.onclick=function(){ openForm("Edit thread",[{key:"text",label:"Thread",type:"textarea"}],{text:txt},function(d){ const v=String(d.text||"").trim(); if(typeof th.openThreads[idx]==="string") th.openThreads[idx]={text:v,done:done}; else th.openThreads[idx].text=v; save(); openThreads(); }); };
+        const dl=document.createElement("button"); dl.className="mini"; dl.textContent="🗑"; dl.onclick=function(){ th.openThreads.splice(idx,1); save(); openThreads(); };
+        row.appendChild(cb); row.appendChild(n); row.appendChild(ed); row.appendChild(dl); box.appendChild(row);
+      });
+    }
+    $("#threadsModal").classList.add("show");
+  }
+  function addThread(){ const th=cur(); if(!th) return; if(!Array.isArray(th.openThreads)) th.openThreads=[]; openForm("Add open thread",[{key:"text",label:"Unresolved plot point",type:"textarea"}],{text:""},function(d){ const v=String(d.text||"").trim(); if(v){ th.openThreads.push({text:v,done:false}); save(); } openThreads(); }); }
+  let consistBusy=false;
+  function openConsist(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } $("#consistModal").classList.add("show"); runConsist(); }
+  function runConsist(){
+    const th=cur(); if(!th) return; const body=$("#consistBody");
+    if(!(state.ui.provider!=="demo" && state.ui.key)){ if(body) body.textContent="Add your API key (AI brain in settings) to run a consistency check."; return; }
+    if(consistBusy) return; if(!th.messages||!th.messages.length){ if(body) body.textContent="Nothing to check yet."; return; }
+    consistBusy=true; if(body) body.textContent="Checking the story against your rules...";
+    const NL=String.fromCharCode(10);
+    const pins=(th.pins||[]).map(function(p){return "- "+(typeof p==="string"?p:(p.text||""));}).join(NL)||"(none)";
+    const knows=(th.knows||[]).map(function(k){return "- "+k.fact+" (known by: "+((k.who&&k.who.length)?k.who.join(", "):"nobody")+")";}).join(NL)||"(none)";
+    const tl=(th.timeline||[]).slice(-20).map(function(e){return "- "+(typeof e==="string"?e:((e&&e.text)||""));}).join(NL)||"(none)";
+    const sys="You are a continuity checker for an interactive story. Compare the RECENT STORY against the PINNED CANON, WHO-KNOWS-WHAT and TIMELINE. List ONLY genuine contradictions or continuity errors (a character knowing a secret they shouldn't; a fact contradicting a pin; timeline out of order; a wound/appearance that changed wrongly; an age/relationship slip). If the story is consistent, reply exactly 'No problems found.' Use short bullet lines, each naming the issue and the fix. Be concise; do not nitpick style.";
+    const userMsg="PINNED CANON:"+NL+pins+NL+NL+"WHO KNOWS WHAT:"+NL+knows+NL+NL+"TIMELINE:"+NL+tl+NL+NL+"STORY MEMORY:"+NL+(th.memory||"(none)")+NL+NL+"RECENT STORY:"+NL+_transcript(th,18);
+    apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.25).then(function(out){ consistBusy=false; if(body) body.textContent=String(out||"").trim()||"No problems found."; }).catch(function(e){ consistBusy=false; if(body) body.textContent="Couldn't check: "+((e&&e.message)||e); });
+  }
+  function openVoice(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const box=$("#voiceList"); if(box){ box.innerHTML="";
+      (th.cast||[]).forEach(function(c){
+        const row=document.createElement("div"); row.style.cssText="padding:8px 2px;border-bottom:1px solid #eee;";
+        const nm=document.createElement("div"); nm.style.cssText="font-weight:700;margin-bottom:4px;"; nm.textContent=c.name;
+        const ta=document.createElement("textarea"); ta.value=c.voice||""; ta.placeholder="e.g. clipped, deadpan, curses when flustered, calls Hyeon 'brat'"; ta.style.cssText="width:100%;min-height:54px;font:inherit;font-size:.86em;line-height:1.5;border:2px solid #e3e8f5;border-radius:12px;padding:8px 10px;background:#fff;";
+        ta.onchange=function(){ c.voice=ta.value.trim(); save(); toast("Voice saved 🎭"); };
+        row.appendChild(nm); row.appendChild(ta); box.appendChild(row);
+      });
+      if(!(th.cast||[]).length){ box.innerHTML='<div class="hint" style="padding:8px;">No cast in this chat yet.</div>'; }
+    }
+    $("#voiceModal").classList.add("show");
+  }
+  function openDirector(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } openForm("🎬 Director's notes",[{key:"director",label:"Rules the AI must follow every turn (e.g. keep it angsty · Tae-oh stays cold · nobody discovers the cat · comedy on)",type:"textarea"}],{director:th.director||""},function(d){ th.director=String(d.director||"").trim(); save(); toast("Director's notes saved 🎬"); }); }
+  let explainBusy=false;
+  function openExplain(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } $("#explainModal").classList.add("show"); runExplain(); }
+  function runExplain(){
+    const th=cur(); if(!th) return; const body=$("#explainBody");
+    if(!(state.ui.provider!=="demo" && state.ui.key)){ if(body) body.textContent="Add your API key (AI brain in settings) to use this."; return; }
+    if(explainBusy) return; if(!th.messages||!th.messages.length){ if(body) body.textContent="Nothing has happened yet."; return; }
+    explainBusy=true; if(body) body.textContent="Reading the scene...";
+    const sys="Explain what is happening in this scene RIGHT NOW, in plain simple language, for someone who lost the thread. 2 to 4 short sentences: who is here, what just happened, and what the scene feels like it's building toward. Be concrete and warm. No fluff, no spoilers beyond what is implied.";
+    const userMsg="STORY MEMORY:"+String.fromCharCode(10)+(th.memory||"(none)")+String.fromCharCode(10,10)+"RECENT MESSAGES:"+String.fromCharCode(10)+_transcript(th,10);
+    apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.3).then(function(out){ explainBusy=false; if(body) body.textContent=String(out||"").trim()||"(nothing to explain)"; }).catch(function(e){ explainBusy=false; if(body) body.textContent="Couldn't explain: "+((e&&e.message)||e); });
+  }
+  let tlAutoBusy=false;
+  function autoTimeline(th){
+    th=th||cur(); if(!th) return Promise.resolve(false);
+    if(!(state.ui.provider!=="demo" && state.ui.key)) return Promise.resolve(false);
+    if(tlAutoBusy) return Promise.resolve(false);
+    if(!Array.isArray(th.timeline)) th.timeline=[];
+    const upto=Number(th.timelineUpto)||0; const n=(th.messages||[]).length;
+    if(n-upto < 4) return Promise.resolve(false);
+    tlAutoBusy=true;
+    const sys="Extract any NEW major plot events from the story material and output them as a timeline, one per line, past tense, under 18 words, no numbering or bullets, 0 to 4 lines. Only real, plot-moving events. If nothing new, output nothing. Use ONLY what is given.";
+    const userMsg="STORY MEMORY:"+String.fromCharCode(10)+(th.memory||"(none)")+String.fromCharCode(10,10)+"RECENT MESSAGES:"+String.fromCharCode(10)+_transcript(th,12);
+    return apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.3).then(function(out){
+      tlAutoBusy=false; let added=0;
+      String(out||"").split(String.fromCharCode(10)).map(function(x){return x.replace(/^[\s\-\*\d\.\)]+/,"").trim();}).filter(function(x){return x.length>4;}).forEach(function(x){ if(!th.timeline.some(function(e){ return _nmNorm((typeof e==="string")?e:((e&&e.text)||""))===_nmNorm(x); })){ th.timeline.push(x); added++; } });
+      th.timelineUpto=n; if(added){ save(); try{ if(document.getElementById("timelineModal")&&document.getElementById("timelineModal").classList.contains("show")) openTimeline(); }catch(e){} }
+      return added>0;
+    }).catch(function(e){ tlAutoBusy=false; return false; });
+  }
+  function toggleBookmark(m){
+    const th=cur(); if(!th||!m) return; if(!Array.isArray(th.bookmarks)) th.bookmarks=[];
+    const id=m.id; if(!id){ toast("Can't bookmark this one"); return; }
+    const i=th.bookmarks.indexOf(id); if(i>=0){ th.bookmarks.splice(i,1); toast("Bookmark removed"); } else { th.bookmarks.push(id); toast("Bookmarked 🔖"); }
+    save(); try{ if(document.getElementById("bookmarksModal")&&document.getElementById("bookmarksModal").classList.contains("show")) openBookmarks(); }catch(e){}
+  }
+  function openBookmarks(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    const box=$("#bookmarksList");
+    if(box){ box.innerHTML=""; const ids=Array.isArray(th.bookmarks)?th.bookmarks:[]; const msgs=th.messages||[]; let n=0;
+      ids.forEach(function(id){ const m=msgs.find(function(x){return x.id===id;}); if(!m) return; n++;
+        const who=(m.role==="user")?(((activeUser(th)||{}).chatName)||"Me"):(m.speaker||"Narrator");
+        const row=document.createElement("div"); row.className="search-row"; row.style.cssText="display:flex;gap:6px;align-items:center;";
+        const tx=document.createElement("div"); tx.style.cssText="flex:1;cursor:pointer;"; tx.innerHTML="<b>"+esc(who)+"</b><br>"+esc(String(m.text||"").slice(0,120)); tx.onclick=function(){ $("#bookmarksModal").classList.remove("show"); jumpToMsg(m); };
+        const rm=document.createElement("button"); rm.className="mini"; rm.textContent="🗑"; rm.onclick=function(){ const j=th.bookmarks.indexOf(id); if(j>=0) th.bookmarks.splice(j,1); save(); openBookmarks(); };
+        row.appendChild(tx); row.appendChild(rm); box.appendChild(row);
+      });
+      if(!n) box.innerHTML='<div class="hint" style="padding:8px;">No bookmarks yet. Tap the 🔖 on any message.</div>';
+    }
+    $("#bookmarksModal").classList.add("show");
+  }
+  function openChapters(){
+    const th=cur(); if(!th){ toast("Open a chat first"); return; }
+    if(!Array.isArray(th.chapters)) th.chapters=[];
+    const box=$("#chaptersList");
+    if(box){ box.innerHTML="";
+      if(!th.chapters.length){ box.innerHTML='<div class="hint" style="padding:8px;">No chapters yet. Tap "Generate titles".</div>'; }
+      th.chapters.slice().sort(function(a,b){return (a.idx||0)-(b.idx||0);}).forEach(function(ch,idx){
+        const row=document.createElement("div"); row.className="search-row"; row.style.cssText="display:flex;gap:6px;align-items:center;";
+        const tx=document.createElement("div"); tx.style.cssText="flex:1;cursor:pointer;font-weight:600;"; tx.textContent="Ch."+(idx+1)+" · "+(ch.title||""); tx.onclick=function(){ $("#chaptersModal").classList.remove("show"); const m=(th.messages||[])[ch.idx]; if(m) jumpToMsg(m); };
+        const ed=document.createElement("button"); ed.className="mini"; ed.textContent="✎"; ed.onclick=function(){ openForm("Edit chapter title",[{key:"title",label:"Title",type:"text"}],{title:ch.title||""},function(d){ ch.title=String(d.title||"").trim(); save(); openChapters(); }); };
+        const dl=document.createElement("button"); dl.className="mini"; dl.textContent="🗑"; dl.onclick=function(){ const j=th.chapters.indexOf(ch); if(j>=0) th.chapters.splice(j,1); save(); openChapters(); };
+        row.appendChild(tx); row.appendChild(ed); row.appendChild(dl); box.appendChild(row);
+      });
+    }
+    $("#chaptersModal").classList.add("show");
+  }
+  function genChapters(){
+    const th=cur(); if(!th) return;
+    if(!(state.ui.provider!=="demo" && state.ui.key)){ toast("Add your API key to generate chapter titles"); return; }
+    const rawLen=(th.messages||[]).length;
+    if(rawLen<4){ toast("Not enough story yet"); return; }
+    const nchap=Math.max(1, Math.ceil(rawLen/12));
+    toast("Naming chapters...");
+    const sys="Give each chapter a short, evocative title (2 to 5 words, no spoilers). The story has "+nchap+" chapters. Output ONLY "+nchap+" titles, one per line, no numbering, no quotes, no preamble.";
+    const userMsg="STORY MEMORY:"+String.fromCharCode(10)+(th.memory||"(none)")+String.fromCharCode(10,10)+"STORY:"+String.fromCharCode(10)+_transcript(th, Math.min(40, rawLen));
+    apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.6).then(function(out){
+      const titles=String(out||"").split(String.fromCharCode(10)).map(function(x){return x.replace(/^[\s\-\*\d\.\)"']+/,"").replace(/["']+$/,"").trim();}).filter(Boolean);
+      if(!titles.length){ toast("Couldn't name chapters"); return; }
+      const step=Math.max(1, Math.floor(rawLen/titles.length));
+      th.chapters=titles.map(function(ti,k){ return {idx:k*step, title:ti}; });
+      save(); openChapters(); toast("Chapters created 📖");
+    }).catch(function(e){ toast("Couldn't generate: "+((e&&e.message)||e)); });
+  }
   function download(text,name){ const blob=new Blob([text],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },100); }
   function exportAll(){ download(JSON.stringify(exportObj(),null,2),"my-ai-chat-backup.json"); toast("Backup downloaded ⬇"); }
   function exportCur(){ const t=cur(); if(!t){ toast("No chat open"); return; } download(JSON.stringify({threads:[t],activeId:t.id,seq:state.seq,gseq:state.gseq,trash:[]},null,2),(t.title||"chat").replace(/[^\w\- ]+/g,"")+".json"); toast("Chat exported ⬇"); }
@@ -1909,6 +2122,15 @@
   { const _b=$("#timelineBtn"); if(_b) _b.onclick=openTimeline; const _c=$("#tlClose"); if(_c) _c.onclick=function(){ $("#timelineModal").classList.remove("show"); }; const _a=$("#tlAdd"); if(_a) _a.onclick=addTimeline; const _g=$("#tlGen"); if(_g) _g.onclick=genTimeline; }
   { const _s=$("#searchBtn"); if(_s) _s.onclick=openSearch; const _sc=$("#searchClose"); if(_sc) _sc.onclick=function(){ $("#searchModal").classList.remove("show"); }; const _si=$("#searchInput"); if(_si) _si.oninput=function(){ renderSearchResults(_si.value); }; }
   { const _e=$("#exportStoryBtn"); if(_e) _e.onclick=exportStory; }
+  { const _mb=$("#micBtn"); if(_mb) _mb.onclick=toggleDictation; }
+  { const _tb=$("#threadsBtn"); if(_tb) _tb.onclick=openThreads; const _tc=$("#thClose"); if(_tc) _tc.onclick=function(){ $("#threadsModal").classList.remove("show"); }; const _ta=$("#thAdd"); if(_ta) _ta.onclick=addThread; }
+  { const _cb=$("#consistBtn"); if(_cb) _cb.onclick=openConsist; const _cc=$("#consistClose"); if(_cc) _cc.onclick=function(){ $("#consistModal").classList.remove("show"); }; const _cr=$("#consistRe"); if(_cr) _cr.onclick=runConsist; }
+  { const _v=$("#voiceBtn"); if(_v) _v.onclick=openVoice; const _vc=$("#voiceClose"); if(_vc) _vc.onclick=function(){ $("#voiceModal").classList.remove("show"); }; }
+  { const _d=$("#directorBtn"); if(_d) _d.onclick=openDirector; }
+  { const _ex=$("#explainBtn"); if(_ex) _ex.onclick=openExplain; const _exc=$("#explainClose"); if(_exc) _exc.onclick=function(){ $("#explainModal").classList.remove("show"); }; const _exr=$("#explainRe"); if(_exr) _exr.onclick=runExplain; }
+  { const _ch=$("#chaptersBtn"); if(_ch) _ch.onclick=openChapters; const _chc=$("#chClose"); if(_chc) _chc.onclick=function(){ $("#chaptersModal").classList.remove("show"); }; const _chg=$("#chGen"); if(_chg) _chg.onclick=genChapters; }
+  { const _bm=$("#bookmarksBtn"); if(_bm) _bm.onclick=openBookmarks; const _bmc=$("#bmClose"); if(_bmc) _bmc.onclick=function(){ $("#bookmarksModal").classList.remove("show"); }; }
+  { const _at=$("#autoTimelineChk"); if(_at) _at.onchange=function(){ const th=cur(); if(!th) return; th.autoTimeline=!!_at.checked; if(th.autoTimeline) th.timelineUpto=Math.max(0,(th.messages||[]).length-4); save(); toast(_at.checked?"Timeline auto-update ON":"Timeline auto-update OFF"); }; }
   { const _rb=$("#refineBtn"); if(_rb) _rb.onclick=openRefine; const _rc=$("#refineCancel"); if(_rc) _rc.onclick=function(){ $("#refineModal").classList.remove("show"); }; const _ru=$("#refineUse"); if(_ru) _ru.onclick=function(){ const rt=$("#refineText"); const inp=$("#input"); if(rt&&inp) inp.value=rt.value; $("#refineModal").classList.remove("show"); if(inp) inp.focus(); }; const _rm=$("#refineModes"); if(_rm) _rm.querySelectorAll("[data-rw]").forEach(function(btn){ btn.onclick=function(){ refineGo(btn.getAttribute("data-rw")); }; }); }
   { const _cb=$("#chipsBtn"); if(_cb) _cb.onclick=function(){ loadChips(cur()); }; }
   { const _sb=$("#sceneBGSet"); if(_sb) _sb.onclick=function(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } const v=($("#sceneBGUrl")&&$("#sceneBGUrl").value.trim())||""; th.sceneBG=v; save(); applySceneBG(th); toast(v?"Background set 🖼️":"Background cleared"); }; const _cl=$("#sceneBGClear"); if(_cl) _cl.onclick=function(){ const th=cur(); if(!th) return; th.sceneBG=""; save(); applySceneBG(th); if($("#sceneBGUrl")) $("#sceneBGUrl").value=""; }; }
@@ -2125,7 +2347,7 @@
         row.appendChild(n); row.appendChild(up); row.appendChild(ed); row.appendChild(dl); box.appendChild(row);
       });
     }
-    $("#timelineModal").classList.add("show");
+    const _atchk=document.getElementById("autoTimelineChk"); if(_atchk) _atchk.checked=(th.autoTimeline!==false); $("#timelineModal").classList.add("show");
   }
   function addTimeline(){ const th=cur(); if(!th) return; if(!Array.isArray(th.timeline)) th.timeline=[]; openForm("Add timeline event",[{key:"text",label:"What happened?",type:"textarea"}],{text:""},function(d){ const v=String(d.text||"").trim(); if(v){ th.timeline.push(v); save(); } openTimeline(); }); }
   let tlBusy=false;
@@ -2154,17 +2376,17 @@
     bondBusy=true;
     const names=cast.map(function(c){ return c.name; }).join(", ");
     const cur=cast.map(function(c){ return c.name+": "+(Number(c.closeness)||0)+"/10"+(c.bondStage?(" ("+c.bondStage+")"):""); }).join("\n");
-    const sys="You score character BONDS for an interactive roleplay. For EACH character listed, rate how close/bonded they currently are to the PLAYER's character from 0 (total strangers) to 10 (deeply bonded/smitten), using ONLY the story material. Stay consistent with the current scores unless the story clearly changed things. Give a one-word stage (e.g. wary, curious, warming, close, smitten, devoted). Output ONLY one line per character, exactly: Name | score | stage. No preamble, no bullets.";
+    const sys="You score character BONDS for an interactive roleplay. For EACH character listed, rate how close/bonded they currently are to the PLAYER's character from 0 (total strangers) to 10 (deeply bonded/smitten), using ONLY the story material. Stay consistent with the current scores unless the story clearly changed things. Give a one-word stage (e.g. wary, curious, warming, close, smitten, devoted) and a one-word current MOOD (e.g. calm, jealous, hurt, teasing, tender, cold, worried). Output ONLY one line per character, exactly: Name | score | stage | mood. No preamble, no bullets.";
     const userMsg="CHARACTERS: "+names+String.fromCharCode(10,10)+"CURRENT SCORES:"+String.fromCharCode(10)+cur+String.fromCharCode(10,10)+"STORY MEMORY:"+String.fromCharCode(10)+(th.memory||"(none)")+String.fromCharCode(10,10)+"RECENT MESSAGES:"+String.fromCharCode(10)+_transcript(th,16);
     return apiChat([{role:"system",content:sys},{role:"user",content:userMsg}],0.2).then(function(out){
       bondBusy=false;
       let changed=false;
       String(out||"").split(String.fromCharCode(10)).forEach(function(line){
         const parts=line.split("|"); if(parts.length<2) return;
-        const nm=parts[0].replace(/^[\s\-\*]+/,"").trim(); const sc=parseFloat(parts[1]); const stage=(parts[2]||"").trim().toLowerCase();
+        const nm=parts[0].replace(/^[\s\-\*]+/,"").trim(); const sc=parseFloat(parts[1]); const stage=(parts[2]||"").trim().toLowerCase(); const mood=(parts[3]||"").trim().toLowerCase();
         if(!nm||isNaN(sc)) return;
         const c=cast.find(function(x){ return _nmEq(x.name,nm); });
-        if(c){ c.closeness=Math.max(0,Math.min(10,Math.round(sc*10)/10)); if(stage) c.bondStage=stage; changed=true; }
+        if(c){ c.closeness=Math.max(0,Math.min(10,Math.round(sc*10)/10)); if(stage) c.bondStage=stage; if(mood) c.mood=mood; changed=true; }
       });
       if(changed){ th.bondUpto=(th.messages||[]).length; save(); try{ if(document.getElementById("bondsModal")&&document.getElementById("bondsModal").classList.contains("show")) renderBondsList(th); }catch(e){} }
       return changed;
@@ -2190,7 +2412,7 @@
     (th.cast||[]).forEach(function(c){
       const v=Math.max(0,Math.min(10, Number(c.closeness)||0));
       const rowEl=document.createElement("div"); rowEl.style.cssText="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #eee;";
-      const nm=document.createElement("div"); nm.style.cssText="flex:1;font-weight:700;line-height:1.15;"; nm.innerHTML=esc(shortName(c.name))+'<div style="font-size:.7em;font-weight:600;opacity:.7;text-transform:capitalize;">'+esc(c.bondStage||_bondLabel(v))+' · '+v.toFixed(1)+'/10</div>';
+      const nm=document.createElement("div"); nm.style.cssText="flex:1;font-weight:700;line-height:1.15;"; nm.innerHTML=esc(shortName(c.name))+'<div style="font-size:.7em;font-weight:600;opacity:.7;text-transform:capitalize;">'+esc(c.bondStage||_bondLabel(v))+(c.mood?(" · "+esc(c.mood)):"")+' · '+v.toFixed(1)+'/10</div>';
       const bar=document.createElement("div"); bar.style.cssText="flex:2;height:12px;background:#eee;border-radius:6px;overflow:hidden;"; const fill=document.createElement("div"); fill.style.cssText="height:100%;width:"+(v*10)+"%;background:linear-gradient(90deg,#8fb8e0,#f2a9c9);"; bar.appendChild(fill);
       const minus=document.createElement("button"); minus.className="mini"; minus.textContent="−";
       const plus=document.createElement("button"); plus.className="mini"; plus.textContent="+";
