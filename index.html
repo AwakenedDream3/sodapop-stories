@@ -117,7 +117,7 @@
   .composer{flex:0 0 auto;display:flex;gap:10px;align-items:flex-end;padding:8px 14px calc(14px + env(safe-area-inset-bottom));
     background:rgba(255,255,255,.66);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border-top:2px solid rgba(255,255,255,.8);box-shadow:0 -6px 22px rgba(160,180,220,.16);}
-  .composer textarea{flex:1;resize:none;border:none;outline:none;font:inherit;color:var(--ink);
+  .composer textarea{flex:1 1 100%;order:-1;min-height:54px;resize:none;border:none;outline:none;font:inherit;color:var(--ink);
     background:rgba(255,255,255,.96);border-radius:20px;padding:13px 17px;max-height:140px;line-height:1.5;box-shadow:var(--shadow-soft);}
   .composer textarea::placeholder{color:#b6b6c8;}
   .send-btn{border:none;cursor:pointer;width:52px;height:52px;border-radius:50%;flex:0 0 auto;
@@ -262,7 +262,7 @@
   .gal-card .gr{font-size:.56em;color:var(--ink-soft);}
 
   /* ===== messaging app look ===== */
-  .msg{margin-top:7px;}
+  .msg{margin-top:16px;}
   .msg.stackTop{margin-top:1px;}
   /* tails */
   .msg.tail .bubble::after{content:"";position:absolute;bottom:-7px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.95), var(--tail,#fff) 64%);box-shadow:0 2px 6px rgba(140,150,190,.22);}
@@ -300,7 +300,13 @@
     box-shadow:var(--shadow-soft);border:1px solid rgba(200,210,230,.6);cursor:pointer;}
   .react-chip.mine{border-color:var(--accent);background:linear-gradient(135deg,#eaf9ff,#f3ecff);}
   /* per-message action bar */
-  .msg-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 2px 0;}
+  .msg-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 2px 0;}
+  .msg-actions .xextra{display:none;}
+  .msg-actions.open .xextra{display:inline-flex;}
+  .msg-actions .more{font-weight:800;letter-spacing:1px;}
+    body.reading .cover,body.reading .people,body.reading .fabrow{display:none!important;}
+    body.reading .msg-actions,body.reading .chipbar{display:none!important;}
+    body.reading .msg{margin-top:22px;}
   .msg.user .msg-actions{justify-content:flex-end;}
   .msg-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.92);border-radius:10px;font-size:.72em;line-height:1;padding:4px 9px;color:var(--ink-soft);box-shadow:var(--shadow-soft);}
   .msg-actions button:hover{background:rgba(226,233,250,.95);}
@@ -323,7 +329,7 @@
   .bubble img.msgimg{max-width:100%;border-radius:12px;display:block;}
   /* reply preview bar in composer */
   .composer{flex-direction:column;align-items:stretch;gap:0;}
-  .composer-row{display:flex;gap:9px;align-items:flex-end;width:100%;}
+  .composer-row{display:flex;gap:9px;align-items:flex-end;width:100%;flex-wrap:wrap;}
   .replybar{display:flex;align-items:center;gap:8px;background:rgba(195,182,255,.18);border-left:3px solid var(--accent3);
     border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:.74em;color:#6a5f86;}
   .replybar b{color:#5a4f7a;}
@@ -473,6 +479,7 @@
       <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
       <div class="field"><label>Scene background (image URL — optional)</label><input type="text" id="sceneBGUrl" placeholder="https://… / .jpg .png"><div class="btn-row" style="margin-top:6px;"><button class="btn soft" id="sceneBGSet">Set</button><button class="btn soft" id="sceneBGClear">Clear</button></div></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="cleanSel" style="width:18px;height:18px;"> Clean reading (hide extra panels &amp; buttons — easiest to read)</label></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
       <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
@@ -684,7 +691,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="60";
+  const BUILD="61";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1005,6 +1012,19 @@
     wrap.appendChild(outer);
     return wrap;
   }
+  function fillActions(acts,m){
+    const mk=function(txt,title,handler,extra){ const b=document.createElement("button"); b.textContent=txt; b.title=title||""; if(extra) b.className=extra; b.onclick=function(e){ e.stopPropagation(); handler(e,b); }; return b; };
+    acts.appendChild(mk("📋","Copy this message",function(){ copyText(m.text||""); }));
+    acts.appendChild(mk("🔊","Read aloud",function(e,b){ speakText(m.text||"",b); }));
+    acts.appendChild(mk("🔖","Bookmark this moment",function(){ toggleBookmark(m); }));
+    acts.appendChild(mk("🙂","React",function(e,b){ openReact(b,m); },"xextra"));
+    acts.appendChild(mk("📍","Set scene location",function(){ setLocFor(m); },"xextra"));
+    acts.appendChild(mk("↩","Reply",function(){ startReply(m); },"xextra"));
+    acts.appendChild(mk((m.reactions&&m.reactions["❤️"])?"❤️":"🤍","Like",function(){ toggleReaction(m,"❤️"); },"xextra"));
+    acts.appendChild(mk("✏️","Edit",function(){ editMessage(m); },"xextra"));
+    if(m.role==="user") acts.appendChild(mk("🗂️","Copy every reply after this (names included)",function(){ copyRepliesAfter(m); },"xextra"));
+    acts.appendChild(mk("⋯","More actions",function(e,b){ acts.classList.toggle("open"); b.textContent=acts.classList.contains("open")?"✕":"⋯"; },"more"));
+  }
   function msgEl(th,m,isLast,o){
     o=o||{};
     if(m.warn){ const w=document.createElement("div"); w.className="narration"; w.style.background="rgba(255,224,224,.75)"; w.style.borderLeftColor="#e58a8a"; const lb=document.createElement("span"); lb.className="nlabel"; lb.style.color="#c96a6a"; lb.textContent="⚠️ Connection"; w.appendChild(lb); w.appendChild(document.createTextNode(" "+m.text)); return w; }
@@ -1041,12 +1061,7 @@
       col.appendChild(bub);
       const rr=reactionRow(m); if(rr) col.appendChild(rr);
       if(!o.nextSame){ const tline=document.createElement("div"); tline.className="time"; tline.innerHTML=fmtTime(m.ts)+' <span class="ticks'+(o.hasReplyAfter?" read":"")+'">'+(o.hasReplyAfter?"✓✓":"✓")+'</span>'; col.appendChild(tline); }
-      const acts=document.createElement("div"); acts.className="msg-actions";
-      const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI); const bLoc=document.createElement("button"); bLoc.textContent="📍"; bLoc.title="Set the scene location for this message"; bLoc.onclick=(e)=>{e.stopPropagation();setLocFor(m);}; acts.appendChild(bLoc);
-      const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
-      const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
-      const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-      addCopyButtons(acts,m); col.appendChild(acts);
+      const acts=document.createElement("div"); acts.className="msg-actions"; fillActions(acts,m); col.appendChild(acts);
       wrap.appendChild(col);
       bub.onclick=()=>wrap.classList.toggle("act");
       return wrap;
@@ -1063,12 +1078,7 @@
     if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
     col.appendChild(bub);
     const rr=reactionRow(m); if(rr) col.appendChild(rr);
-    const acts=document.createElement("div"); acts.className="msg-actions";
-    const bI=document.createElement("button"); bI.textContent="🙂"; bI.onclick=(e)=>{e.stopPropagation();openReact(bI,m);}; acts.appendChild(bI); const bLoc=document.createElement("button"); bLoc.textContent="📍"; bLoc.title="Set the scene location for this message"; bLoc.onclick=(e)=>{e.stopPropagation();setLocFor(m);}; acts.appendChild(bLoc);
-    const bR=document.createElement("button"); bR.textContent="↩"; bR.onclick=(e)=>{e.stopPropagation();startReply(m);}; acts.appendChild(bR);
-    const bL=document.createElement("button"); bL.textContent=(m.reactions&&m.reactions["❤️"])?"❤️":"🤍"; bL.onclick=(e)=>{e.stopPropagation();toggleReaction(m,"❤️");}; acts.appendChild(bL);
-      const bE=document.createElement("button"); bE.textContent="✏️"; bE.onclick=(e)=>{e.stopPropagation(); editMessage(m);}; acts.appendChild(bE);
-    addCopyButtons(acts,m); col.appendChild(acts);
+    const acts=document.createElement("div"); acts.className="msg-actions"; fillActions(acts,m); col.appendChild(acts);
     if(!o.nextSame){ const time=document.createElement("div"); time.className="time"; time.textContent=fmtTime(m.ts); col.appendChild(time); }
     if(isLast && !isUser){ const rg=document.createElement("button"); rg.className="regen"; rg.textContent="↻ another reply"; rg.onclick=()=>regen(m); col.appendChild(rg); }
     wrap.appendChild(col);
@@ -2082,7 +2092,8 @@
     const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
     set("wallSel",wp); set("bubShapeSel",state.ui.bubbleShape||"22"); set("bubThemeSel",state.ui.bubbleTheme||"soda"); set("soundSel",state.ui.sound===false?"off":"on");
   }
-  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); }
+  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); }
+  function applyClean(){ try{ document.body.classList.toggle("reading", !!state.ui.clean); const cs=document.getElementById("cleanSel"); if(cs) cs.checked=!!state.ui.clean; }catch(e){} }
   function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
   function makeBubbles(){ const wrap=$("#bubbles"); wrap.innerHTML=""; if(state.ui.fizz==="off") return; const n=window.innerWidth<600?16:26;
     for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bub"; const s=8+Math.random()*54; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=Math.random()*100+"%"; b.style.animationDuration=(9+Math.random()*13)+"s"; b.style.animationDelay=(-Math.random()*20)+"s"; wrap.appendChild(b);} }
@@ -2164,6 +2175,7 @@
     w("bubShapeSel","onchange",e=>{ state.ui.bubbleShape=e.target.value; save(); applyChatStyle(); });
     w("bubThemeSel","onchange",e=>{ state.ui.bubbleTheme=e.target.value; save(); applyChatStyle(); });
     w("soundSel","onchange",e=>{ state.ui.sound=(e.target.value!=="off"); save(); if(state.ui.sound) playPop(); });
+    w("cleanSel","onchange",e=>{ state.ui.clean=!!e.target.checked; save(); applyClean(); });
   })();
   $("#clearChatBtn").onclick=()=>{ const th=cur(); if(th&&confirm("Clear all messages in this chat?")){ th.messages=[]; save(); renderChat(); toast("Cleared 🧹"); } };
 
