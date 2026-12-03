@@ -389,6 +389,19 @@
   .sk-msg.me{align-self:flex-end;background:linear-gradient(135deg,#dff1ff,#ffe3f1);border-bottom-right-radius:6px;}
   .sk-msg.bot{align-self:flex-start;background:rgba(255,255,255,.96);border-bottom-left-radius:6px;}
   .sk-msg.bot b{color:#5a4f7a;}
+  /* ===== Build 64 - clean Studio drawer ===== */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 12px 12px;overflow:visible;}
+  .tabs .tab{flex:none;font-size:.62em;padding:10px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:13px;}
+  .studio-quick{display:flex;gap:8px;margin:2px 0 12px;}
+  .studio-quick .btn{flex:1;}
+  .grp{margin:9px 0;border-radius:16px;background:rgba(255,255,255,.55);box-shadow:var(--shadow-soft);overflow:hidden;}
+  .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:14px 16px;font-weight:800;font-size:.82em;color:var(--ink);}
+  .grp>summary::-webkit-details-marker{display:none;}
+  .grp>summary::after{content:"▸";margin-left:auto;color:#a99fc4;font-size:.95em;}
+  .grp[open]>summary::after{content:"▾";}
+  .grp-body{padding:0 10px 12px;}
+  .grp-body .btn-row{margin:4px 0 8px;}
+  .drawer-body{padding-top:4px;}
 </style>
 </head>
 <body data-frame="none">
@@ -468,24 +481,49 @@
   </div>
   <div class="drawer-body">
     <div data-panel="chats">
-      <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
-      <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
-      <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
-      <div class="btn-row"><button class="btn soft" id="previewBtn">🔍 Preview what the AI sees</button></div>
-      <div class="btn-row"><button class="btn soft" id="memoryBtn" title="See and edit what the AI remembers about the plot">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn" title="Summarize older messages into memory now">🪄 Update</button></div>
-      <div class="btn-row"><button class="btn soft" id="beatsBtn" title="One-tap dramatic scene starters">🎬 Scene beats</button></div>
-      <div class="btn-row"><button class="btn soft" id="bondsBtn" title="See how close Hyeon is to each idol">💞 Bonds</button></div>
-      <div class="btn-row"><button class="btn soft" id="locBtn" title="Label where the current scene takes place">📍 Scene location</button></div>
-      <div class="btn-row"><button class="btn soft" id="searchBtn">🔍 Search chat</button><button class="btn soft" id="exportStoryBtn">📖 Export as story</button></div>
-      <div class="btn-row"><button class="btn soft" id="threadsBtn" title="Unresolved plot points to keep simmering">📋 Open threads</button><button class="btn soft" id="consistBtn" title="Check the story for contradictions">🧩 Check consistency</button></div>
-      <div class="btn-row"><button class="btn soft" id="voiceBtn" title="How each character talks, so they sound distinct">🎭 Voice cards</button><button class="btn soft" id="directorBtn" title="Rules the AI must follow every turn">🎬 Director's notes</button></div>
-      <div class="btn-row"><button class="btn soft" id="explainBtn" title="Plain-English recap of the current scene">💬 Explain this scene</button></div>
-      <div class="btn-row"><button class="btn soft" id="chaptersBtn" title="Auto chapter titles + jump around">📖 Chapters</button><button class="btn soft" id="bookmarksBtn" title="Jump back to saved moments">🔖 Bookmarks</button></div>
-      <div class="btn-row"><button class="btn soft" id="knowsBtn" title="Track who knows which secrets so they don't leak">🧠 Who knows what</button><button class="btn soft" id="catchupBtn" title="Quick recap of where the story is now">🔄 Catch me up</button></div>
-      <div class="btn-row"><button class="btn soft" id="timelineBtn" title="Key events in order">🗓️ Timeline</button></div>
-      <div class="btn-row"><button class="btn" id="importBtn">⤓ Import JSON</button><button class="btn alt" id="newChatBtn">＋ New chat</button></div>
-      <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Export backup</button><button class="btn soft" id="exportCurBtn">⬇ Export this chat</button></div>
+      <div class="studio-quick">
+        <button class="btn" id="newChatBtn">＋ New chat</button>
+        <button class="btn soft" id="importBtn">⤓ Import</button>
+      </div>
       <div id="chatList"></div>
+
+      <details class="grp" open>
+        <summary>⚙️ Setup &amp; brain</summary>
+        <div class="grp-body">
+          <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
+          <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
+          <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
+        </div>
+      </details>
+
+      <details class="grp">
+        <summary>🧠 Memory &amp; continuity</summary>
+        <div class="grp-body">
+          <div class="btn-row"><button class="btn soft" id="memoryBtn">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn">🪄 Update</button></div>
+          <div class="btn-row"><button class="btn soft" id="knowsBtn">🧠 Who knows what</button><button class="btn soft" id="catchupBtn">🔄 Catch me up</button></div>
+          <div class="btn-row"><button class="btn soft" id="timelineBtn">🗓️ Timeline</button><button class="btn soft" id="threadsBtn">📋 Open threads</button></div>
+          <div class="btn-row"><button class="btn soft" id="consistBtn">🧩 Check consistency</button><button class="btn soft" id="directorBtn">🎬 Director's notes</button></div>
+          <div class="btn-row"><button class="btn soft" id="voiceBtn">🎭 Voice cards</button></div>
+        </div>
+      </details>
+
+      <details class="grp">
+        <summary>🎭 Scene &amp; story</summary>
+        <div class="grp-body">
+          <div class="btn-row"><button class="btn soft" id="beatsBtn">🎬 Scene beats</button><button class="btn soft" id="bondsBtn">💞 Bonds</button></div>
+          <div class="btn-row"><button class="btn soft" id="locBtn">📍 Scene location</button><button class="btn soft" id="explainBtn">💬 Explain scene</button></div>
+          <div class="btn-row"><button class="btn soft" id="chaptersBtn">📖 Chapters</button><button class="btn soft" id="bookmarksBtn">🔖 Bookmarks</button></div>
+        </div>
+      </details>
+
+      <details class="grp">
+        <summary>🔍 Find &amp; export</summary>
+        <div class="grp-body">
+          <div class="btn-row"><button class="btn soft" id="searchBtn">🔍 Search chat</button><button class="btn soft" id="previewBtn">🔍 Preview AI</button></div>
+          <div class="btn-row"><button class="btn soft" id="exportStoryBtn">📖 Export as story</button><button class="btn soft" id="exportCurBtn">⬇ This chat</button></div>
+          <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Full backup</button></div>
+        </div>
+      </details>
     </div>
     <div data-panel="cast" style="display:none;">
       <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button><button class="btn soft" id="galleryBtn">🖼️ Gallery</button></div>
@@ -767,7 +805,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="63";
+  const BUILD="64";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
