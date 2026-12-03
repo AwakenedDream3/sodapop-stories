@@ -402,6 +402,18 @@
   .grp-body{padding:0 10px 12px;}
   .grp-body .btn-row{margin:4px 0 8px;}
   .drawer-body{padding-top:4px;}
+  /* ===== Build 65 - section home & cute polish ===== */
+  .drawer{background:linear-gradient(165deg,#ffffff,#fdf6ff 45%,#eef7ff 100%);}
+  .drawer-head{gap:8px;padding:18px 18px 10px;}
+  .drawer-head h2{flex:1;font-size:1.12em;}
+  .home-wrap{display:block;padding:2px 1px 8px;}
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .home-card{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:none;cursor:pointer;font:inherit;text-align:left;padding:16px 15px;border-radius:20px;background:linear-gradient(160deg,#ffffff,#f3f6ff);box-shadow:var(--shadow-soft);border:2px solid rgba(210,220,240,.55);transition:transform .12s,border-color .2s,box-shadow .2s;}
+  .home-card:active{transform:scale(.97);}
+  .home-card.active{border-color:var(--accent);box-shadow:0 6px 20px rgba(127,216,232,.35);}
+  .home-card .hc-em{font-size:1.7em;line-height:1;}
+  .home-card .hc-lbl{font-weight:800;font-size:.98em;color:var(--ink);margin-top:2px;}
+  .home-card .hc-sub{font-size:.6em;color:var(--ink-soft);}
 </style>
 </head>
 <body data-frame="none">
@@ -469,18 +481,20 @@
 
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer">
-  <div class="drawer-head"><h2>Your Studio</h2>
+  <div class="drawer-head"><button class="icon-btn" id="drawerBack" style="display:none;width:38px;height:38px;font-size:17px;">‹</button><h2 id="drawerTitle">Your Studio</h2>
     <button class="icon-btn" id="closeDrawer" style="width:38px;height:38px;font-size:17px;">✕</button></div>
-  <div class="tabs">
-    <button class="tab active" data-tab="chats">💬 Chats</button>
-    <button class="tab" data-tab="cast">🎭 Cast</button>
-    <button class="tab" data-tab="npcs">👥 NPCs</button>
-    <button class="tab" data-tab="lore">📖 Lore</button>
-    <button class="tab" data-tab="you">🙋 You</button>
-    <button class="tab" data-tab="look">🌷 Look</button>
-  </div>
   <div class="drawer-body">
-    <div data-panel="chats">
+    <div id="drawerHome" class="home-wrap">
+      <div class="home-grid">
+        <button class="home-card" data-tab="chats"><span class="hc-em">💬</span><span class="hc-lbl">Chats</span><span class="hc-sub">stories &amp; messages</span></button>
+        <button class="home-card" data-tab="cast"><span class="hc-em">🎭</span><span class="hc-lbl">Cast</span><span class="hc-sub">main characters</span></button>
+        <button class="home-card" data-tab="npcs"><span class="hc-em">👥</span><span class="hc-lbl">NPCs</span><span class="hc-sub">side characters</span></button>
+        <button class="home-card" data-tab="lore"><span class="hc-em">📖</span><span class="hc-lbl">Lore</span><span class="hc-sub">world &amp; rules</span></button>
+        <button class="home-card" data-tab="you"><span class="hc-em">🙋</span><span class="hc-lbl">You</span><span class="hc-sub">your profile</span></button>
+        <button class="home-card" data-tab="look"><span class="hc-em">🌷</span><span class="hc-lbl">Look</span><span class="hc-sub">theme &amp; layout</span></button>
+      </div>
+    </div>
+    <div data-panel="chats" style="display:none;">
       <div class="studio-quick">
         <button class="btn" id="newChatBtn">＋ New chat</button>
         <button class="btn soft" id="importBtn">⤓ Import</button>
@@ -805,7 +819,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="64";
+  const BUILD="65";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -2162,9 +2176,17 @@
   /* ---------- drawer + tabs ---------- */
   function openDrawer(){ $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeDrawer(){ $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
-  function switchTab(name){ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
-    document.querySelectorAll("[data-panel]").forEach(p=>p.style.display=p.getAttribute("data-panel")===name?"block":"none");
-    if(name==="cast")renderCast(); if(name==="npcs")renderNpc(); if(name==="lore")renderLore(); if(name==="you")renderYou(); if(name==="chats")renderChatList(); }
+  function switchTab(name){
+    var SEC=["chats","cast","npcs","lore","you","look"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",you:"🙋 You",look:"🌷 Look"};
+    var isSec=SEC.indexOf(name)>=0;
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active",t.dataset.tab===name); });
+    document.querySelectorAll(".home-card").forEach(function(c){ c.classList.toggle("active",c.dataset.tab===name); });
+    document.querySelectorAll("[data-panel]").forEach(function(p){ p.style.display=(isSec && p.getAttribute("data-panel")===name)?"block":"none"; });
+    var home=document.getElementById("drawerHome"); if(home) home.style.display=isSec?"none":"block";
+    var back=document.getElementById("drawerBack"); if(back) back.style.display=isSec?"grid":"none";
+    var title=document.getElementById("drawerTitle"); if(title) title.textContent=isSec?(TITLE[name]||"Your Studio"):"Your Studio";
+    if(name==="cast")renderCast(); if(name==="npcs")renderNpc(); if(name==="lore")renderLore(); if(name==="you")renderYou(); if(name==="chats")renderChatList();
+  }
 
   /* ---------- look ---------- */
   const AV_DEF={size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"};
@@ -2268,6 +2290,8 @@
   $("#input").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
   $("#input").addEventListener("input",()=>{ const el=$("#input"); el.style.height="auto"; el.style.height=Math.min(140,el.scrollHeight)+"px"; });
   document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+  document.querySelectorAll(".home-card").forEach(c=>c.onclick=()=>switchTab(c.dataset.tab));
+  { const _db=document.getElementById("drawerBack"); if(_db) _db.onclick=()=>switchTab("home"); }
   $("#importBtn").onclick=()=>$("#fileInput").click();
   $("#newChatBtn").onclick=newChat;
   $("#exportAllBtn").onclick=exportAll;
@@ -2659,7 +2683,7 @@
   async function skSend(){ const inp=document.getElementById("skInput"); if(!inp) return; const txt=(inp.value||"").trim(); if(!txt) return; state.skMsgs=state.skMsgs||[]; state.skMsgs.push({role:"user",text:txt}); inp.value=""; skRender(); save(); const th=cur(); let ctx=""; if(th){ const u=activeUser(th); const cast=(th.cast||[]).map(function(c){return c.name;}).join(", "); ctx=" Current story: \""+(th.title||"")+"\". The user's character: "+((u&&u.chatName)||"the user")+". Other characters: "+(cast||"none")+". Setting: "+((th.general&&th.general.description)?String(th.general.description).slice(0,300):""); } const sys="You are Soda Sprite, a warm, bubbly assistant inside the user's roleplay writing app. You help ONLY the human user: brainstorm plot ideas, describe scenes, suggest what THEIR character could do or say, summarize, answer questions, and get them unstuck. NEVER write dialogue or actions for the other characters (the idols/NPCs) - that belongs to the story AI. Keep answers warm, encouraging, concise, and easy to read (short lines, simple words)."+ctx; const hist=(state.skMsgs||[]).slice(-8).map(function(m){return {role:(m.role==="user"?"user":"assistant"),content:m.text};}); const btn=document.getElementById("skSend"); if(btn){btn.disabled=true;btn.textContent="...";} let reply; try{ if(state.ui.provider!=="demo"&&state.ui.key){ reply=await apiChat([{role:"system",content:sys}].concat(hist),0.7); } else { await wait(400); reply=skDemo(txt); } }catch(e){ reply="Hmm, I could not reach the brain ("+e.message+"). Check your API key in the AI brain settings and try again."; } state.skMsgs.push({role:"assistant",text:reply}); save(); skRender(); if(btn){btn.disabled=false;btn.textContent="Send";} }
   (function(){ var sm=document.getElementById("sidekickModal"); if(sm){ sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); } var sc=document.getElementById("skClose"); if(sc) sc.onclick=function(){ if(sm) sm.classList.remove("show"); }; var ss=document.getElementById("skSend"); if(ss) ss.onclick=skSend; var si=document.getElementById("skInput"); if(si) si.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); skSend(); } }); var sb=document.getElementById("sidekickBtn"); if(sb) sb.onclick=openSidekick; var tm=document.getElementById("toolsModal"); if(tm){ tm.addEventListener("click",function(e){ if(e.target===tm) tm.classList.remove("show"); }); var tc=document.getElementById("toolsClose"); if(tc) tc.onclick=function(){ tm.classList.remove("show"); }; var tb=tm.querySelectorAll("[data-click]"); for(var i=0;i<tb.length;i++){ (function(b){ b.onclick=function(){ var id=b.getAttribute("data-click"); tm.classList.remove("show"); var el=document.getElementById(id); if(el) el.click(); }; })(tb[i]); } } var ha=document.getElementById("headerAv"); if(ha) ha.addEventListener("click",function(e){ if(state.ui.peopletap){ e.stopPropagation(); document.body.classList.toggle("peopleOpen"); } }); })();
   /* ---------- init ---------- */
-  load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); renderChat(); renderChatList(); updateDemoBanner();
+  load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
   // if a thread is active, make sure reply target valid
   { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
   setTimeout(()=>{ try{ toast("✅ SodaPop updated · Build "+BUILD); }catch(e){} }, 500);
