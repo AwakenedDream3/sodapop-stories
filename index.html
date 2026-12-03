@@ -359,6 +359,18 @@
   /* inbox */
   .card .ds .unread{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff8fb0;margin-left:6px;vertical-align:middle;}
   .card .ino-time{margin-left:auto;font-size:.56em;color:#a9a9bd;font-weight:800;flex:0 0 auto;align-self:flex-start;padding-top:2px;}
+  /* ===== Build 62 — declutter & calm ===== */
+  body.calm .bubble,body.calm .groupbub,body.calm .avatar,body.calm .who-av,body.calm .pface .pf-av,body.calm .narration,body.calm .msg-actions button,body.calm .chipbar button,body.calm .icon-btn,body.calm .send-btn,body.calm .cw-btn,body.calm .fab,body.calm .regen,body.calm .card{box-shadow:none!important;}
+  body.calm .msg.char .bubble{background:var(--bubble-char-bg,#fff)!important;border:1.5px solid rgba(170,185,215,.5)!important;}
+  body.calm .msg.user .bubble{background:var(--bubble-user-bg,linear-gradient(135deg,#dff1ff,#ffe3f1))!important;border:1.5px solid rgba(170,185,215,.5)!important;}
+  body.calm .msg.tail .bubble::after,body.calm .msg.tail .bubble::before{display:none!important;}
+  body.calm .bubble:hover{transform:none!important;}
+  body.calm .topbar,body.calm .composer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;}
+  body.paper{background:#fbf9f4!important;background-attachment:scroll!important;}
+  body.paper #bubbles{display:none!important;}
+  body.paper .chat{background-image:none!important;}
+  body.paper .topbar,body.paper .composer{background:rgba(251,249,244,.94)!important;}
+  body.slim .brand-txt .status{display:none!important;}
 </style>
 </head>
 <body data-frame="none">
@@ -480,6 +492,11 @@
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
       <div class="field"><label>Scene background (image URL — optional)</label><input type="text" id="sceneBGUrl" placeholder="https://… / .jpg .png"><div class="btn-row" style="margin-top:6px;"><button class="btn soft" id="sceneBGSet">Set</button><button class="btn soft" id="sceneBGClear">Clear</button></div></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="cleanSel" style="width:18px;height:18px;"> Clean reading (hide extra panels &amp; buttons — easiest to read)</label></div>
+      <div class="sec-label" style="margin-top:16px;">🧼 Declutter &amp; calm</div>
+      <div class="field"><button class="btn soft" id="bigAiry" style="width:100%;">Make it big &amp; airy ✨ (one tap)</button><div class="hint">Bigger text, roomier lines, calm bubbles, clean reading — all at once.</div></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="calmSel" style="width:18px;height:18px;"> Calm theme (flat bubbles, no glow or heavy shadow)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="paperSel" style="width:18px;height:18px;"> Paper background (soft solid, no animated bubbles)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="slimSel" style="width:18px;height:18px;"> Slim header (hide the status line — keeps the version tag)</label></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
       <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
@@ -691,18 +708,18 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="61";
+  const BUILD="62";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const initials=n=>{ if(!n) return "?"; const w=n.trim().split(/\s+/); return (w.length>1?(w[0][0]+w[1][0]):n.slice(0,2)).toUpperCase(); };
 
   /* ---------- state ---------- */
-  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true}};
+  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false}};
   function load(){
     try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); state=Object.assign(state,d); } }catch(e){}
     state.threads=state.threads||[];
-    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1"},state.ui||{});
+    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false},state.ui||{});
     state.ui.avatar=Object.assign({size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},state.ui.avatar||{});
     if(state.ui.showCover===undefined) state.ui.showCover=true;
     if(state.ui.wallpaper===undefined) state.ui.wallpaper="none";
@@ -1176,7 +1193,7 @@
     answer(th,text);
   }
   function playPop(){ if(state.ui.sound===false) return; try{ const ac=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); const o=ac.createOscillator(),g=ac.createGain(); o.type="sine"; o.frequency.setValueAtTime(520,ac.currentTime); o.frequency.exponentialRampToValueAtTime(880,ac.currentTime+0.08); g.gain.setValueAtTime(0.0001,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.12,ac.currentTime+0.01); g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.16); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.17);}catch(e){} }
-  function isAntag(c){ const t=((c&&(c.note||c.description||""))+" "+(c&&c.personality||"")+" "+(c&&c.description||"")).toLowerCase(); return /antagonist|villain|enemy|trafficker|cruel|abusive|kidnap|monstrous/.test(t); }
+  function isAntag(c){ const t=((c&&(c.note||c.description||""))+" "+(c&&c.personality||"")+" "+(c&&c.description||"")).toLowerCase(); return /antagonist|villain|\benemy\b|trafficker|cruel|abusive|kidnap|monstrous/.test(t); }
   function _lastText(th,n){ return (th.messages||[]).slice(-n).map(function(m){return String(m.text||"");}).join("\n").toLowerCase(); }
   function _npcMentioned(th,npc){ try{ const hay=_lastText(th,6); const names=[npc&&npc.name].concat(String((npc&&npc.aliases)||"").split(",").map(function(s){return s.trim();})).filter(Boolean).map(function(s){return String(s).toLowerCase();}); return names.some(function(nm){ return nm && hay.indexOf(nm)>=0; }); }catch(e){ return false; } }
   function npcActive(th,npc){ if(!npc) return false; if(npc.enabled===false) return false; if(npc.scene===false) return false; if(npc.always===true) return true; return _npcMentioned(th,npc); }
@@ -2092,8 +2109,9 @@
     const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
     set("wallSel",wp); set("bubShapeSel",state.ui.bubbleShape||"22"); set("bubThemeSel",state.ui.bubbleTheme||"soda"); set("soundSel",state.ui.sound===false?"off":"on");
   }
-  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); }
+  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); applyDeclutter(); }
   function applyClean(){ try{ document.body.classList.toggle("reading", !!state.ui.clean); const cs=document.getElementById("cleanSel"); if(cs) cs.checked=!!state.ui.clean; }catch(e){} }
+  function applyDeclutter(){ try{ document.body.classList.toggle("calm", !!state.ui.calm); document.body.classList.toggle("paper", !!state.ui.paper); document.body.classList.toggle("slim", !!state.ui.slim); const c=document.getElementById("calmSel"); if(c)c.checked=!!state.ui.calm; const p=document.getElementById("paperSel"); if(p)p.checked=!!state.ui.paper; const sl=document.getElementById("slimSel"); if(sl)sl.checked=!!state.ui.slim; }catch(e){} }
   function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
   function makeBubbles(){ const wrap=$("#bubbles"); wrap.innerHTML=""; if(state.ui.fizz==="off") return; const n=window.innerWidth<600?16:26;
     for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bub"; const s=8+Math.random()*54; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=Math.random()*100+"%"; b.style.animationDuration=(9+Math.random()*13)+"s"; b.style.animationDelay=(-Math.random()*20)+"s"; wrap.appendChild(b);} }
@@ -2176,6 +2194,10 @@
     w("bubThemeSel","onchange",e=>{ state.ui.bubbleTheme=e.target.value; save(); applyChatStyle(); });
     w("soundSel","onchange",e=>{ state.ui.sound=(e.target.value!=="off"); save(); if(state.ui.sound) playPop(); });
     w("cleanSel","onchange",e=>{ state.ui.clean=!!e.target.checked; save(); applyClean(); });
+    w("calmSel","onchange",e=>{ state.ui.calm=!!e.target.checked; save(); applyDeclutter(); });
+    w("paperSel","onchange",e=>{ state.ui.paper=!!e.target.checked; save(); applyDeclutter(); });
+    w("slimSel","onchange",e=>{ state.ui.slim=!!e.target.checked; save(); applyDeclutter(); });
+    w("bigAiry","onclick",()=>{ state.ui.scale=1.15; state.ui.reading=state.ui.reading||{}; state.ui.reading.line=2.0; state.ui.clean=true; state.ui.calm=true; save(); applyLook(); try{toast("Big & airy ✨");}catch(e){} });
   })();
   $("#clearChatBtn").onclick=()=>{ const th=cur(); if(th&&confirm("Clear all messages in this chat?")){ th.messages=[]; save(); renderChat(); toast("Cleared 🧹"); } };
 
