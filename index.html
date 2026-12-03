@@ -371,6 +371,24 @@
   body.paper .chat{background-image:none!important;}
   body.paper .topbar,body.paper .composer{background:rgba(251,249,244,.94)!important;}
   body.slim .brand-txt .status{display:none!important;}
+  /* ===== Build 63 - layout pack & soda sidekick ===== */
+  body.onestop .fabrow{display:none!important;}
+  body.onestop #micBtn,body.onestop #refineBtn,body.onestop #chipsBtn{display:none!important;}
+  body.groupsame .msg.stackTop{margin-top:3px!important;}
+  body.peopletap .people{display:none!important;}
+  body.peopletap.peopleOpen .people{display:flex!important;}
+  #headerAv{cursor:pointer;}
+  body.twotone{background:linear-gradient(165deg,#e6f7ff 0%,#f3ecff 58%,#ffe9f3 100%)!important;background-attachment:fixed!important;}
+  body.twotone #bubbles{opacity:.3;}
+  body.widthcap .chat{max-width:760px;margin-left:auto;margin-right:auto;width:100%;}
+  .tool-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 2px;}
+  .tool-grid button{display:flex;align-items:center;gap:9px;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.82em;padding:13px 13px;border-radius:16px;background:rgba(240,246,255,.95);color:var(--ink);box-shadow:var(--shadow-soft);text-align:left;}
+  .tool-grid button:active{transform:scale(.97);}
+  .tool-grid button .em{font-size:1.25em;line-height:1;}
+  .sk-msg{max-width:92%;padding:11px 15px;border-radius:16px;font-size:.86em;line-height:1.6;box-shadow:var(--shadow-soft);word-wrap:break-word;overflow-wrap:anywhere;}
+  .sk-msg.me{align-self:flex-end;background:linear-gradient(135deg,#dff1ff,#ffe3f1);border-bottom-right-radius:6px;}
+  .sk-msg.bot{align-self:flex-start;background:rgba(255,255,255,.96);border-bottom-left-radius:6px;}
+  .sk-msg.bot b{color:#5a4f7a;}
 </style>
 </head>
 <body data-frame="none">
@@ -452,6 +470,7 @@
     <div data-panel="chats">
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
+      <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
       <div class="btn-row"><button class="btn soft" id="previewBtn">🔍 Preview what the AI sees</button></div>
       <div class="btn-row"><button class="btn soft" id="memoryBtn" title="See and edit what the AI remembers about the plot">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn" title="Summarize older messages into memory now">🪄 Update</button></div>
       <div class="btn-row"><button class="btn soft" id="beatsBtn" title="One-tap dramatic scene starters">🎬 Scene beats</button></div>
@@ -493,10 +512,17 @@
       <div class="field"><label>Scene background (image URL — optional)</label><input type="text" id="sceneBGUrl" placeholder="https://… / .jpg .png"><div class="btn-row" style="margin-top:6px;"><button class="btn soft" id="sceneBGSet">Set</button><button class="btn soft" id="sceneBGClear">Clear</button></div></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="cleanSel" style="width:18px;height:18px;"> Clean reading (hide extra panels &amp; buttons — easiest to read)</label></div>
       <div class="sec-label" style="margin-top:16px;">🧼 Declutter &amp; calm</div>
-      <div class="field"><button class="btn soft" id="bigAiry" style="width:100%;">Make it big &amp; airy ✨ (one tap)</button><div class="hint">Bigger text, roomier lines, calm bubbles, clean reading — all at once.</div></div>
+      <div class="field"><button class="btn soft" id="bigAiry" style="width:100%;">✨ All clean &amp; bubbly (one tap)</button><div class="hint">Turns on every clutter-cutter at once — bigger text, one-tray bar, calm bubbles, gallery. 🫧</div></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="calmSel" style="width:18px;height:18px;"> Calm theme (flat bubbles, no glow or heavy shadow)</label></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="paperSel" style="width:18px;height:18px;"> Paper background (soft solid, no animated bubbles)</label></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="slimSel" style="width:18px;height:18px;"> Slim header (hide the status line — keeps the version tag)</label></div>
+      <div class="sec-label" style="margin-top:16px;">🫧 Soda layout pack</div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="onestopSel" style="width:18px;height:18px;"> One-tray bottom bar (composer = just type + send)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="peopletapSel" style="width:18px;height:18px;"> Hide the people row (tap the top-left avatar to show it)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="groupsameSel" style="width:18px;height:18px;"> Tight group spacing (same speaker close together)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="twotoneSel" style="width:18px;height:18px;"> Two-tone calm background</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="widthcapSel" style="width:18px;height:18px;"> Comfortable reading width (caps line length on big screens)</label></div>
+      <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="gallerySel" style="width:18px;height:18px;"> Cast &amp; NPCs as picture gallery 🗂</label></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
       <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
@@ -614,6 +640,39 @@
   </div>
 </div>
 
+<div class="modal" id="toolsModal">
+  <div class="sheet"><h3>🧰 Tools</h3>
+    <div class="hint" style="margin-bottom:8px;">Everything in one place. 🫧</div>
+    <div class="sec-label">Add to message</div>
+    <div class="tool-grid">
+      <button data-click="attPhoto"><span class="em">🖼️</span> Photo</button>
+      <button data-click="attEmoji"><span class="em">😀</span> Emoji</button>
+      <button data-click="attVoice"><span class="em">🎤</span> Voice note</button>
+    </div>
+    <div class="sec-label" style="margin-top:14px;">Help me write</div>
+    <div class="tool-grid">
+      <button data-click="fabIdeas"><span class="em">💡</span> Ideas</button>
+      <button data-click="fabWrite"><span class="em">✍️</span> Write for me</button>
+      <button data-click="fabContinue"><span class="em">▶️</span> Continue</button>
+      <button data-click="fabRestart"><span class="em">⟲</span> Restart</button>
+      <button data-click="micBtn"><span class="em">🗣️</span> Talk instead</button>
+      <button data-click="refineBtn"><span class="em">✨</span> Refine</button>
+      <button data-click="chipsBtn"><span class="em">💭</span> What next</button>
+    </div>
+    <div class="row"><button class="btn-ghost" id="toolsClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="sidekickModal">
+  <div class="sheet" style="display:flex;flex-direction:column;">
+    <h3>🧚 Soda Sprite <span style="font-size:.68em;color:#8f8fa6;font-weight:700;">your little helper</span></h3>
+    <div class="hint" style="margin-bottom:8px;">Ask me anything about your story or this app — brainstorm ideas, describe a scene, get unstuck. I only help <b>you</b>; I won't speak for your characters. 🫧</div>
+    <div id="skLog" style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;max-height:42dvh;overflow-y:auto;"></div>
+    <div class="field" style="margin-top:8px;"><textarea id="skInput" style="min-height:52px;" placeholder="e.g. give me 3 ideas for what my character does next"></textarea></div>
+    <div class="row"><button class="btn-ghost" id="skClose">Close</button><button class="btn-primary" id="skSend">Send ➤</button></div>
+  </div>
+</div>
+
 <div class="modal" id="cowriterModal">
   <div class="sheet"><h3>✍️ Write my message</h3>
     <div class="hint" style="margin-bottom:10px;">Tell me roughly what you want to say or do — I'll write the full message for your character. The other characters reply on their own. 🫧</div>
@@ -708,24 +767,25 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="62";
+  const BUILD="63";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const initials=n=>{ if(!n) return "?"; const w=n.trim().split(/\s+/); return (w.length>1?(w[0][0]+w[1][0]):n.slice(0,2)).toUpperCase(); };
 
   /* ---------- state ---------- */
-  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false}};
+  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false}};
   function load(){
     try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); state=Object.assign(state,d); } }catch(e){}
     state.threads=state.threads||[];
-    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false},state.ui||{});
+    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false},state.ui||{});
     state.ui.avatar=Object.assign({size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},state.ui.avatar||{});
     if(state.ui.showCover===undefined) state.ui.showCover=true;
     if(state.ui.wallpaper===undefined) state.ui.wallpaper="none";
     if(state.ui.bubbleShape===undefined) state.ui.bubbleShape="22";
     if(state.ui.bubbleTheme===undefined) state.ui.bubbleTheme="soda";
     if(state.ui.sound===undefined) state.ui.sound=true;
+    if(!Array.isArray(state.skMsgs)) state.skMsgs=[];
   }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast("Storage full — export a backup!"); } }
   function cur(){ return state.threads.find(t=>t.id===state.activeId)||null; }
@@ -1614,6 +1674,7 @@
 
   function renderCast(){
     const th=cur(); const box=$("#castList"); box.innerHTML="";
+    if(state.ui.gallery && th){ if(!th.cast||!th.cast.length){ box.innerHTML='<div class="hint" style="text-align:center;padding:16px;">No characters yet. Tap + New character.</div>'; return; } const g=document.createElement("div"); g.className="gal-grid"; box.appendChild(g); th.cast.forEach(function(c,i){ const card=document.createElement("div"); card.className="gal-card"; const av=document.createElement("div"); av.className="gav"; av.innerHTML=/^(https?:|data:)/i.test(c.avatar||"")?('<img src="'+esc(c.avatar)+'" alt="">'):esc(c.avatar||initials(c.name)||"🎭"); const nm=document.createElement("div"); nm.className="gn"; nm.textContent=c.name; const rr=document.createElement("div"); rr.className="gr"; rr.textContent=(isAntag(c)?"⚠ ":"")+((c.personality?String(c.personality).slice(0,20):"")||"character"); card.appendChild(av); card.appendChild(nm); card.appendChild(rr); card.onclick=function(){ editCast(i); }; g.appendChild(card); }); return; }
     if(!th){ box.innerHTML='<div class="hint" style="text-align:center;padding:20px;">Open a chat first.</div>'; return; }
     if(!th.cast.length){ box.innerHTML='<div class="hint" style="text-align:center;padding:16px;">No characters yet. Tap ＋ New character.</div>'; }
     th.cast.forEach((c,i)=>{
@@ -1633,6 +1694,7 @@
   }
   function renderNpc(){
     const th=cur(); const box=$("#npcList"); box.innerHTML="";
+    if(state.ui.gallery && th){ if(!th.npcs||!th.npcs.length){ box.innerHTML='<div class="hint" style="text-align:center;padding:16px;">No NPCs yet. Tap + New NPC.</div>'; return; } const g=document.createElement("div"); g.className="gal-grid"; box.appendChild(g); th.npcs.forEach(function(n,i){ const card=document.createElement("div"); card.className="gal-card"; const av=document.createElement("div"); av.className="gav"; av.innerHTML=/^(https?:|data:)/i.test(n.avatar||"")?('<img src="'+esc(n.avatar)+'" alt="">'):esc(n.avatar||initials(n.name)||"👤"); const nm=document.createElement("div"); nm.className="gn"; nm.textContent=n.name; const rr=document.createElement("div"); rr.className="gr"; rr.textContent=(n.aliases?String(n.aliases).slice(0,20):"")||"NPC"; card.appendChild(av); card.appendChild(nm); card.appendChild(rr); card.onclick=function(){ editNpc(i); }; g.appendChild(card); }); return; }
     if(!th){ box.innerHTML='<div class="hint" style="text-align:center;padding:20px;">Open a chat first.</div>'; return; }
     if(!th.npcs.length){ box.innerHTML='<div class="hint" style="text-align:center;padding:16px;">No NPCs yet. Tap ＋ New NPC.</div>'; }
     th.npcs.forEach((n,i)=>{
@@ -2111,7 +2173,7 @@
   }
   function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); applyDeclutter(); }
   function applyClean(){ try{ document.body.classList.toggle("reading", !!state.ui.clean); const cs=document.getElementById("cleanSel"); if(cs) cs.checked=!!state.ui.clean; }catch(e){} }
-  function applyDeclutter(){ try{ document.body.classList.toggle("calm", !!state.ui.calm); document.body.classList.toggle("paper", !!state.ui.paper); document.body.classList.toggle("slim", !!state.ui.slim); const c=document.getElementById("calmSel"); if(c)c.checked=!!state.ui.calm; const p=document.getElementById("paperSel"); if(p)p.checked=!!state.ui.paper; const sl=document.getElementById("slimSel"); if(sl)sl.checked=!!state.ui.slim; }catch(e){} }
+  function applyDeclutter(){ try{ var u=state.ui; document.body.classList.toggle("calm", !!u.calm); document.body.classList.toggle("paper", !!u.paper); document.body.classList.toggle("slim", !!u.slim); document.body.classList.toggle("onestop", !!u.onestop); document.body.classList.toggle("peopletap", !!u.peopletap); document.body.classList.toggle("groupsame", !!u.groupsame); document.body.classList.toggle("twotone", !!u.twotone); document.body.classList.toggle("widthcap", !!u.widthcap); if(!u.peopletap) document.body.classList.remove("peopleOpen"); var map={calmSel:"calm",paperSel:"paper",slimSel:"slim",onestopSel:"onestop",peopletapSel:"peopletap",groupsameSel:"groupsame",twotoneSel:"twotone",widthcapSel:"widthcap",gallerySel:"gallery"}; Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el) el.checked=!!u[map[id]]; }); }catch(e){} }
   function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
   function makeBubbles(){ const wrap=$("#bubbles"); wrap.innerHTML=""; if(state.ui.fizz==="off") return; const n=window.innerWidth<600?16:26;
     for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bub"; const s=8+Math.random()*54; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=Math.random()*100+"%"; b.style.animationDuration=(9+Math.random()*13)+"s"; b.style.animationDelay=(-Math.random()*20)+"s"; wrap.appendChild(b);} }
@@ -2126,7 +2188,7 @@
   $("#closeDrawer").onclick=closeDrawer; $("#overlay").onclick=closeDrawer;
   const _rbtn=$("#regenBtn"); if(_rbtn) _rbtn.onclick=()=>{ const th=cur(); if(!th) return; const last=th.messages[th.messages.length-1]; if(last&&last.role==="ai") regen(last); };
   $("#sendBtn").onclick=send;
-  $("#attachBtn").onclick=(e)=>{ e.stopPropagation(); const menu=$("#attachMenu"); if(menu.classList.contains("show")){ menu.classList.remove("show"); return; } posPop(menu,$("#attachBtn")); };
+  $("#attachBtn").onclick=(e)=>{ e.stopPropagation(); if(state.ui.onestop){ const tm=$("#toolsModal"); if(tm){ tm.classList.add("show"); } return; } const menu=$("#attachMenu"); if(menu.classList.contains("show")){ menu.classList.remove("show"); return; } posPop(menu,$("#attachBtn")); };
   $("#attPhoto").onclick=()=>{ closePops(); $("#photoInput").click(); };
   $("#attVoice").onclick=()=>{ closePops(); toast("Voice notes are coming soon 🎤"); };
   $("#attEmoji").onclick=(e)=>{ e.stopPropagation(); buildEmojiGrid(); const gp=$("#emojiPicker"); if(gp.classList.contains("show")) gp.classList.remove("show"); else posPop(gp,$("#attachBtn")); };
@@ -2197,7 +2259,13 @@
     w("calmSel","onchange",e=>{ state.ui.calm=!!e.target.checked; save(); applyDeclutter(); });
     w("paperSel","onchange",e=>{ state.ui.paper=!!e.target.checked; save(); applyDeclutter(); });
     w("slimSel","onchange",e=>{ state.ui.slim=!!e.target.checked; save(); applyDeclutter(); });
-    w("bigAiry","onclick",()=>{ state.ui.scale=1.15; state.ui.reading=state.ui.reading||{}; state.ui.reading.line=2.0; state.ui.clean=true; state.ui.calm=true; save(); applyLook(); try{toast("Big & airy ✨");}catch(e){} });
+    w("onestopSel","onchange",e=>{ state.ui.onestop=!!e.target.checked; save(); applyDeclutter(); });
+    w("peopletapSel","onchange",e=>{ state.ui.peopletap=!!e.target.checked; save(); applyDeclutter(); });
+    w("groupsameSel","onchange",e=>{ state.ui.groupsame=!!e.target.checked; save(); applyDeclutter(); });
+    w("twotoneSel","onchange",e=>{ state.ui.twotone=!!e.target.checked; save(); applyDeclutter(); });
+    w("widthcapSel","onchange",e=>{ state.ui.widthcap=!!e.target.checked; save(); applyDeclutter(); });
+    w("gallerySel","onchange",e=>{ state.ui.gallery=!!e.target.checked; save(); try{renderCast();renderNpc();}catch(e){} });
+    w("bigAiry","onclick",()=>{ state.ui.scale=1.12; state.ui.reading=state.ui.reading||{}; state.ui.reading.line=1.95; state.ui.clean=true; state.ui.calm=true; state.ui.slim=true; state.ui.onestop=true; state.ui.peopletap=true; state.ui.groupsame=true; state.ui.twotone=true; state.ui.widthcap=true; state.ui.gallery=true; state.ui.showCover=false; save(); applyLook(); try{ renderChat(); renderCast(); renderNpc(); }catch(e){} try{toast("All clean & bubbly ✨");}catch(e){} });
   })();
   $("#clearChatBtn").onclick=()=>{ const th=cur(); if(th&&confirm("Clear all messages in this chat?")){ th.messages=[]; save(); renderChat(); toast("Cleared 🧹"); } };
 
@@ -2546,6 +2614,12 @@
   $("#rsUndo").onclick=()=>{ $("#restartModal").classList.remove("show"); rsUndo(); };
   $("#rsScene").onclick=()=>{ $("#restartModal").classList.remove("show"); rsScene(); };
 
+  /* ---------- Build 63: tools tray + soda sidekick ---------- */
+  function skRender(){ const log=document.getElementById("skLog"); if(!log) return; log.innerHTML=""; const arr=state.skMsgs||[]; if(!arr.length){ const d=document.createElement("div"); d.className="sk-msg bot"; d.innerHTML="Hi! I'm your Soda Sprite. Ask me for ideas, help describing a scene, or what your character could do next. I only help you - I won't speak for your characters."; log.appendChild(d); } else { arr.forEach(function(m){ const d=document.createElement("div"); d.className="sk-msg "+(m.role==="user"?"me":"bot"); d.innerHTML=(m.role==="user")?esc(m.text):md(m.text); log.appendChild(d); }); } log.scrollTop=log.scrollHeight; }
+  function openSidekick(){ if(!cur()){ toast("Open a chat first"); return; } skRender(); const m=document.getElementById("sidekickModal"); if(m) m.classList.add("show"); }
+  function skDemo(txt){ const t=(txt||"").toLowerCase(); if(/idea|next|suggest|stuck|what.*do/.test(t)) return "Here are a few ways to go:\n1. Let your character push back - a sharp line that breaks the tension.\n2. Give one idol a tiny crack in his wall: a flinch, a held breath, a hand that stops halfway.\n3. End the beat on a small physical detail (the bowl of cold water, the cut hand, the hum under the skin)."; if(/describe|scene|setting/.test(t)) return "Ground it in the senses: the cold of the roof, the smell of black tea, the hum under the skin. Short sentences land harder when it is heavy. What does your character notice first?"; return "I am here! Add your API key in the AI brain settings so I can help for real - or ask me for ideas, a scene prompt, or what your character could do next."; }
+  async function skSend(){ const inp=document.getElementById("skInput"); if(!inp) return; const txt=(inp.value||"").trim(); if(!txt) return; state.skMsgs=state.skMsgs||[]; state.skMsgs.push({role:"user",text:txt}); inp.value=""; skRender(); save(); const th=cur(); let ctx=""; if(th){ const u=activeUser(th); const cast=(th.cast||[]).map(function(c){return c.name;}).join(", "); ctx=" Current story: \""+(th.title||"")+"\". The user's character: "+((u&&u.chatName)||"the user")+". Other characters: "+(cast||"none")+". Setting: "+((th.general&&th.general.description)?String(th.general.description).slice(0,300):""); } const sys="You are Soda Sprite, a warm, bubbly assistant inside the user's roleplay writing app. You help ONLY the human user: brainstorm plot ideas, describe scenes, suggest what THEIR character could do or say, summarize, answer questions, and get them unstuck. NEVER write dialogue or actions for the other characters (the idols/NPCs) - that belongs to the story AI. Keep answers warm, encouraging, concise, and easy to read (short lines, simple words)."+ctx; const hist=(state.skMsgs||[]).slice(-8).map(function(m){return {role:(m.role==="user"?"user":"assistant"),content:m.text};}); const btn=document.getElementById("skSend"); if(btn){btn.disabled=true;btn.textContent="...";} let reply; try{ if(state.ui.provider!=="demo"&&state.ui.key){ reply=await apiChat([{role:"system",content:sys}].concat(hist),0.7); } else { await wait(400); reply=skDemo(txt); } }catch(e){ reply="Hmm, I could not reach the brain ("+e.message+"). Check your API key in the AI brain settings and try again."; } state.skMsgs.push({role:"assistant",text:reply}); save(); skRender(); if(btn){btn.disabled=false;btn.textContent="Send";} }
+  (function(){ var sm=document.getElementById("sidekickModal"); if(sm){ sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); } var sc=document.getElementById("skClose"); if(sc) sc.onclick=function(){ if(sm) sm.classList.remove("show"); }; var ss=document.getElementById("skSend"); if(ss) ss.onclick=skSend; var si=document.getElementById("skInput"); if(si) si.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); skSend(); } }); var sb=document.getElementById("sidekickBtn"); if(sb) sb.onclick=openSidekick; var tm=document.getElementById("toolsModal"); if(tm){ tm.addEventListener("click",function(e){ if(e.target===tm) tm.classList.remove("show"); }); var tc=document.getElementById("toolsClose"); if(tc) tc.onclick=function(){ tm.classList.remove("show"); }; var tb=tm.querySelectorAll("[data-click]"); for(var i=0;i<tb.length;i++){ (function(b){ b.onclick=function(){ var id=b.getAttribute("data-click"); tm.classList.remove("show"); var el=document.getElementById(id); if(el) el.click(); }; })(tb[i]); } } var ha=document.getElementById("headerAv"); if(ha) ha.addEventListener("click",function(e){ if(state.ui.peopletap){ e.stopPropagation(); document.body.classList.toggle("peopleOpen"); } }); })();
   /* ---------- init ---------- */
   load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); renderChat(); renderChatList(); updateDemoBanner();
   // if a thread is active, make sure reply target valid
