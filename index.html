@@ -414,6 +414,9 @@
   .home-card .hc-em{font-size:1.7em;line-height:1;}
   .home-card .hc-lbl{font-weight:800;font-size:.98em;color:var(--ink);margin-top:2px;}
   .home-card .hc-sub{font-size:.6em;color:var(--ink-soft);}
+  /* form section dividers */
+  .form-sec{margin:20px 2px 9px;font-size:.72em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8a7fb0;border-bottom:2px dashed rgba(180,190,220,.6);padding-bottom:6px;}
+  .form-sec:first-child{margin-top:2px;padding-top:0;}
 </style>
 </head>
 <body data-frame="none">
@@ -561,6 +564,10 @@
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
       <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
+      <div class="sec-label" style="margin-top:16px;">🔊 Read-aloud</div>
+      <div class="field"><label>Voice</label><select id="voiceSel"><option value="">Device default</option></select></div>
+      <div class="field"><label>Speed <span class="av-size-val" id="voiceRateV">0.98</span></label><input type="range" id="voiceRate" min="0.6" max="1.6" step="0.02" value="0.98"></div>
+      <div class="field"><button class="btn soft" id="voiceTest" style="width:100%;">▶ Test voice</button></div>
       <div class="field"><label>Scene background (image URL — optional)</label><input type="text" id="sceneBGUrl" placeholder="https://… / .jpg .png"><div class="btn-row" style="margin-top:6px;"><button class="btn soft" id="sceneBGSet">Set</button><button class="btn soft" id="sceneBGClear">Clear</button></div></div>
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="cleanSel" style="width:18px;height:18px;"> Clean reading (hide extra panels &amp; buttons — easiest to read)</label></div>
       <div class="sec-label" style="margin-top:16px;">🧼 Declutter &amp; calm</div>
@@ -819,18 +826,18 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="65";
+  const BUILD="67";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const initials=n=>{ if(!n) return "?"; const w=n.trim().split(/\s+/); return (w.length>1?(w[0][0]+w[1][0]):n.slice(0,2)).toUpperCase(); };
 
   /* ---------- state ---------- */
-  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false}};
+  let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false,voiceName:"",voiceRate:0.98}};
   function load(){
     try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); state=Object.assign(state,d); } }catch(e){}
     state.threads=state.threads||[];
-    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false},state.ui||{});
+    state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false,voiceName:"",voiceRate:0.98},state.ui||{});
     state.ui.avatar=Object.assign({size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},state.ui.avatar||{});
     if(state.ui.showCover===undefined) state.ui.showCover=true;
     if(state.ui.wallpaper===undefined) state.ui.wallpaper="none";
@@ -845,13 +852,13 @@
   /* ---------- normalizers ---------- */
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
-    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",voice:c.voice||"",mood:c.mood||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
+    appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",gender:c.gender||"",voice:c.voice||"",mood:c.mood||"",relationships:c.relationships||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
     enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
-  function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",bubble:normBubble(u.bubble)}; }
+  function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",hair:u.hair||"",eyes:u.eyes||"",outfit:u.outfit||"",appearance:u.appearance||"",features:u.features||"",personality:u.personality||"",example:u.example||"",background:u.background||"",scenario:u.scenario||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
-    appearance:n.appearance||"",personality:n.personality||"",description:n.description||"",priority:n.priority!=null?n.priority:"50",
+    appearance:n.appearance||"",personality:n.personality||"",voice:n.voice||"",description:n.description||"",relationships:n.relationships||"",priority:n.priority!=null?n.priority:"50",
     enabled:n.enabled!==false,always:n.always===true, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
-  function normLore(l){ l=l||{}; return {id:l.id||uid("l"),title:l.title||"Lore",keywords:l.keywords||"",text:l.text||"",priority:l.priority!=null?l.priority:"50",
+  function normLore(l){ l=l||{}; return {id:l.id||uid("l"),title:l.title||"Lore",category:l.category||"",keywords:l.keywords||"",text:l.text||"",priority:l.priority!=null?l.priority:"50",
     scanDepth:l.scanDepth!=null?l.scanDepth:"4",enabled:l.enabled!==false,always:l.always!==false,semantic:!!l.semantic,noChain:!!l.noChain}; }
   function normThread(t){
     t=t||{};
@@ -941,7 +948,7 @@
       if(synth.speaking){ synth.cancel(); if(_speakBtn){_speakBtn.classList.remove("speaking");} _speakBtn=null; if(btn)btn.classList.remove("speaking"); return; }
       const clean=String(text||"").replace(/\*+/g,"").replace(/\[\[[^\]]*\]\]/g,"").replace(/\s+/g," ").trim();
       if(!clean){ toast("Nothing to read"); return; }
-      const u=new SpeechSynthesisUtterance(clean); u.rate=0.98; u.pitch=1.0;
+      const u=new SpeechSynthesisUtterance(clean); u.rate=(typeof state.ui.voiceRate==="number"?state.ui.voiceRate:0.98); u.pitch=1.0; try{ if(state.ui.voiceName&&synth.getVoices){ var _vs=synth.getVoices(); var _vv=null; for(var _i=0;_i<_vs.length;_i++){ if(_vs[_i].name===state.ui.voiceName){ _vv=_vs[_i]; break; } } if(_vv) u.voice=_vv; } }catch(e){}
       u.onend=function(){ if(btn)btn.classList.remove("speaking"); if(_speakBtn===btn)_speakBtn=null; };
       synth.speak(u); if(btn){btn.classList.add("speaking"); _speakBtn=btn;}
     }catch(e){ toast("Read-aloud failed"); }
@@ -1523,8 +1530,12 @@
       if(R.example)p+="\nExample of their voice: "+R.example;
       if(R.voice)p+="\nHOW "+whoName+" TALKS (voice card — keep this speech pattern consistent): "+R.voice;
       if(R.note)p+="\nTheir role in the story: "+String(R.note).replace(/^Role:\s*/i,"");
+      if(R.gender)p+="\nGender / species: "+R.gender;
+      if(R.mood)p+="\nCurrent mood: "+R.mood;
+      if(R.relationships)p+="\nRelationships: "+String(R.relationships).replace(/\s+/g," ").slice(0,320);
     }
     if(g.description)p+="\n\nSTORY PREMISE: "+String(g.description).slice(0,900);
+    if(g.greeting)p+="\n\nHOW THE STORY OPENS: "+String(g.greeting).slice(0,600);
     if(g.reminder)p+="\n\nIMPORTANT STORY RULES: "+g.reminder;
     if(g.narrativeStyle==="Custom"&&g.narrativeCustom)p+="\nNarration style: "+g.narrativeCustom;
     p+=contentRules(g);
@@ -1533,7 +1544,7 @@
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const _activeNpcs=(th.npcs||[]).filter(function(n){ return n.name!==whoName && npcActive(th,n); });
     if(_activeNpcs.length){
-      const _npcLines=_activeNpcs.map(function(n){ const bits=["- "+n.name+(n.aliases?" (aka "+n.aliases+")":"")+(n.age?", age "+n.age:"")+(n.gender?", "+n.gender:"")]; if(n.appearance) bits.push("Appearance: "+String(n.appearance).replace(/\s+/g," ").slice(0,150)); if(n.personality) bits.push("Personality: "+String(n.personality).replace(/\s+/g," ").slice(0,140)); const role=String(n.description||"").replace(/\s+/g," ").slice(0,140); if(role) bits.push("Role: "+role); return bits.join(" "); });
+      const _npcLines=_activeNpcs.map(function(n){ const bits=["- "+n.name+(n.aliases?" (aka "+n.aliases+")":"")+(n.age?", age "+n.age:"")+(n.gender?", "+n.gender:"")]; if(n.appearance) bits.push("Appearance: "+String(n.appearance).replace(/\s+/g," ").slice(0,150)); if(n.personality) bits.push("Personality: "+String(n.personality).replace(/\s+/g," ").slice(0,140)); if(n.voice) bits.push("Voice: "+String(n.voice).replace(/\s+/g," ").slice(0,120)); const role=String(n.description||"").replace(/\s+/g," ").slice(0,140); if(role) bits.push("Role: "+role); if(n.relationships) bits.push("Relationships: "+String(n.relationships).replace(/\s+/g," ").slice(0,140)); return bits.join(" "); });
       p+="\n\nSIDE CHARACTERS IN THIS SCENE (they are here because the story brought them in — write them ONLY if it fits, in their own distinct voice):\n"+_npcLines.join("\n");
     }
     const _ages=[]; (th.cast||[]).forEach(c=>{ if(c.age) _ages.push(c.name+" — "+c.age); }); (th.npcs||[]).forEach(n=>{ if(n.age) _ages.push(n.name+" — "+n.age); });
@@ -1574,7 +1585,7 @@
     const loreAll=_corePieces.concat(_picked).join("\n");
     if(loreAll)p+="\n\nWORLD LORE (must be followed):\n"+loreAll;
     if(th.memory)p+="\n\nSTORY SO FAR (keep consistent — never contradict):\n"+th.memory;
-    if(u0&&u0.context)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+u0.context;
+    if(u0){ var _up=[]; if(u0.context)_up.push(u0.context); if(u0.gender)_up.push("Gender: "+u0.gender); if(u0.hair)_up.push("Hair: "+u0.hair); if(u0.eyes)_up.push("Eyes: "+u0.eyes); if(u0.outfit)_up.push("Outfit: "+u0.outfit); if(u0.appearance)_up.push("Appearance: "+u0.appearance); if(u0.features)_up.push("Distinguishing features: "+u0.features); if(u0.personality)_up.push("Personality: "+u0.personality); if(u0.example)_up.push("Example of how they talk: "+u0.example); if(u0.background)_up.push("Background: "+u0.background); if(u0.scenario)_up.push("Current situation: "+u0.scenario); if(_up.length)p+="\n\nTHE USER'S CHARACTER (you must NEVER write their words, thoughts or choices — only "+uname+" controls them): "+_up.join(". "); }
     const open=openingScene(th);
     if(open)p+="\n\n=== OPENING / FIRST MESSAGE — where the story begins; stay strictly consistent with it ===\n"+String(open).slice(0,700);
     p+="\n\nHARD RULES:";
@@ -1770,7 +1781,7 @@
       const av=document.createElement("div"); av.className="av"; av.innerHTML='<span>📖</span>';
       const info=document.createElement("div"); info.className="info";
       const nm=document.createElement("div"); nm.className="nm"; nm.textContent=l.title;
-      const ds=document.createElement("div"); ds.className="ds"; ds.textContent=(l.text||"").slice(0,48)||l.keywords||"lore";
+      const ds=document.createElement("div"); ds.className="ds"; ds.textContent=(l.category?"🏷 "+l.category+" · ":"")+((l.text||"").slice(0,44)||l.keywords||"lore");
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editLore(i);
       const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete this lore entry?")){ th.lore.splice(i,1); save(); renderLore(); } };
@@ -1803,6 +1814,7 @@
     $("#formTitle").textContent=title; const box=$("#formFields"); box.innerHTML="";
     const colorWrap=document.createElement("div"); colorWrap.className="field";
     spec.forEach(f=>{
+      if(f.type==="section"){ const h=document.createElement("div"); h.className="form-sec"; h.textContent=f.label; box.appendChild(h); return; }
       if(f.type==="avatar"){
         const w=document.createElement("div"); w.className="field";
         const lb=document.createElement("label"); lb.textContent=f.label; w.appendChild(lb);
@@ -1834,7 +1846,7 @@
           const nm=getFormVal("name")||getFormVal("chatName")||getFormVal("label")||"the character";
           const app=getFormVal("appearance")||"";
           genBtn.disabled=true; const orig=genBtn.textContent; genBtn.textContent="⏳ Generating…";
-          try{ const url=await generateImage("Character portrait profile picture, head and shoulders, of "+nm+(app?", "+app:"")+". Soft pastel lighting, clean simple background, appealing friendly character art, high detail.");
+          try{ const _g=(cur()&&cur().general)||{}; const _sty=String(_g.imagePrefix||"Soft pastel lighting, clean simple background, appealing friendly character art, high detail").trim(); const _look=(app?app:String(_g.visualDefs||"")); const url=await generateImage("Character portrait profile picture, head and shoulders, of "+nm+(_look?", "+_look:"")+". "+_sty);
             inp.value=url; emojiInp.value=""; render(); toast("Profile picture generated ✨");
           }catch(e){ toast("Couldn't generate image: "+e.message); }
           genBtn.disabled=false; genBtn.textContent=orig;
@@ -1880,18 +1892,28 @@
 
   /* editors */
   const castSpec=[
+    {type:"section",label:"👤 Basics"},
     {key:"name",label:"Name",type:"text"},
     {key:"avatar",label:"Profile picture",type:"avatar"},
     {key:"color",label:"Accent color (behind avatar)",type:"color"},
+    {key:"age",label:"Age",type:"text"},
+    {key:"gender",label:"Gender / designation / species",type:"text"},
+    {type:"section",label:"🎭 Personality & voice"},
     {key:"personality",label:"Personality (gives them their voice)",type:"textarea"},
     {key:"appearance",label:"Appearance",type:"textarea"},
-    {key:"greeting",label:"First message / greeting",type:"textarea"},
+    {key:"voice",label:"How they talk (speech style)",type:"textarea"},
+    {key:"mood",label:"Current mood",type:"text"},
     {key:"example",label:"Example of how they talk",type:"textarea"},
-    {key:"note",label:"Note (optional)",type:"text"},
+    {type:"section",label:"📖 Story"},
+    {key:"greeting",label:"First message / greeting",type:"textarea"},
+    {key:"note",label:"Role in the story",type:"text"},
+    {key:"relationships",label:"Relationships (to other characters)",type:"textarea"},
+    {type:"section",label:"🎨 Bubble colors"},
     {key:"bubble.c1",label:"Bubble color 1",type:"color"},
     {key:"bubble.c2",label:"Bubble color 2 (gradient)",type:"color"},
     {key:"bubble.text",label:"Bubble text color",type:"color"},
     {key:"bubble.border",label:"Bubble border color",type:"color"},
+    {type:"section",label:"⚙️ Scene & toggles"},
     {key:"scene",label:"In the scene (can reply)",type:"checkbox"},
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
@@ -1906,14 +1928,19 @@
       if(i==null) th.cast.push(normChar(data)); else th.cast[i]=normChar(Object.assign({id:th.cast[i].id},data)); save(); renderCast(); renderChat(); renderWhoRow(); toast("Saved ✨"); }); }
 
   const npcSpec=[
+    {type:"section",label:"👤 Basics"},
     {key:"name",label:"Name",type:"text"},
     {key:"avatar",label:"Profile picture",type:"avatar"},
     {key:"aliases",label:"Aliases / other names",type:"text"},
     {key:"age",label:"Age",type:"text"},
     {key:"gender",label:"Gender / designation",type:"text"},
+    {type:"section",label:"🎭 Personality & voice"},
     {key:"personality",label:"Personality",type:"textarea"},
     {key:"appearance",label:"Appearance",type:"textarea"},
+    {key:"voice",label:"How they talk (speech style)",type:"textarea"},
     {key:"description",label:"Role in the story",type:"textarea"},
+    {key:"relationships",label:"Relationships (to other characters)",type:"textarea"},
+    {type:"section",label:"⚙️ Settings"},
     {key:"priority",label:"Priority (higher = more important)",type:"number"},
     {key:"always",label:"Always present in scene",type:"checkbox"},
     {key:"scene",label:"In the scene (can reply)",type:"checkbox"},
@@ -1923,38 +1950,64 @@
     openForm(i==null?"New NPC":"Edit "+(th.npcs[i].name||"NPC"),npcSpec,n,(data)=>{ data.importance=String(data.importance||(n.importance||"main")).toLowerCase(); if(i==null) th.npcs.push(normNpc(data)); else th.npcs[i]=normNpc(Object.assign({id:th.npcs[i].id},data)); save(); renderNpc(); toast("Saved ✨"); }); }
 
   const loreSpec=[
+    {type:"section",label:"📖 Entry"},
     {key:"title",label:"Title",type:"text"},
+    {key:"category",label:"Category (e.g. World, Rules, Character, Place)",type:"text"},
     {key:"keywords",label:"Trigger keywords (comma separated)",type:"text"},
     {key:"text",label:"Lore text",type:"textarea"},
+    {type:"section",label:"⚙️ When should it be used"},
     {key:"priority",label:"Priority",type:"number"},
-    {key:"scanDepth",label:"Scan depth",type:"number"},
-    {key:"always",label:"Always include",type:"checkbox"},
+    {key:"scanDepth",label:"Scan depth (how many messages back to check)",type:"number"},
+    {key:"always",label:"Always include (don't wait for a keyword)",type:"checkbox"},
+    {key:"semantic",label:"Semantic matching (meaning, not just exact words)",type:"checkbox"},
+    {key:"noChain",label:"Don't follow linked keywords",type:"checkbox"},
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
   function editLore(i){ const th=cur(); const l=i==null?normLore({}):JSON.parse(JSON.stringify(th.lore[i]));
     openForm(i==null?"New lore entry":"Edit lore",loreSpec,l,(data)=>{ if(i==null) th.lore.push(normLore(data)); else th.lore[i]=normLore(Object.assign({id:th.lore[i].id},data)); save(); renderLore(); toast("Saved ✨"); }); }
 
   const userSpec=[
+    {type:"section",label:"🙋 You"},
     {key:"label",label:"Label",type:"text"},
     {key:"chatName",label:"Character name (shown in chat)",type:"text"},
     {key:"avatar",label:"Profile picture",type:"avatar"},
-    {key:"context",label:"Your context — who you are in this story",type:"textarea"}
+    {type:"section",label:"🎨 Look"},
+    {key:"gender",label:"Gender / secondary gender",type:"text"},
+    {key:"hair",label:"Hair",type:"text"},
+    {key:"eyes",label:"Eyes",type:"text"},
+    {key:"outfit",label:"Usual outfit",type:"text"},
+    {key:"appearance",label:"Overall appearance",type:"textarea"},
+    {key:"features",label:"Distinguishing features / scars",type:"textarea"},
+    {type:"section",label:"🎭 Personality"},
+    {key:"personality",label:"Personality",type:"textarea"},
+    {key:"context",label:"Your context — who you are in this story",type:"textarea"},
+    {key:"example",label:"Example of how you talk",type:"textarea"},
+    {type:"section",label:"📖 Backstory"},
+    {key:"background",label:"Background / history",type:"textarea"},
+    {key:"scenario",label:"Current situation",type:"textarea"}
   ];
   function editUser(i){ const th=cur(); const u=i==null?normUser({}):JSON.parse(JSON.stringify(th.userProfiles[i]));
     openForm(i==null?"New user profile":"Edit profile",userSpec,u,(data)=>{ if(i==null){ const nu=normUser(data); th.userProfiles.push(nu); th.activeUserId=nu.id; } else { th.userProfiles[i]=normUser(Object.assign({id:th.userProfiles[i].id},data)); } save(); renderYou(); renderChat(); toast("Saved ✨"); }); }
 
   /* chat details */
   const detailsSpec=[
+    {type:"section",label:"💬 Chat basics"},
     {key:"title",label:"Chat title",type:"text"},
     {key:"general.description",label:"Story description (narrator sets the scene with this)",type:"textarea"},
+    {key:"general.greeting",label:"Opening line (optional — how the story begins)",type:"textarea"},
+    {type:"section",label:"🎭 Writing style & rules"},
     {key:"general.reminder",label:"Reminder / instructions to the AI",type:"textarea"},
     {key:"general.narrativeStyle",label:"Narrative style",type:"select",options:["Default","Novel","Custom"]},
     {key:"general.narrativeCustom",label:"Custom narration style",type:"textarea"},
+    {key:"general.comedy",label:"Comedy level",type:"select",options:["A lot","Light","Off"]},
+    {type:"section",label:"🔞 Content & length"},
     {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Suggestive","Explicit"]},
     {key:"general.replyLen",label:"Reply length",type:"select",options:["Short & punchy","Balanced","Long & detailed"]},
-    {key:"general.comedy",label:"Comedy level",type:"select",options:["A lot","Light","Off"]},
-    {key:"general.groupReplies",label:"Group replies per turn (Group mode — how many characters chime in)",type:"select",options:["Auto (2-5)","2","3","4","5"]},
-    {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"}
+    {key:"general.groupReplies",label:"Group replies per turn (how many characters chime in)",type:"select",options:["Auto (2-5)","2","3","4","5"]},
+    {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"},
+    {type:"section",label:"🖼️ Image kit"},
+    {key:"general.imagePrefix",label:"Art style for generated pictures (applied to every portrait)",type:"textarea"},
+    {key:"general.visualDefs",label:"Character look notes (kept consistent in pictures)",type:"textarea"}
   ];
   function openDetails(t){ t=t||cur(); if(!t) return;
     const copy={title:t.title,general:JSON.parse(JSON.stringify(t.general))};
@@ -2682,6 +2735,12 @@
   function skDemo(txt){ const t=(txt||"").toLowerCase(); if(/idea|next|suggest|stuck|what.*do/.test(t)) return "Here are a few ways to go:\n1. Let your character push back - a sharp line that breaks the tension.\n2. Give one idol a tiny crack in his wall: a flinch, a held breath, a hand that stops halfway.\n3. End the beat on a small physical detail (the bowl of cold water, the cut hand, the hum under the skin)."; if(/describe|scene|setting/.test(t)) return "Ground it in the senses: the cold of the roof, the smell of black tea, the hum under the skin. Short sentences land harder when it is heavy. What does your character notice first?"; return "I am here! Add your API key in the AI brain settings so I can help for real - or ask me for ideas, a scene prompt, or what your character could do next."; }
   async function skSend(){ const inp=document.getElementById("skInput"); if(!inp) return; const txt=(inp.value||"").trim(); if(!txt) return; state.skMsgs=state.skMsgs||[]; state.skMsgs.push({role:"user",text:txt}); inp.value=""; skRender(); save(); const th=cur(); let ctx=""; if(th){ const u=activeUser(th); const cast=(th.cast||[]).map(function(c){return c.name;}).join(", "); ctx=" Current story: \""+(th.title||"")+"\". The user's character: "+((u&&u.chatName)||"the user")+". Other characters: "+(cast||"none")+". Setting: "+((th.general&&th.general.description)?String(th.general.description).slice(0,300):""); } const sys="You are Soda Sprite, a warm, bubbly assistant inside the user's roleplay writing app. You help ONLY the human user: brainstorm plot ideas, describe scenes, suggest what THEIR character could do or say, summarize, answer questions, and get them unstuck. NEVER write dialogue or actions for the other characters (the idols/NPCs) - that belongs to the story AI. Keep answers warm, encouraging, concise, and easy to read (short lines, simple words)."+ctx; const hist=(state.skMsgs||[]).slice(-8).map(function(m){return {role:(m.role==="user"?"user":"assistant"),content:m.text};}); const btn=document.getElementById("skSend"); if(btn){btn.disabled=true;btn.textContent="...";} let reply; try{ if(state.ui.provider!=="demo"&&state.ui.key){ reply=await apiChat([{role:"system",content:sys}].concat(hist),0.7); } else { await wait(400); reply=skDemo(txt); } }catch(e){ reply="Hmm, I could not reach the brain ("+e.message+"). Check your API key in the AI brain settings and try again."; } state.skMsgs.push({role:"assistant",text:reply}); save(); skRender(); if(btn){btn.disabled=false;btn.textContent="Send";} }
   (function(){ var sm=document.getElementById("sidekickModal"); if(sm){ sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); } var sc=document.getElementById("skClose"); if(sc) sc.onclick=function(){ if(sm) sm.classList.remove("show"); }; var ss=document.getElementById("skSend"); if(ss) ss.onclick=skSend; var si=document.getElementById("skInput"); if(si) si.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); skSend(); } }); var sb=document.getElementById("sidekickBtn"); if(sb) sb.onclick=openSidekick; var tm=document.getElementById("toolsModal"); if(tm){ tm.addEventListener("click",function(e){ if(e.target===tm) tm.classList.remove("show"); }); var tc=document.getElementById("toolsClose"); if(tc) tc.onclick=function(){ tm.classList.remove("show"); }; var tb=tm.querySelectorAll("[data-click]"); for(var i=0;i<tb.length;i++){ (function(b){ b.onclick=function(){ var id=b.getAttribute("data-click"); tm.classList.remove("show"); var el=document.getElementById(id); if(el) el.click(); }; })(tb[i]); } } var ha=document.getElementById("headerAv"); if(ha) ha.addEventListener("click",function(e){ if(state.ui.peopletap){ e.stopPropagation(); document.body.classList.toggle("peopleOpen"); } }); })();
+  /* ---------- Build 66: read-aloud voice picker ---------- */
+  function populateVoices(){ try{ var sel=document.getElementById("voiceSel"); if(!sel||!window.speechSynthesis) return; var vs=window.speechSynthesis.getVoices()||[]; var cur=state.ui.voiceName||""; sel.innerHTML='<option value="">Device default</option>'; for(var i=0;i<vs.length;i++){ var o=document.createElement("option"); o.value=vs[i].name; o.textContent=vs[i].name+(vs[i].lang?(" ("+vs[i].lang+")"):""); sel.appendChild(o); } sel.value=cur; var r=document.getElementById("voiceRate"); if(r){ r.value=(typeof state.ui.voiceRate==="number"?state.ui.voiceRate:0.98); } var rv=document.getElementById("voiceRateV"); if(rv){ rv.textContent=(typeof state.ui.voiceRate==="number"?state.ui.voiceRate:0.98).toFixed(2); } }catch(e){} }
+  (function(){ var sel=document.getElementById("voiceSel"); if(sel) sel.onchange=function(){ state.ui.voiceName=sel.value||""; save(); };
+    var rr=document.getElementById("voiceRate"); if(rr) rr.oninput=function(){ state.ui.voiceRate=parseFloat(rr.value)||0.98; var rv=document.getElementById("voiceRateV"); if(rv) rv.textContent=state.ui.voiceRate.toFixed(2); save(); };
+    var vt=document.getElementById("voiceTest"); if(vt) vt.onclick=function(){ try{ speakText("Hi! This is how I will read your story out loud.",""); }catch(e){} };
+    populateVoices(); try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=populateVoices; }catch(e){} })();
   /* ---------- init ---------- */
   load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
   // if a thread is active, make sure reply target valid
