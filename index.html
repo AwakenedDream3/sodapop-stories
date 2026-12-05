@@ -160,6 +160,7 @@
   .mini{width:32px;height:32px;border-radius:11px;border:none;background:rgba(240,244,255,.95);font-size:14px;cursor:pointer;
     display:grid;place-items:center;color:var(--ink-soft);flex:0 0 auto;}
   .mini:active{transform:scale(.9);}
+  .mini.del{background:rgba(255,224,224,.95);color:#c0505a;}
 
   .folder-h{font-size:.66em;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#a08fca;margin:14px 4px 7px;}
   .btn-row{display:flex;gap:8px;margin:4px 0 10px;}
@@ -826,7 +827,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="69";
+  const BUILD="70";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1710,7 +1711,8 @@
         const pin=document.createElement("button"); pin.className="mini"; pin.textContent=t.pinned?"📌":"📍"; pin.title="Pin"; pin.onclick=(e)=>{e.stopPropagation(); t.pinned=!t.pinned; save(); renderChatList();};
         const mute=document.createElement("button"); mute.className="mini"; mute.textContent=t.muted?"🔇":"🔔"; mute.title="Mute"; mute.onclick=(e)=>{e.stopPropagation(); t.muted=!t.muted; save(); renderChatList();};
         const edit=document.createElement("button"); edit.className="mini"; edit.textContent="✎"; edit.onclick=(e)=>{e.stopPropagation(); openDetails(t);};
-        card.appendChild(av); card.appendChild(info); card.appendChild(tm); card.appendChild(pin); card.appendChild(mute); card.appendChild(edit);
+        const del=document.createElement("button"); del.className="mini del"; del.textContent="🗑"; del.title="Delete this chat"; del.onclick=(e)=>{e.stopPropagation(); delChat(t);};
+        card.appendChild(av); card.appendChild(info); card.appendChild(tm); card.appendChild(pin); card.appendChild(mute); card.appendChild(edit); card.appendChild(del);
         info.onclick=()=>{ state.activeId=t.id; save(); renderChat(); renderChatList(); closeDrawer(); };
         box.appendChild(card);
       });
