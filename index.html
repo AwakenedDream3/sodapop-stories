@@ -826,7 +826,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="68";
+  const BUILD="69";
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1027,8 +1027,7 @@
       if(isMergeableMsg(m)){
         let j=i; while(j+1<msgs.length && isMergeableMsg(msgs[j+1]) && near(msgs[j].ts,msgs[j+1].ts)) j++;
         const _run=msgs.slice(i,j+1); const _u={}; _run.forEach(x=>{_u[(x.speaker||"").toLowerCase()]=1;});
-        const _oneKind=_run.length===1?resolve(th,_run[0].speaker).kind:"";
-        if((_run.length>=2 && Object.keys(_u).length>=2) || _oneKind==="npc" || _oneKind==="other"){ chatEl.appendChild(mergedBubbleEl(th,_run)); i=j; continue; }
+        { chatEl.appendChild(mergedBubbleEl(th,_run)); i=j; continue; }
       }
       chatEl.appendChild(msgEl(th,m,i===msgs.length-1,{stackTop:!!prevSame,nextSame:!!nextSame,tail:!nextSame,hasReplyAfter}));
     }
