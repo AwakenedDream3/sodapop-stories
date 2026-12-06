@@ -827,7 +827,7 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="71"; /* Build 71: off-screen allies no longer mislabeled as antagonists; scene-integrity fix */
+  const BUILD="72"; /* Build 71: off-screen allies no longer mislabeled as antagonists; scene-integrity fix */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -854,7 +854,7 @@
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",text:b.text||"#3a3a4a",border:b.border||"transparent",glow:b.glow||""}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
     appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",gender:c.gender||"",voice:c.voice||"",mood:c.mood||"",relationships:c.relationships||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
-    enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), bubble:normBubble(c.bubble)}; }
+    enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), presence:presenceLabel(c), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",hair:u.hair||"",eyes:u.eyes||"",outfit:u.outfit||"",appearance:u.appearance||"",features:u.features||"",personality:u.personality||"",example:u.example||"",background:u.background||"",scenario:u.scenario||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
     appearance:n.appearance||"",personality:n.personality||"",voice:n.voice||"",description:n.description||"",relationships:n.relationships||"",priority:n.priority!=null?n.priority:"50",
@@ -867,7 +867,7 @@
     th.id=t.id||uid("t"); th.title=t.title||"Untitled"; th.createdAt=t.createdAt||Date.now(); th.updatedAt=t.updatedAt||Date.now();
     th.mode=t.mode||"group"; th.folder=t.folder||"";
     th.cast=Array.isArray(t.cast)?t.cast.filter(x=>x && (x.name||x.id)).map(normChar):[];
-    th.general=Object.assign({name:th.title,avatar:"",description:"",greeting:"",reminder:"",narrativeStyle:"Default",narrativeCustom:"",imagePrefix:"",visualDefs:"",bubble:null,castSpeakCount:1,npcSpeakCount:0,spiceLevel:"Mild",allowSwearing:true,sounds:false,replyLen:"Balanced",voice:"",fav:false},t.general||{});
+    th.general=Object.assign({name:th.title,avatar:"",description:"",greeting:"",reminder:"",narrativeStyle:"Default",narrativeCustom:"",imagePrefix:"",visualDefs:"",bubble:null,castSpeakCount:1,npcSpeakCount:0,smartCast:false,spiceLevel:"Mild",allowSwearing:true,sounds:false,replyLen:"Balanced",voice:"",fav:false},t.general||{});
     th.profile=Object.assign({appearance:"",hair:"",eyes:"",outfit:"",features:"",personality:"",example:"",background:"",scenario:""},t.profile||{});
     th.userProfiles=Array.isArray(t.userProfiles)&&t.userProfiles.length?t.userProfiles.map(normUser):[normUser({})];
     th.activeUserId=t.activeUserId||(th.userProfiles[0]&&th.userProfiles[0].id)||null;
@@ -1090,11 +1090,20 @@
     let text=String(raw==null?"":raw).replace(/\r/g,"");
     if(!text.trim()) return [{speaker:fallback,text:text}];
     const idx=aliasIndex(th);
+    // Build 72: only allow bubbles for characters actually present (stops stray off-scene bubbles like a groupmate hijacking a café scene)
+    let allowed=null;
+    try{
+      allowed={};
+      (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; if(isHere(th,c)) allowed[String(c.name).toLowerCase()]=1; });
+      (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && npcActive(th,n)) allowed[String(n.name).toLowerCase()]=1; });
+      if(fallback) allowed[String(fallback).toLowerCase()]=1;
+      allowed["narrator"]=1; allowed["narration"]=1;
+    }catch(e){ allowed=null; }
     const nameRe=/^\s*(?:\*\*|\*)?([A-Za-z][A-Za-z0-9'’.\- ()]{0,42}?)(?:\*\*|\*)?\s*:\s*(?:\*\*)?\s*/;
     const lines=text.split("\n"); const segs=[]; let cur=null;
     for(const line of lines){
       const m=line.match(nameRe); let matched=null, content=line;
-      if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key]){ matched=idx[key]; content=line.replace(nameRe,""); } }
+      if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key] && (!allowed || allowed[String(idx[key]).toLowerCase()])){ matched=idx[key]; content=line.replace(nameRe,""); } }
       if(matched){ if(cur) segs.push(cur); cur={speaker:matched,text:content}; }
       else { if(!cur) cur={speaker:fallback,text:line}; else cur.text+=(cur.text?"\n":"")+line; }
     }
@@ -1103,6 +1112,7 @@
     if(!out.length) out=[{speaker:fallback,text:text.trim()}];
     return out;
   }
+  
   function _avSize(){ return (state.ui&&state.ui.avatar&&state.ui.avatar.size)||48; }
   function _resizeChatAvatars(){
     try{
@@ -1293,7 +1303,7 @@
     row.appendChild(mkFace({name:"Auto",label:"Auto",avatar:"🎲",value:"auto"}));
     row.appendChild(mkFace({name:"Narrator",label:"Narr",avatar:"📖",value:"narrator"}));
     const presentNames=buildSpeakers(th).map(x=>x.name);
-    (th.cast||[]).forEach(c=>{ row.appendChild(mkFace({name:c.name,label:shortName(c.name),avatar:c.avatar,value:c.name,off:(c.scene===false||!presentNames.includes(c.name))})); });
+    (th.cast||[]).forEach(c=>{ row.appendChild(mkFace({name:c.name,label:shortName(c.name),avatar:c.avatar,value:c.name,off:(!isHere(th,c))})); });
     (th.npcs||[]).forEach(n=>{ row.appendChild(mkFace({name:n.name,label:shortName(n.name),avatar:n.avatar,value:n.name,off:(n.scene===false||!presentNames.includes(n.name))})); });
     if(rt!=="auto"&&rt!=="group"&&rt!=="narrator" && !findAny(th,rt)) th._replyTo="group";
   }
@@ -1317,7 +1327,68 @@
   function _lastText(th,n){ return (th.messages||[]).slice(-n).map(function(m){return String(m.text||"");}).join("\n").toLowerCase(); }
   function _npcMentioned(th,npc){ try{ const hay=_lastText(th,6); const names=[npc&&npc.name].concat(String((npc&&npc.aliases)||"").split(",").map(function(s){return s.trim();})).filter(Boolean).map(function(s){return String(s).toLowerCase();}); return names.some(function(nm){ return nm && hay.indexOf(nm)>=0; }); }catch(e){ return false; } }
   function npcActive(th,npc){ if(!npc) return false; if(npc.enabled===false) return false; if(npc.scene===false) return false; if(npc.always===true) return true; return _npcMentioned(th,npc); }
-  function buildSpeakers(th){ const out=[]; (th.cast||[]).forEach(c=>{ if(c.enabled!==false && c.scene!==false) out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); }); (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && npcActive(th,n)) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); }); return out; }
+    /* ===== Build 72 — Smart casting (ports My AI Chat's presence logic) ===== */
+  // Canonical presence label stored on each cast member: "Auto" | "Always here" | "Off-screen"
+  function presenceLabel(c){ c=c||{}; const p=String(c.presence||"").toLowerCase();
+    if(p.indexOf("always")>=0||p.indexOf("here")>=0) return "Always here";
+    if(p.indexOf("off")>=0) return "Off-screen";
+    if(p) return "Auto";
+    return (c.scene===false)?"Off-screen":"Auto"; }
+  function presenceOf(c){ const l=presenceLabel(c); return (l==="Always here")?"here":((l==="Off-screen")?"off":"auto"); }
+  function _nameHit(hay,name){ try{ const n=String(name||"").toLowerCase(); if(!n) return false; if(hay.indexOf(n)>=0) return true; const first=n.replace(/\(.*$/,"").trim().split(/\s+/)[0]; return (!!first && first.length>2 && hay.indexOf(first)>=0); }catch(e){ return false; } }
+  // Safe fallback when the AI can't be asked: winners are "Always here" cast + recent speakers + recently named
+  function fallbackPresent(th){ const set={};
+    (th.cast||[]).forEach(c=>{ if(c.enabled!==false && presenceOf(c)==="here") set[String(c.name).toLowerCase()]=1; });
+    const msgs=th.messages||[];
+    msgs.slice(-4).forEach(m=>{ if(m&&m.speaker) set[String(m.speaker).toLowerCase()]=1; });
+    const hay=msgs.slice(-6).map(m=>String((m&&m.text)||"")).join(" ").toLowerCase();
+    (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; const names=[c.name].concat(String(c.aliases||"").split(/[,;]/).map(s=>s.trim()).filter(Boolean)); if(names.some(n=>_nameHit(hay,n))) set[String(c.name).toLowerCase()]=1; });
+    return set; }
+  function isHere(th,c){ try{ if(th._summon&&th._summon.length&&th._summon.some(n=>_nmEq(n,c.name))) return true; }catch(e){} const po=presenceOf(c); if(po==="off") return false; if(po==="here") return true;
+    const smart=!!(th.general&&th.general.smartCast);
+    if(smart){ let set;
+      if(th._presentNames&&th._presentNames.length){ set={}; th._presentNames.forEach(n=>{ set[String(n).toLowerCase()]=1; }); }
+      else set=fallbackPresent(th);
+      return !!set[String(c.name).toLowerCase()]; }
+    return c.scene!==false; }
+  // @-mention summons: "@Jaewon" pulls that character into the scene for this turn
+  function parseSummons(th, text){ const out=[]; const t=String(text||""); if(t.indexOf("@")<0) return out;
+    const variantsOf=(name)=>{ const set=[]; const full=String(name||"");
+      const push=v=>{ v=String(v||"").trim(); if(v.length>1 && set.indexOf(v)<0) set.push(v); };
+      push(full);
+      const pm=full.match(/\(([^)]*)\)/); if(pm) push(pm[1]);
+      const noParen=full.replace(/\([^)]*\)/g,"").trim();
+      noParen.split(/\s+/).forEach(w=>{ if(!w) return; push(w); if(w.indexOf("-")>=0) push(w.replace(/-/g,"")); });
+      return set; };
+    (th.cast||[]).forEach(c=>{ if(!c||!c.name) return;
+      const esc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      const variants=variantsOf(c.name).concat(String(c.aliases||"").split(/[,;]/).map(s=>s.trim()).filter(Boolean));
+      let hit=false;
+      for(const v of variants){ if(v.length<2) continue; try{ if(new RegExp("@"+esc(v)+"(?![\\w])","i").test(t)){ hit=true; break; } }catch(e){} }
+      if(hit && out.indexOf(c.name)<0) out.push(c.name); });
+    return out; }
+  function parseNameArray(out, cand){ let arr=null; const txt=String(out||"");
+    try{ const m=txt.match(/\[[\s\S]*?\]/); if(m) arr=JSON.parse(m[0]); }catch(e){}
+    if(!Array.isArray(arr)) arr=txt.split(/[\n,]+/).map(s=>s.replace(/^[\s\-*"']+|[\s*"']+$/g,"")).filter(Boolean);
+    const res=[]; arr.forEach(nm=>{ const hit=(cand||[]).find(c=>_nmEq(c.name,nm)); if(hit && res.indexOf(hit.name)<0) res.push(hit.name); });
+    return res; }
+  // The casting director: ONE cheap model call to decide who is physically present this scene
+  async function castDirector(th, userText){ if(!(th.general&&th.general.smartCast)) return null;
+    if(!(state.ui.provider!=="demo" && state.ui.key)) return null;
+    const cand=(th.cast||[]).filter(c=>c.enabled!==false && presenceOf(c)!=="off"); if(!cand.length) return null;
+    const g=th.general||{}; const sum=th._summon||[];
+    let loc=""; for(let i=(th.messages||[]).length-1;i>=0;i--){ const mm=th.messages[i]; if(mm&&mm.loc){ loc=mm.loc; break; } } if(!loc && g.location) loc=g.location;
+    const last=(th.messages||[]).slice(-6).map(m=>((m.role==="user")?"You":(m.speaker||"Narrator"))+": "+String((m&&m.text)||"").slice(0,220)).join("\n");
+    const list=cand.map(c=>"- "+c.name+(c.note?(" — "+String(c.note).replace(/\s+/g," ").slice(0,70)):(c.personality?(" — "+String(c.personality).replace(/\s+/g," ").slice(0,70)):""))).join("\n");
+    const cap=Math.max(1,Math.min(8,parseInt(g.castSpeakCount,10)||4));
+    const sys="You are a casting director for an interactive roleplay. Decide which characters are PHYSICALLY PRESENT in the current scene and would plausibly act or speak right now. Be strict: include a character ONLY if they are actually in this location. Anyone elsewhere (home, work, asleep, another city) must be excluded. Reply with ONLY a JSON array of names copied EXACTLY from the candidate list, e.g. [\"Name One\",\"Name Two\"]. Include at most "+cap+" names. When unsure, prefer characters already in the scene or just mentioned.";
+    const usr="STORY: "+String(g.description||"").slice(0,500)+"\nCURRENT LOCATION: "+(loc||"unknown")+(sum.length?("\nTHE PLAYER IS DIRECTLY ADDRESSING: "+sum.join(", ")+" (include them)"):"")+"\nCANDIDATES:\n"+list+"\nLAST MESSAGES:\n"+last+"\n\nReturn the JSON array of who is present now:";
+    try{ const out=await apiChat([{role:"system",content:sys},{role:"user",content:usr}],0.2); return parseNameArray(out,cand); }catch(e){ return null; } }
+  function buildSpeakers(th){ const smart=!!(th.general&&th.general.smartCast); const out=[];
+    (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; const _sm=(th._summon||[]).some(n=>_nmEq(n,c.name)); if(presenceOf(c)==="off" && !_sm) return; if(!smart && c.scene===false && !_sm) return; out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); });
+    (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && npcActive(th,n)) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); });
+    return out; }
+  
   function findAny(th,name){ const c=(th.cast||[]).find(x=>x.name===name); if(c) return {name:c.name,kind:"cast",ref:c}; const n=(th.npcs||[]).find(x=>x.name===name); if(n) return {name:n.name,kind:"npc",ref:n}; return null; }
     function impWeight(x){ return x==="mute"?0:(x==="secondary"?2:7); }
   function impBadge(x){ return x==="secondary"?"\u2b50":(x==="mute"?"\ud83d\udd07":"\u2b50\u2b50"); }
@@ -1325,16 +1396,26 @@
   function pickTargets(th){
     const rt=th._replyTo||"group";
     if(rt==="narrator") return [{name:"Narrator",kind:"narrator"}];
-    const speakers=buildSpeakers(th);
+    let speakers=buildSpeakers(th);
     if(rt!=="auto" && rt!=="group"){ const s=findAny(th,rt); return s?[s]:(speakers[0]||[{name:"Narrator",kind:"narrator"}]); }
     if(!speakers.length) return [{name:"Narrator",kind:"narrator"}];
+    // Build 72: restrict the speaking pool to who is actually present this scene
+    try{
+      if(rt==="auto"||rt==="group"){
+        const sum=th._summon||[];
+        let pool=speakers;
+        if(sum.length){ const f=speakers.filter(x=> x.kind==="npc" || sum.some(n=>_nmEq(n,x.name)) ); if(f.length) pool=f; }
+        else if(th.general&&th.general.smartCast){ const f=speakers.filter(x=> x.kind==="npc" || isHere(th,x.ref)); if(f.length) pool=f; }
+        if(pool.length) speakers=pool;
+      }
+    }catch(e){}
     const lastBy={}; th.messages.forEach((m,i)=>{ lastBy[m.speaker]=i; });
     const N=th.messages.length;
     // weight by importance (main 7, secondary 2, mute 0) + small recency boost so mains rotate fairly
     let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=((s.kind==="cast")?7:2)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
-    // SAFETY: NPCs only get to reply if they were actually mentioned recently (or there is no cast present). Stops random NPCs hijacking a scene they are not in.
+    // SAFETY: NPCs only get to reply if they were actually mentioned recently (or there is no cast present)
     try{ const _hasCast=speakers.some(s=>s.kind==="cast"); if(_hasCast && cand.length){ const _f=cand.filter(x=> x.s.kind==="cast" || npcActive(th, x.s.ref)); if(_f.length) cand=_f; } }catch(e){}
-    if(!cand.length) cand=speakers.map(s=>({s,w:1})); // all muted -> everyone equal fallback
+    if(!cand.length) cand=speakers.map(s=>({s,w:1}));
     if(!cand.length) return [{name:"Narrator",kind:"narrator"}];
     if(rt==="auto"){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0) return [cand[i].s]; } return [cand[cand.length-1].s]; }
     const cap=Math.min(5, cand.length);
@@ -1347,13 +1428,17 @@
     for(let k=0;k<n;k++){ const tot=cand.reduce((a,c)=>a+c.w,0); let r=Math.random()*tot; let idx=cand.length-1; for(let i=0;i<cand.length;i++){ r-=cand[i].w; if(r<=0){ idx=i; break; } } picked.push(cand[idx].s); cand.splice(idx,1); }
     return picked;
   }
+  
   function connHelp(err){
     const m=(err&&err.message)||"unknown error";
     return "Couldn't reach the AI ("+m+"). This is a network / CORS / key problem — NOT your story. Check: (1) the site is hosted, not opened as a file; (2) your key is correct in ⚙️ Settings; (3) tap 🔌 Test connection there. Your chats are safe.";
   }
   async function answer(th,userText){
-    const targets=pickTargets(th);
     busy=true;
+    th._summon = parseSummons(th, userText);
+    th._presentNames = null;
+    try{ const _rt=th._replyTo||"group"; th._presentNames = (_rt==="group"||_rt==="auto") ? await castDirector(th, userText) : null; }catch(e){ th._presentNames=null; }
+    const targets=pickTargets(th);
     for(let ti=0; ti<targets.length; ti++){
       const responder=targets[ti];
       const who=responder.ref||responder;
@@ -1379,12 +1464,14 @@
       }
       if(targets.length>1 && ti<targets.length-1) await wait(320);
     }
+    try{ th._summon=null; th._presentNames=null; }catch(e){}
     busy=false;
     try{ if(!(document.getElementById("input")&&document.getElementById("input").value.trim())) renderChips(CANNED_CHIPS); }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoBonds!==false){ autoBonds(th).catch(()=>{}); } }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoTimeline!==false){ autoTimeline(th).catch(()=>{}); } }catch(e){}
   }
+  
   function insertSplit(idx, segs, fallbackSpeaker){
     const th=cur(); segs.forEach((s,k)=> th.messages.splice(idx+k,0,{role:"ai",text:s.text,speaker:s.speaker||fallbackSpeaker,id:uid("msg"),ts:Date.now()}));
   }
@@ -1541,7 +1628,7 @@
     if(g.narrativeStyle==="Custom"&&g.narrativeCustom)p+="\nNarration style: "+g.narrativeCustom;
     p+=contentRules(g);
     const roles=[];
-    (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const _ant=isAntag(c); roles.push(c.name+(role?" — "+role:"")+(_ant?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":(c.scene===false?" [OFF-SCREEN right now — not physically in this scene; do NOT have them appear, speak, act or wander in until the story moves to them]":""))); });
+    (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const _ant=isAntag(c); roles.push(c.name+(role?" — "+role:"")+(_ant?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":(!isHere(th,c)?" [OFF-SCREEN right now — not physically in this scene; do NOT have them appear, speak, act or wander in until the story moves to them]":""))); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
     const _activeNpcs=(th.npcs||[]).filter(function(n){ return n.name!==whoName && npcActive(th,n); });
     if(_activeNpcs.length){
@@ -1565,7 +1652,7 @@
       p+="\n\nSTORY TIMELINE (the order of events so far — keep this order, never contradict or reorder it):\n"+_tl;
     }
     const _hereNames=[]; const _goneNames=[];
-    (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; if(c.scene===false||isAntag(c)) _goneNames.push(c.name); else _hereNames.push(c.name); });
+    (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; if(isAntag(c)){ _goneNames.push(c.name); return; } if(isHere(th,c)) _hereNames.push(c.name); else _goneNames.push(c.name); });
     (th.npcs||[]).forEach(n=>{ if(n.enabled===false) return; if(isAntag(n)){ _goneNames.push(n.name); return; } if(npcActive(th,n)) _hereNames.push(n.name); });
     if(_hereNames.length) p+="\n\nPRESENT IN THIS SCENE (only these may speak or act right now): "+_hereNames.join(", ")+".";
     if(_goneNames.length) p+="\n\nOFF-SCREEN — do NOT have any of these appear, speak, act, or wander into the scene unless the player explicitly brings them in: "+_goneNames.join(", ")+".";
@@ -1916,7 +2003,7 @@
     {key:"bubble.text",label:"Bubble text color",type:"color"},
     {key:"bubble.border",label:"Bubble border color",type:"color"},
     {type:"section",label:"⚙️ Scene & toggles"},
-    {key:"scene",label:"In the scene (can reply)",type:"checkbox"},
+    {key:"presence",label:"Scene presence — Auto = the AI decides when they appear",type:"select",options:["Auto","Always here","Off-screen"]},
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
   function moveCharToNpc(i){ const th=cur(); if(!th) return; const c=th.cast[i]; if(!c) return;
@@ -1925,7 +2012,7 @@
   function moveNpcToCast(i){ const th=cur(); if(!th) return; const n=th.npcs[i]; if(!n) return;
     const c=normChar({id:n.id,name:n.name,avatar:n.avatar,color:"#ffb3d9",appearance:n.appearance,personality:n.personality,example:"",note:n.description,enabled:n.enabled,scene:n.scene,importance:"main",bubble:n.bubble});
     th.npcs.splice(i,1); th.cast.push(c); save(); renderCast(); renderNpc(); renderChat(); toast("Moved to Cast (main) ⭐"); }
-  function editCast(i){ const th=cur(); let c=i==null?Object.assign(normChar({}),{importance:"main"}):JSON.parse(JSON.stringify(th.cast[i])); if(!c.bubble) c.bubble={mode:"custom",c1:"#ffffff",c2:"#ffffff",text:"#3a3a4a",border:"transparent",glow:""};
+  function editCast(i){ const th=cur(); let c=i==null?Object.assign(normChar({}),{importance:"main"}):JSON.parse(JSON.stringify(th.cast[i])); c.presence=presenceLabel(c); if(!c.bubble) c.bubble={mode:"custom",c1:"#ffffff",c2:"#ffffff",text:"#3a3a4a",border:"transparent",glow:""};
     openForm(i==null?"New character":"Edit "+(th.cast[i].name||"character"),castSpec,c,(data)=>{ data.bubble=data.bubble||{}; data.bubble.mode="custom"; data.importance=String(data.importance||(c.importance||"main")).toLowerCase();
       if(i==null) th.cast.push(normChar(data)); else th.cast[i]=normChar(Object.assign({id:th.cast[i].id},data)); save(); renderCast(); renderChat(); renderWhoRow(); toast("Saved ✨"); }); }
 
@@ -2006,6 +2093,7 @@
     {key:"general.spiceLevel",label:"Content level",type:"select",options:["Mild","Suggestive","Explicit"]},
     {key:"general.replyLen",label:"Reply length",type:"select",options:["Short & punchy","Balanced","Long & detailed"]},
     {key:"general.groupReplies",label:"Group replies per turn (how many characters chime in)",type:"select",options:["Auto (2-5)","2","3","4","5"]},
+    {key:"general.smartCast",label:"Smart casting — let the AI decide who is in each scene (needs API key)",type:"checkbox"},
     {key:"general.allowSwearing",label:"Allow swearing",type:"checkbox"},
     {type:"section",label:"🖼️ Image kit"},
     {key:"general.imagePrefix",label:"Art style for generated pictures (applied to every portrait)",type:"textarea"},
