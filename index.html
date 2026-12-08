@@ -468,6 +468,11 @@
 .looks-saved{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
 .looks-saved .row2{display:flex;gap:8px;}
 .looks-saved .row2 .ap{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* ===== Build 79: swipe variants + branch/rewind ===== */
+.swipebar{display:inline-flex;align-items:center;gap:8px;margin:2px 6px 0;padding:2px 4px;border-radius:999px;background:rgba(127,216,232,.12);align-self:flex-start;user-select:none;}
+.swipebar .sw{border:none;cursor:pointer;background:rgba(255,255,255,.95);color:#5a4f7a;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(140,150,190,.18);}
+.swipebar .sw:active{transform:scale(.9);}
+.swipebar .swi{font-size:.72em;font-weight:800;color:#6b6b7d;min-width:38px;text-align:center;}
 </style>
 </head>
 <body data-frame="none">
@@ -943,7 +948,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="78"; /* Build 78: FIX blank screen - the Build 76 "looks" code block was accidentally nested inside another function, so applyLook2() was undefined at startup and crashed the whole app before it could draw (blank screen). Moved it back to the main scope; app now initializes cleanly (verified by executing full init in a DOM stub). B77: calm looks (no confetti/emoji/drift). B75: per-chat avatar + Soda Sprite */
+  const BUILD="79"; /* Build 79: (1) MULTI-SWIPE alternate replies - press "another reply" to accumulate versions, then swipe ‹ 1/2 › (buttons + touch swipe) to pick; each AI message stores m.alts[] + m.vidx. (2) REWIND & BRANCH - every message gets "⑂ Branch" (fork a copy up to that point, original kept) and "↺ Rewind here" (trim this chat, safety snapshot first); branches flagged ⑂ in chat list (th.parentId/branchFrom persisted). B78: blank-screen fix. B77: calm looks. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1002,6 +1007,7 @@
     th.openThreads=Array.isArray(t.openThreads)?t.openThreads:[];
     th.director=t.director||""; th.autoTimeline=(t.autoTimeline!==false); th.timelineUpto=Number(t.timelineUpto)||0;
     th.chapters=Array.isArray(t.chapters)?t.chapters:[];
+    th.parentId=t.parentId||""; th.branchFrom=t.branchFrom||"";
     return th;
   }
   function activeUser(th){ return (th.userProfiles||[]).find(u=>u.id===th.activeUserId)||th.userProfiles[0]||null; }
@@ -1288,6 +1294,9 @@
     acts.appendChild(mk((m.reactions&&m.reactions["❤️"])?"❤️":"🤍","Like",function(){ toggleReaction(m,"❤️"); },"xextra"));
     acts.appendChild(mk("✏️","Edit",function(){ editMessage(m); },"xextra"));
     if(m.role==="user") acts.appendChild(mk("🗂️","Copy every reply after this (names included)",function(){ copyRepliesAfter(m); },"xextra"));
+    acts.appendChild(mk("⑂","Branch: continue from here in a COPY (original kept)",function(){ forkFromMsg(m); },"xextra"));
+
+    acts.appendChild(mk("↺","Rewind here: cut off everything after this message",function(){ rewindToMsg(m); },"xextra"));
     acts.appendChild(mk("⋯","More actions",function(e,b){ acts.classList.toggle("open"); b.textContent=acts.classList.contains("open")?"✕":"⋯"; },"more"));
   }
   function msgEl(th,m,isLast,o){
@@ -1342,6 +1351,7 @@
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
     if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
     col.appendChild(bub);
+    if(m.alts && m.alts.length>1){ col.appendChild(swipeBarEl(m)); addSwipeGesture(bub,m); }
     const rr=reactionRow(m); if(rr) col.appendChild(rr);
     const acts=document.createElement("div"); acts.className="msg-actions"; fillActions(acts,m); col.appendChild(acts);
     if(!o.nextSame){ const time=document.createElement("div"); time.className="time"; time.textContent=fmtTime(m.ts); col.appendChild(time); }
@@ -1598,18 +1608,79 @@
     const idx=th.messages.indexOf(targetMsg); if(idx<0) return;
     const r=resolve(th,targetMsg.speaker); const v=r.v||{name:r.name};
     const prevUser=[...th.messages.slice(0,idx)].reverse().find(m=>m.role==="user");
-    th.messages.splice(idx,1); save(); renderChat();
+    const finish=function(rawReply){
+      const ex=extractLoc(rawReply); let clean=String((ex&&ex.text!=null?ex.text:rawReply)||"").trim();
+      if(!clean) return false;
+      if(!Array.isArray(targetMsg.alts)) targetMsg.alts=[targetMsg.text];
+      if(clean!==targetMsg.text && targetMsg.alts.indexOf(clean)<0){ targetMsg.alts.push(clean); }
+      targetMsg.vidx=targetMsg.alts.length-1;
+      targetMsg.text=targetMsg.alts[targetMsg.vidx];
+      targetMsg.ts=Date.now();
+      return true;
+    };
     busy=true; showTyping(r.kind==="narrator"?null:v);
     try{
       let reply;
       if(state.ui.provider!=="demo"&&state.ui.key){ reply=await realReply(th,r.kind==="narrator"?{name:"Narrator"}:v,prevUser?prevUser.text:""); }
       else { await wait(700+Math.random()*700); reply=r.kind==="narrator"?narratorDemo(th,prevUser?prevUser.text:""):demoReply(v,prevUser?prevUser.text:"",th); }
-      hideTyping(); pushAiSegs(th,reply,targetMsg.speaker, idx); save(); renderChat();
+      hideTyping(); finish(reply); save(); renderChat();
     }catch(e){ hideTyping();
-      if(state.ui.provider!=="demo" && state.ui.key){ th.messages.splice(idx,0,{role:"ai",speaker:"System",warn:true,text:connHelp(e),id:uid("msg"),ts:Date.now()}); save(); renderChat(); toast("⚠️ AI call failed — see the note"); }
-      else { pushAiSegs(th,demoReply(v,prevUser?prevUser.text:"",th),targetMsg.speaker, idx); save(); renderChat(); }
+      if(state.ui.provider!=="demo" && state.ui.key){ toast("⚠️ AI call failed — see the note"); th.messages.push({role:"ai",speaker:"System",warn:true,text:connHelp(e),id:uid("msg"),ts:Date.now()}); save(); renderChat(); }
+      else { finish(demoReply(v,prevUser?prevUser.text:"",th)); save(); renderChat(); }
     }
     busy=false;
+  }
+  function swipeVariant(m,dir){
+    if(!m||!Array.isArray(m.alts)||m.alts.length<2) return;
+    let i=(Number(m.vidx)||0)+dir;
+    if(i<0) i=m.alts.length-1; if(i>=m.alts.length) i=0;
+    m.vidx=i; m.text=m.alts[i]; save(); renderChat();
+  }
+  function swipeBarEl(m){
+    const bar=document.createElement("div"); bar.className="swipebar";
+    const idx=Math.min(Math.max(Number(m.vidx)||0,0),m.alts.length-1);
+    const prev=document.createElement("button"); prev.type="button"; prev.className="sw"; prev.textContent="‹"; prev.title="Previous version";
+    const lab=document.createElement("span"); lab.className="swi"; lab.textContent=(idx+1)+" / "+m.alts.length;
+    const next=document.createElement("button"); next.type="button"; next.className="sw"; next.textContent="›"; next.title="Another version";
+    prev.onclick=function(e){ if(e) e.stopPropagation(); swipeVariant(m,-1); };
+    next.onclick=function(e){ if(e) e.stopPropagation(); swipeVariant(m,1); };
+    bar.appendChild(prev); bar.appendChild(lab); bar.appendChild(next);
+    return bar;
+  }
+  function addSwipeGesture(el,m){
+    if(!el||!el.addEventListener) return; let x0=null,y0=null;
+    el.addEventListener("touchstart",function(e){ const tt=e.touches&&e.touches[0]; if(!tt) return; x0=tt.clientX; y0=tt.clientY; },{passive:true});
+    el.addEventListener("touchend",function(e){ if(x0==null) return; const tt=e.changedTouches&&e.changedTouches[0]; if(!tt) return; const dx=tt.clientX-x0, dy=tt.clientY-y0; x0=null; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.4){ swipeVariant(m, dx<0?1:-1); } },{passive:true});
+  }
+  function _branchBaseName(th){ return String((th&&th.title)||"Untitled").split(" ⑂")[0]; }
+  function forkFromMsg(m){
+    try{
+      const th=cur(); if(!th) return; const idx=th.messages.indexOf(m); if(idx<0) return;
+      const copy=JSON.parse(JSON.stringify(th));
+      copy.id=uid("t"); copy.createdAt=Date.now(); copy.updatedAt=Date.now();
+      copy.messages=(copy.messages||[]).slice(0,idx+1);
+      const n=state.threads.filter(function(x){ return x.parentId===th.id; }).length+1;
+      copy.title=_branchBaseName(th)+" ⑂"+n;
+      copy.parentId=th.id; copy.branchFrom=(m&&m.id)||"";
+      copy.pinned=false; copy.muted=false; copy._seen=copy.messages.length;
+      const nt=normThread(copy);
+      const at=state.threads.findIndex(function(x){ return x.id===th.id; });
+      state.threads.splice(at>=0?at+1:0,0,nt);
+      state.activeId=nt.id; save(); renderChat(); renderChatList();
+      toast("Branched ⑂ — original chat untouched");
+    }catch(e){ toast("Branch failed: "+((e&&e.message)||e)); }
+  }
+  function rewindToMsg(m){
+    try{
+      const th=cur(); if(!th) return; const idx=th.messages.indexOf(m); if(idx<0) return;
+      const removed=(th.messages.length-(idx+1));
+      if(removed<=0){ toast("Nothing after this to rewind"); return; }
+      if(!confirm("Rewind to this message? This removes the "+removed+" message(s) below it from THIS chat. A safety backup is saved first.")) return;
+      try{ pushSnapshot(true); }catch(e){}
+      th.messages=th.messages.slice(0,idx+1);
+      th._seen=th.messages.length; th.updatedAt=Date.now(); save(); renderChat();
+      toast("Rewound ⏪ ("+removed+" removed)");
+    }catch(e){ toast("Rewind failed: "+((e&&e.message)||e)); }
   }
   async function continueScene(){
     if(busy){ toast("hold on a sec…"); return; } const th=cur(); if(!th){ toast("Open a chat first"); return; }
@@ -2004,7 +2075,7 @@
         const av=document.createElement("div"); av.className="av"; av.style.background="#fff";
         const a=chatAvatarSrc(t); av.innerHTML=/^(https?:|data:)/i.test(a)?'<img src="'+esc(a)+'" alt="" onerror="this.remove()">':'<span>💬</span>';
         const info=document.createElement("div"); info.className="info";
-        const nm=document.createElement("div"); nm.className="nm"; nm.textContent=(t.pinned?"📌 ":"")+(t.muted?"🔇 ":"")+(t.title||"Untitled");
+        const nm=document.createElement("div"); nm.className="nm"; nm.textContent=(t.parentId?"⑂ ":"")+(t.pinned?"📌 ":"")+(t.muted?"🔇 ":"")+(t.title||"Untitled");
         const unread=(t.id!==state.activeId)&&((t.messages||[]).length>(t._seen||0));
         const ds=document.createElement("div"); ds.className="ds"; ds.innerHTML=esc(lastPreview(t).txt).slice(0,52)+(unread?'<span class="unread"></span>':"");
         info.appendChild(nm); info.appendChild(ds);
