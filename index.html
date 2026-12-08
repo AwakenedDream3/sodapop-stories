@@ -482,6 +482,10 @@
 .syncnote{font-size:.74em;line-height:1.5;color:var(--ink-soft,#7a7a90);background:rgba(195,182,255,.12);border-radius:12px;padding:9px 11px;margin:6px 0;}
 .syncbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
 .syncbtns .btn{flex:1;min-width:110px;}
+
+.home-sec{margin:16px 2px 8px;font-size:.68em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft,#8f8fa6);}
+.home-sec:first-child{margin-top:2px;}
+.home-card.accent{background:linear-gradient(160deg,#f4f0ff,#e7f7ff);border-color:rgba(195,182,255,.55);}
 </style>
 </head>
 <body data-frame="none">
@@ -555,6 +559,7 @@
     <button class="icon-btn" id="closeDrawer" style="width:38px;height:38px;font-size:17px;">✕</button></div>
   <div class="drawer-body">
     <div id="drawerHome" class="home-wrap">
+      <div class="home-sec">📚 Your story</div>
       <div class="home-grid">
         <button class="home-card" data-tab="chats"><span class="hc-em">💬</span><span class="hc-lbl">Chats</span><span class="hc-sub">stories &amp; messages</span></button>
         <button class="home-card" data-tab="cast"><span class="hc-em">🎭</span><span class="hc-lbl">Cast</span><span class="hc-sub">main characters</span></button>
@@ -563,6 +568,11 @@
         <button class="home-card" data-tab="you"><span class="hc-em">🙋</span><span class="hc-lbl">You</span><span class="hc-sub">your profile</span></button>
         <button class="home-card" data-tab="look"><span class="hc-em">🌷</span><span class="hc-lbl">Look</span><span class="hc-sub">theme &amp; layout</span></button>
       </div>
+      <div class="home-sec">🧰 Tools &amp; setup</div>
+      <div class="home-grid">
+        <button class="home-card accent" data-tab="tools"><span class="hc-em">🧰</span><span class="hc-lbl">Tools</span><span class="hc-sub">writing helpers</span></button>
+        <button class="home-card accent" data-tab="settings"><span class="hc-em">⚙️</span><span class="hc-lbl">Settings</span><span class="hc-sub">brain · sync · look</span></button>
+      </div>
     </div>
     <div data-panel="chats" style="display:none;">
       <div class="studio-quick">
@@ -570,19 +580,12 @@
         <button class="btn soft" id="importBtn">⤓ Import</button>
       </div>
       <div id="chatList"></div>
-
+      <div class="btn-row" style="margin-top:14px;"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
+      <div class="hint" style="margin:6px 4px;">Pick or create a chat above. Writing helpers for the open story live in <b>🧰 Tools</b>. App setup is in <b>⚙️ Settings</b>.</div>
+    </div>
+    <div data-panel="tools" style="display:none;">
+      <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
       <details class="grp" open>
-        <summary>⚙️ Setup &amp; brain</summary>
-        <div class="grp-body">
-          <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
-          <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
-          <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
-          <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
-          <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
-        </div>
-      </details>
-
-      <details class="grp">
         <summary>🧠 Memory &amp; continuity</summary>
         <div class="grp-body">
           <div class="btn-row"><button class="btn soft" id="memoryBtn">🧠 Story memory</button><button class="btn soft" id="memoryUpdateBtn">🪄 Update</button></div>
@@ -592,7 +595,6 @@
           <div class="btn-row"><button class="btn soft" id="voiceBtn">🎭 Voice cards</button></div>
         </div>
       </details>
-
       <details class="grp">
         <summary>🎭 Scene &amp; story</summary>
         <div class="grp-body">
@@ -601,7 +603,6 @@
           <div class="btn-row"><button class="btn soft" id="chaptersBtn">📖 Chapters</button><button class="btn soft" id="bookmarksBtn">🔖 Bookmarks</button></div>
         </div>
       </details>
-
       <details class="grp">
         <summary>🔍 Find &amp; export</summary>
         <div class="grp-body">
@@ -618,6 +619,12 @@
           <div class="hint" id="bkStatus" style="margin:8px 4px 4px;opacity:.8;">No backups yet.</div>
         </div>
       </details>
+    </div>
+    <div data-panel="settings" style="display:none;">
+      <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
+      <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
+      <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
+      <div class="hint" style="margin:10px 4px;">Your AI key, cloud account, and visual looks live here. All optional — the app works offline without them.</div>
     </div>
     <div data-panel="cast" style="display:none;">
       <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button><button class="btn soft" id="galleryBtn">🖼️ Gallery</button></div>
@@ -965,7 +972,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="81"; /* Build 81: Supabase URL auto-clean - sbCleanUrl strips /rest/v1 (or /auth, /storage, etc.), query/hash and trailing slashes and adds https so pasting the full REST URL no longer breaks sign-in ("Invalid path specified in request URL"). Save&connect stores cleaned URL + resets client. B80: cloud sync. */
+  const BUILD="82"; /* Build 82: cleaned up Studio drawer layout - split into clear categories: "Your story" (Chats/Cast/NPCs/Lore/You/Look) + "Tools & setup". Chats panel now just chats (+ new/import/chat-settings); all tool accordions moved to a dedicated 🧰 Tools panel; AI brain/Cloud sync/Looks moved to a ⚙️ Settings panel. switchTab SEC/TITLE extended with tools+settings. B81: URL auto-clean. B80: cloud sync. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -2656,7 +2663,7 @@
   function openDrawer(){ $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeDrawer(){ $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
   function switchTab(name){
-    var SEC=["chats","cast","npcs","lore","you","look"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",you:"🙋 You",look:"🌷 Look"};
+    var SEC=["chats","cast","npcs","lore","you","look","tools","settings"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",you:"🙋 You",look:"🌷 Look",tools:"🧰 Tools",settings:"⚙️ Settings"};
     var isSec=SEC.indexOf(name)>=0;
     document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active",t.dataset.tab===name); });
     document.querySelectorAll(".home-card").forEach(function(c){ c.classList.toggle("active",c.dataset.tab===name); });
