@@ -418,6 +418,32 @@
   /* form section dividers */
   .form-sec{margin:20px 2px 9px;font-size:.72em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8a7fb0;border-bottom:2px dashed rgba(180,190,220,.6);padding-bottom:6px;}
   .form-sec:first-child{margin-top:2px;padding-top:0;}
+/* ===== Build 75: premium Soda Sprite sidekick panel ===== */
+.sk-modal{align-items:center;justify-content:center;padding:16px;}
+#sidekickModal .sk-sheet{position:relative;width:min(560px,100%);max-height:92dvh;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,rgba(255,255,255,.95),var(--cream,#fdf6ef));
+  border:1.5px solid rgba(127,216,232,.9);border-radius:24px;
+  box-shadow:0 18px 60px rgba(120,140,190,.45),0 0 32px rgba(255,182,213,.35);
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));animation:skPop .28s cubic-bezier(.2,1,.4,1);}
+@keyframes skPop{from{transform:scale(.94);opacity:.5;}to{transform:none;opacity:1;}}
+.sk-head{display:flex;align-items:center;gap:9px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 2px 10px;}
+.sk-head.dragging{cursor:grabbing;}
+.sk-sprite{font-size:22px;filter:drop-shadow(0 2px 4px rgba(255,182,213,.6));}
+.sk-ht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1;}
+.sk-ht b{font-size:1.02em;}
+.sk-ht .sk-sub{font-size:.66em;color:var(--ink-soft,#8f8fa6);font-weight:700;}
+.sk-x{border:none;cursor:pointer;width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.92);font-size:15px;box-shadow:var(--shadow-soft);display:grid;place-items:center;flex:0 0 auto;}
+.sk-x:active{transform:scale(.92);}
+.sk-hint{font-size:.8em;line-height:1.5;color:var(--ink-soft,#7a7a90);background:rgba(127,216,232,.12);border-radius:12px;padding:8px 11px;margin:0 0 10px;}
+.sk-chips{display:flex;gap:7px;overflow-x:auto;padding:0 2px 10px;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;}
+.sk-chips button{white-space:nowrap;border:1px solid rgba(127,216,232,.5);cursor:pointer;font-size:.76em;font-weight:700;color:#5a4f7a;background:linear-gradient(135deg,#eafff5,#e8f1ff);border-radius:999px;padding:7px 12px;flex:0 0 auto;box-shadow:var(--shadow-soft);}
+.sk-chips button:active{transform:scale(.95);}
+.sk-log{display:flex;flex-direction:column;gap:10px;padding:4px 2px;overflow-y:auto;flex:1 1 auto;min-height:120px;max-height:46dvh;}
+.sk-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px;}
+.sk-input{flex:1;resize:none;min-height:52px;max-height:120px;border:1.5px solid rgba(170,185,215,.5);border-radius:16px;padding:11px 13px;font:inherit;background:#fff;outline:none;}
+.sk-input:focus{border-color:var(--accent,#7fd8e8);box-shadow:0 0 0 3px rgba(127,216,232,.25);}
+.sk-send{border:none;cursor:pointer;height:52px;min-width:64px;padding:0 16px;border-radius:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent,#7fd8e8),var(--accent2,#ffb6d5));box-shadow:var(--shadow-soft);}
+.sk-send:disabled{opacity:.6;}
 </style>
 </head>
 <body data-frame="none">
@@ -540,6 +566,14 @@
           <div class="btn-row"><button class="btn soft" id="searchBtn">🔍 Search chat</button><button class="btn soft" id="previewBtn">🔍 Preview AI</button></div>
           <div class="btn-row"><button class="btn soft" id="exportStoryBtn">📖 Export as story</button><button class="btn soft" id="exportCurBtn">⬇ This chat</button></div>
           <div class="btn-row"><button class="btn soft" id="exportAllBtn">⬇ Full backup</button></div>
+        </div>
+      </details>
+      <details class="grp">
+        <summary>🛟 Peace of mind</summary>
+        <div class="grp-body">
+          <div class="btn-row"><button class="btn soft" id="healthBtn" style="flex:1;">🩺 Health check</button><button class="btn soft" id="inspectBtn">🔍 Inspect</button></div>
+          <div class="btn-row"><button class="btn soft" id="bkNowBtn">📸 Backup now</button><button class="btn soft" id="bkOpenBtn">♻️ Restore…</button></div>
+          <div class="hint" id="bkStatus" style="margin:8px 4px 4px;opacity:.8;">No backups yet.</div>
         </div>
       </details>
     </div>
@@ -723,13 +757,21 @@
   </div>
 </div>
 
-<div class="modal" id="sidekickModal">
-  <div class="sheet" style="display:flex;flex-direction:column;">
-    <h3>🧚 Soda Sprite <span style="font-size:.68em;color:#8f8fa6;font-weight:700;">your little helper</span></h3>
-    <div class="hint" style="margin-bottom:8px;">Ask me anything about your story or this app — brainstorm ideas, describe a scene, get unstuck. I only help <b>you</b>; I won't speak for your characters. 🫧</div>
-    <div id="skLog" style="display:flex;flex-direction:column;gap:10px;padding:6px 2px;max-height:42dvh;overflow-y:auto;"></div>
-    <div class="field" style="margin-top:8px;"><textarea id="skInput" style="min-height:52px;" placeholder="e.g. give me 3 ideas for what my character does next"></textarea></div>
-    <div class="row"><button class="btn-ghost" id="skClose">Close</button><button class="btn-primary" id="skSend">Send ➤</button></div>
+<div class="modal sk-modal" id="sidekickModal">
+  <div class="sheet sk-sheet" id="skSheet">
+    <div class="sk-head" id="skHead" title="Drag to move - double-click to recenter">
+      <span class="sk-sprite">🤲</span>
+      <span class="sk-ht"><b>Soda Sprite</b><span class="sk-sub">your little helper</span></span>
+      <button class="sk-x" id="skClear" title="Clear this chat">🧽</button>
+      <button class="sk-x" id="skClose" title="Close">✕</button>
+    </div>
+    <div class="hint sk-hint">I only help <b>you</b> — ideas, scene descriptions, what your character could do next. I won't speak for your characters. 🫧</div>
+    <div class="sk-chips" id="skChips"></div>
+    <div id="skLog" class="sk-log"></div>
+    <div class="sk-row">
+      <textarea id="skInput" class="sk-input" placeholder="Ask for ideas, a scene, or what to do next…"></textarea>
+      <button class="sk-send" id="skSend">Send</button>
+    </div>
   </div>
 </div>
 
@@ -818,6 +860,33 @@
   </div>
 </div>
 
+
+<!-- Build 73: Peace of mind modals -->
+<div class="modal" id="bkModal">
+  <div class="sheet"><h3>🛟 Backups</h3>
+    <div class="hint" style="margin-bottom:10px;">SodaPop auto-saves snapshots on this device. Restore any point if something goes wrong. Backups never include your API key.</div>
+    <div class="row" style="margin-bottom:10px;"><button class="btn-primary" id="bkNewBtn" style="flex:1;">📸 Back up now</button><button class="btn-ghost" id="bkExportBtn">⬇ Export file</button></div>
+    <div id="bkList" style="max-height:52vh;overflow:auto;"></div>
+    <div class="row"><button class="btn-ghost" id="bkClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="healthModal">
+  <div class="sheet"><h3>🩺 Story health check</h3>
+    <div class="hint" style="margin-bottom:10px;">Scans this chat for things that confuse the AI — and fixes the safe ones in one tap.</div>
+    <div id="healthBody" style="max-height:56vh;overflow:auto;"></div>
+    <div class="row"><button class="btn-ghost" id="healthClose">Close</button><button class="btn-soft" id="healthFixAll">🛠️ Fix all safe</button><button class="btn-primary" id="healthRescan">🩺 Re-scan</button></div>
+  </div>
+</div>
+
+<div class="modal" id="inspectModal">
+  <div class="sheet"><h3>🔍 What the AI sees</h3>
+    <div id="inspectStats" class="hint" style="margin-bottom:8px;"></div>
+    <pre id="inspectPrompt" style="max-height:54vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.62em;line-height:1.45;background:rgba(0,0,0,.05);border-radius:12px;padding:10px;margin:0;"></pre>
+    <div class="row" style="margin-top:10px;"><button class="btn-ghost" id="inspectClose">Close</button><button class="btn-soft" id="inspectCopy">📋 Copy prompt</button></div>
+  </div>
+</div>
+
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none;">
 <input type="file" id="photoInput" accept="image/*" style="display:none;">
 <div class="toast" id="toast"></div>
@@ -827,7 +896,8 @@
   "use strict";
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
-  const BUILD="72"; /* Build 71: off-screen allies no longer mislabeled as antagonists; scene-integrity fix */
+  const BKEY="sodapop.backups";
+  const BUILD="75"; /* Build 75: per-chat avatar (editable in Chat details + shown in header) and a premium draggable Soda Sprite sidekick with quick chips; Build 74: importing a JSON now KEEPS your uploaded/generated pictures */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -836,7 +906,8 @@
   /* ---------- state ---------- */
   let state={threads:[],activeId:null,seq:1,gseq:1,trash:[],ui:{scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",avatar:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},showCover:true,wallpaper:"none",bubbleShape:"22",bubbleTheme:"soda",sound:true,calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false,voiceName:"",voiceRate:0.98}};
   function load(){
-    try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); state=Object.assign(state,d); } }catch(e){}
+    let _raw=null; try{ _raw=localStorage.getItem(KEY); }catch(e){}
+    if(_raw){ try{ const d=JSON.parse(_raw); if(d&&typeof d==="object") state=Object.assign(state,d); }catch(e){ try{ localStorage.setItem("sodapop.corrupt."+Date.now(), _raw); }catch(_){} try{ const _snaps=snapshots(); if(_snaps.length){ state=Object.assign(state, JSON.parse(_snaps[0].data)); setTimeout(function(){ try{ toast("Main save looked corrupt — restored your latest backup 🛟"); }catch(_){} },900); } }catch(_){} } }
     state.threads=state.threads||[];
     state.ui=Object.assign({scale:1,fizz:"on",provider:"demo",key:"",model:"",baseUrl:"",imageModel:"gpt-image-1",calm:false,paper:false,slim:false,onestop:false,peopletap:false,groupsame:false,twotone:false,widthcap:false,gallery:false,voiceName:"",voiceRate:0.98},state.ui||{});
     state.ui.avatar=Object.assign({size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},state.ui.avatar||{});
@@ -847,7 +918,7 @@
     if(state.ui.sound===undefined) state.ui.sound=true;
     if(!Array.isArray(state.skMsgs)) state.skMsgs=[];
   }
-  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast("Storage full — export a backup!"); } }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); try{ pushSnapshot(false); }catch(e){} }catch(e){ toast("Storage full — export a backup!"); } }
   function cur(){ return state.threads.find(t=>t.id===state.activeId)||null; }
 
   /* ---------- normalizers ---------- */
@@ -976,7 +1047,8 @@
 
   /* ---------- render chat ---------- */
   function setHeaderAvatar(th){ const el=$("#headerAv"); if(!el) return; el.innerHTML="";
-    let a=""; const sp=buildSpeakers(th); if(sp.length){ a=(sp[0].ref&&sp[0].ref.avatar)||""; }
+    let a=(th&&(th.chatAvatar||(th.general&&th.general.avatar)))||"";
+    if(!a){ const sp=buildSpeakers(th); if(sp.length){ a=(sp[0].ref&&sp[0].ref.avatar)||""; } }
     if(!a){ const u=activeUser(th); a=(u&&u.avatar)||""; }
     if(/^(https?:|data:)/i.test(a)){ const im=document.createElement("img"); im.src=a; im.onerror=function(){this.remove();}; el.appendChild(im); }
     else el.textContent=a||"🫧";
@@ -1520,6 +1592,102 @@
     });
     const r=$("#chatTitle").getBoundingClientRect(); pop.style.minWidth="220px"; pop.style.maxHeight="60vh"; pop.style.overflowY="auto"; pop.classList.add("show");
     pop.style.left=Math.max(6,Math.min(r.left, window.innerWidth-240))+"px"; pop.style.top=(r.bottom+6)+"px";
+  }
+  /* ===== Build 73 — Peace of Mind: auto-backup, health check, prompt inspector ===== */
+  function _pad2(n){ return (n<10?"0":"")+n; }
+  function fmtAgo(ts){ const d=Date.now()-ts; if(d<0) return "just now"; const s=Math.floor(d/1000); if(s<60) return s+"s ago"; const m=Math.floor(s/60); if(m<60) return m+"m ago"; const h=Math.floor(m/60); if(h<24) return h+"h ago"; return Math.floor(h/24)+"d ago"; }
+  function snapshots(){ try{ const raw=localStorage.getItem(BKEY); const a=raw?JSON.parse(raw):[]; return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  let _lastSnapTry=0;
+  function pushSnapshot(force){
+    try{
+      const now=Date.now();
+      if(!force){ if(now-_lastSnapTry<120000) return; _lastSnapTry=now; }
+      const obj=exportObj(); const data=JSON.stringify(obj);
+      const list=snapshots();
+      if(!force){ const last=list[0]; if(last && last.active===obj.activeId && last.count===(obj.threads||[]).length && last.size && Math.abs(last.size-data.length)<40) return; }
+      const cand=[{ts:now, build:String(BUILD), size:data.length, active:obj.activeId||null, count:(obj.threads||[]).length, data:data}].concat(list);
+      while(cand.length>6) cand.pop();
+      let total=cand.reduce((a,s)=>a+(s.size||0),0);
+      while(total>3000000 && cand.length>1){ total-=(cand.pop().size||0); }
+      let tries=0;
+      while(tries<6){
+        try{ localStorage.setItem(BKEY, JSON.stringify(cand)); break; }
+        catch(e){ if(cand.length<=1) return; cand.pop(); tries++; }
+      }
+      try{ updateBackupBadge(); }catch(e){}
+    }catch(e){}
+  }
+  function updateBackupBadge(){ const list=snapshots(); const el=document.getElementById("bkStatus"); if(!el) return;
+    if(!list.length){ el.textContent="No backups yet — auto-backup starts as you chat."; return; }
+    el.textContent="🛟 Last backup "+fmtAgo(list[0].ts)+" · "+list.length+" saved"; }
+  function openBackups(){ const list=snapshots(); const box=document.getElementById("bkList"); if(!box) return; updateBackupBadge(); box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="hint">No snapshots yet — tap “📸 Back up now”.</div>'; }
+    else list.forEach(function(s,i){
+      const d=document.createElement("div");
+      d.style.cssText="display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 10px;margin-bottom:8px;";
+      const info=document.createElement("div");
+      info.innerHTML="<b>"+new Date(s.ts).toLocaleString()+"</b><br><span style='opacity:.62;font-size:.8em;'>"+((s.count!=null?s.count:"?")+" chat"+(s.count===1?"":"s"))+" · "+Math.round((s.size||0)/1024)+" KB · v"+(s.build||"?")+" · "+fmtAgo(s.ts)+"</span>";
+      const btns=document.createElement("div"); btns.style.cssText="display:flex;gap:6px;flex:0 0 auto;";
+      const rb=document.createElement("button"); rb.className="btn-primary"; rb.textContent="Restore"; rb.onclick=function(){ restoreSnapshot(i); };
+      const db=document.createElement("button"); db.className="btn-ghost"; db.textContent="⬇"; db.title="Download .json"; db.onclick=function(){ try{ download(s.data,"sodapop-backup-"+s.ts+".json"); toast("Downloaded ⬇"); }catch(e){ toast("Download failed"); } };
+      btns.appendChild(rb); btns.appendChild(db); d.appendChild(info); d.appendChild(btns); box.appendChild(d);
+    });
+    document.getElementById("bkModal").classList.add("show");
+  }
+  function restoreSnapshot(i){ const list=snapshots(); const s=list[i]; if(!s){ toast("That backup is gone"); return; }
+    if(!confirm("Restore the backup from "+new Date(s.ts).toLocaleString()+"?\n\nThis replaces your current data. (A safety snapshot of right now is saved first.)")) return;
+    try{ pushSnapshot(true); const obj=JSON.parse(s.data); importJSON(obj); toast("Restored 🛟"); try{ document.getElementById("bkModal").classList.remove("show"); }catch(e){} }
+    catch(e){ toast("Restore failed: "+((e&&e.message)||e)); } }
+  function _normTxt(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
+  function _coreLore(th){ return (th.lore||[]).filter(function(l){ return l.enabled!==false && (l.always===true || String(l.priority)==="100"); }); }
+  function _coreLen(th){ return _coreLore(th).reduce(function(a,l){ return a+("["+(l.title||"")+"] "+String(l.text||"")).length+1; },0); }
+  const loreBudgetForCheck=15000;
+  function storyHealth(th){
+    const issues=[];
+    (function(){ const ot=th.openThreads||[]; const seen={}; let dupes=0; ot.forEach(function(x){ const k=_normTxt(x&&x.text); if(!k) return; if(seen[k]) dupes++; else seen[k]=1; });
+      if(dupes>0) issues.push({level:"warn",area:"Open threads",text:dupes+" duplicate plot beat"+(dupes>1?"s":"")+" — the AI reads them every turn.",fix:{label:"Remove duplicates",apply:function(){ const keep=[],s={}; (th.openThreads||[]).forEach(function(it){ const k=_normTxt(it&&it.text); if(k&&s[k]) return; if(k) s[k]=1; keep.push(it); }); th.openThreads=keep; return true; }}});
+    })();
+    (function(){ const seen={}; let dupes=0; (th.lore||[]).forEach(function(l){ const k=String(l&&l.title||"").trim().toLowerCase(); if(!k) return; if(seen[k]) dupes++; else seen[k]=1; });
+      if(dupes>0) issues.push({level:"warn",area:"Lore",text:dupes+" duplicate lore title"+(dupes>1?"s":"")+".",fix:{label:"Remove duplicate entries",apply:function(){ const seen={}; th.lore=(th.lore||[]).filter(function(l){ const k=String(l&&l.title||"").trim().toLowerCase(); if(!k) return true; if(seen[k]) return false; seen[k]=1; return true; }); return true; }}});
+    })();
+    (function(){ const cl=_coreLen(th); const n=_coreLore(th).length;
+      if(cl>loreBudgetForCheck){ issues.push({level:"warn",area:"Lore budget",text:"Always-on lore is ~"+Math.round(cl/1000)+"k chars ("+n+" entries), over the "+Math.round(loreBudgetForCheck/1000)+"k comfort zone — it buries key rules and squeezes out optional lore. Trimming sharpens replies.",fix:{auto:false,label:"Auto-trim to budget",apply:function(){ const core=_coreLore(th).slice().sort(function(a,b){ const pa=parseFloat(a.priority)||0, pb=parseFloat(b.priority)||0; if(pa!==pb) return pa-pb; return String(b.text||"").length-String(a.text||"").length; }); let cur=_coreLen(th); for(let k=0;k<core.length;k++){ if(cur<=13000) break; const l=core[k]; if(String(l.priority)==="100") continue; if(l.always){ const before=("["+(l.title||"")+"] "+String(l.text||"")).length+1; l.always=false; cur-=before; } } return true; }}}); }
+      else issues.push({level:"ok",area:"Lore budget",text:"Always-on lore is ~"+Math.round(cl/1000)+"k / "+Math.round(loreBudgetForCheck/1000)+"k — healthy."});
+    })();
+    (function(){ const names=new Set(); (th.cast||[]).forEach(function(c){ names.add(String(c&&c.name||"").toLowerCase()); }); (th.npcs||[]).forEach(function(n){ names.add(String(n&&n.name||"").toLowerCase()); }); names.add("narrator"); names.add("narration"); const u=(th.userProfiles||[]).find(function(x){ return x.id===th.activeUserId; }); if(u&&u.chatName) names.add(String(u.chatName).toLowerCase());
+      const bad={}; (th.messages||[]).forEach(function(m){ if(!m||m.role==="user") return; const sp=String(m.speaker||"").toLowerCase(); if(!sp||sp==="system") return; if(!names.has(sp)) bad[m.speaker]=(bad[m.speaker]||0)+1; });
+      const arr=Object.keys(bad); if(arr.length) issues.push({level:"info",area:"Messages",text:"Unknown speaker name"+(arr.length>1?"s":"")+" in history: "+arr.slice(0,6).map(function(x){ return "“"+x+"” ("+bad[x]+")"; }).join(", ")+". Often an off-scene character replying — usually harmless.",});
+    })();
+    (function(){ if(!String((th.general||{}).description||"").trim()) issues.push({level:"warn",area:"Story",text:"Story description is empty — the narrator has no premise to anchor the scene.",}); })();
+    (function(){ let bad=0; (th.cast||[]).forEach(function(c){ if(!String(c&&c.name||"").trim()) bad++; }); (th.npcs||[]).forEach(function(n){ if(!String(n&&n.name||"").trim()) bad++; }); if(bad) issues.push({level:"warn",area:"Characters",text:bad+" character(s) missing a name.",}); })();
+    (function(){ const bad=(th.lore||[]).filter(function(l){ return l.enabled!==false && !String(l&&l.text||"").trim(); }).length; if(bad) issues.push({level:"info",area:"Lore",text:bad+" lore entr"+(bad>1?"ies":"y")+" with no text.",}); })();
+    return issues;
+  }
+  function openHealth(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } const issues=storyHealth(th); const box=document.getElementById("healthBody"); if(!box) return; box.innerHTML="";
+    const warn=issues.filter(function(i){ return i.level==="warn"; }).length;
+    const head=document.createElement("div"); head.className="hint"; head.style.marginBottom="10px";
+    head.innerHTML = warn? ("<b style='color:#c0392b'>⚠️ "+warn+" thing"+(warn>1?"s":"")+" worth fixing</b>") : "<b style='color:#2e7d32'>✅ No problems found — this chat looks healthy.</b>";
+    box.appendChild(head);
+    issues.forEach(function(is){ const d=document.createElement("div"); d.style.cssText="border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 10px;margin-bottom:8px;";
+      const badge=is.level==="warn"?"⚠️":(is.level==="ok"?"✅":"ℹ️");
+      d.innerHTML="<div style='font-weight:700;font-size:.9em;'>"+badge+" "+esc(is.area)+"</div><div style='font-size:.86em;opacity:.85;margin-top:2px;'>"+esc(is.text)+"</div>";
+      if(is.fix){ const b=document.createElement("button"); b.className="btn-primary"; b.textContent="🛠️ "+is.fix.label; b.style.marginTop="6px"; b.onclick=function(){ try{ const changed=is.fix.apply(); if(changed) save(); try{ renderChat(); }catch(e){} try{ renderCast(); }catch(e){} try{ renderLore(); }catch(e){} try{ renderWhoRow(); }catch(e){} openHealth(); toast("Fixed ✔"); }catch(e){ toast("Fix failed: "+((e&&e.message)||e)); } }; d.appendChild(b); }
+      box.appendChild(d);
+    });
+    document.getElementById("healthModal").classList.add("show");
+  }
+  function fixAllSafe(){ const th=cur(); if(!th) return; let n=0;
+    for(let pass=0; pass<6; pass++){ const issues=storyHealth(th); const fixes=issues.filter(function(i){ return i.fix && i.fix.auto!==false; }); if(!fixes.length) break; let did=false; fixes.forEach(function(f){ try{ if(f.fix.apply()){ n++; did=true; } }catch(e){} }); if(!did) break; }
+    if(n){ save(); } try{ renderChat(); }catch(e){} try{ renderCast(); }catch(e){} try{ renderLore(); }catch(e){} try{ renderWhoRow(); }catch(e){} openHealth(); toast(n?("Fixed "+n+" issue"+(n>1?"s":"")+" 🛠️"):"Nothing to auto-fix");
+  }
+  function openInspector(){ const th=cur(); if(!th){ toast("Open a chat first"); return; } let target; try{ target=pickTargets(th)[0]||{name:"Narrator"}; }catch(e){ target={name:"Narrator"}; }
+    let prompt=""; try{ prompt=buildSystem(th,target); }catch(e){ prompt="(could not build prompt: "+((e&&e.message)||e)+")"; }
+    const present=(th.cast||[]).filter(function(c){ return c.enabled!==false && isHere(th,c); }).map(function(c){ return c.name; }).concat((th.npcs||[]).filter(function(n){ return n.enabled!==false && npcActive(th,n); }).map(function(n){ return n.name; }));
+    const cl=_coreLen(th); const tokens=Math.ceil(prompt.length/4);
+    const st=document.getElementById("inspectStats");
+    if(st) st.innerHTML="<b>Replying as:</b> "+esc(target.name)+"<br><b>Present in scene:</b> "+(present.length?esc(present.join(", ")):"(none)")+"<br><b>Always-on lore:</b> ~"+Math.round(cl/1000)+"k chars &middot; <b>Prompt:</b> "+prompt.length.toLocaleString()+" chars &asymp; "+tokens.toLocaleString()+" tokens";
+    const pr=document.getElementById("inspectPrompt"); if(pr) pr.textContent=prompt;
+    document.getElementById("inspectModal").classList.add("show");
   }
   function previewAI(){
     const th=cur(); if(!th){ toast("Open a chat first"); return; }
@@ -2082,6 +2250,7 @@
   const detailsSpec=[
     {type:"section",label:"💬 Chat basics"},
     {key:"title",label:"Chat title",type:"text"},
+    {key:"chatAvatar",label:"Chat avatar — the picture that stands for this chat itself (shows in the header & chat list)",type:"avatar"},
     {key:"general.description",label:"Story description (narrator sets the scene with this)",type:"textarea"},
     {key:"general.greeting",label:"Opening line (optional — how the story begins)",type:"textarea"},
     {type:"section",label:"🎭 Writing style & rules"},
@@ -2100,10 +2269,42 @@
     {key:"general.visualDefs",label:"Character look notes (kept consistent in pictures)",type:"textarea"}
   ];
   function openDetails(t){ t=t||cur(); if(!t) return;
-    const copy={title:t.title,general:JSON.parse(JSON.stringify(t.general))};
-    openForm("Chat details",detailsSpec,copy,(data)=>{ t.title=data.title||"Untitled"; t.general=Object.assign(t.general,data.general); save(); renderChat(); renderChatList(); toast("Chat updated ✨"); }); }
+    const copy={title:t.title,chatAvatar:t.chatAvatar||"",general:JSON.parse(JSON.stringify(t.general))};
+    openForm("Chat details",detailsSpec,copy,(data)=>{ t.title=data.title||"Untitled"; t.chatAvatar=(data.chatAvatar!=null?data.chatAvatar:(t.chatAvatar||"")); t.general=Object.assign(t.general,data.general); save(); renderChat(); renderChatList(); try{ setHeaderAvatar(cur()); }catch(e){} toast("Chat updated ✨"); }); }
 
   /* ---------- import / export ---------- */
+  // --- Build 74: don't wipe uploaded/generated pictures when importing a JSON ---
+  function _avKey(s){ return String(s||"").toLowerCase().replace(/\s+/g," ").trim(); }
+  function _collectAvatars(){
+    const store={};
+    function put(name,av){ const k=_avKey(name); if(k&&av&&!store[k]) store[k]=av; }
+    (state.threads||[]).forEach(function(th){
+      (th.cast||[]).forEach(function(c){ put(c.name,c.avatar); });
+      (th.npcs||[]).forEach(function(n){ put(n.name,n.avatar); });
+      (th.userProfiles||[]).forEach(function(u){ put(u.chatName||u.label,u.avatar); });
+    });
+    return store;
+  }
+  function _fillAvatars(th,store){
+    let n=0;
+    (th.cast||[]).forEach(function(c){ if(!c.avatar){ const a=store[_avKey(c.name)]; if(a){ c.avatar=a; n++; } } });
+    (th.npcs||[]).forEach(function(x){ if(!x.avatar){ const a=store[_avKey(x.name)]; if(a){ x.avatar=a; n++; } } });
+    (th.userProfiles||[]).forEach(function(u){ if(!u.avatar){ const a=store[_avKey(u.chatName||u.label)]; if(a){ u.avatar=a; n++; } } });
+    return n;
+  }
+  function _preserveAvatars(oldTh,newTh){
+    if(!oldTh||!newTh) return 0; let n=0;
+    const C={}; (oldTh.cast||[]).forEach(function(c){ if(c.id) C["c"+c.id]=c.avatar; if(c.name) C["n"+_avKey(c.name)]=c.avatar; });
+    (newTh.cast||[]).forEach(function(c){ if(!c.avatar){ const a=C["c"+c.id]||C["n"+_avKey(c.name)]; if(a){ c.avatar=a; n++; } } });
+    const N={}; (oldTh.npcs||[]).forEach(function(x){ if(x.id) N["c"+x.id]=x.avatar; if(x.name) N["n"+_avKey(x.name)]=x.avatar; });
+    (newTh.npcs||[]).forEach(function(x){ if(!x.avatar){ const a=N["c"+x.id]||N["n"+_avKey(x.name)]; if(a){ x.avatar=a; n++; } } });
+    const U={}; (oldTh.userProfiles||[]).forEach(function(u){ if(u.id) U["c"+u.id]=u.avatar; const k=u.chatName||u.label; if(k) U["n"+_avKey(k)]=u.avatar; });
+    (newTh.userProfiles||[]).forEach(function(u){ if(!u.avatar){ const a=U["c"+u.id]||U["n"+_avKey(u.chatName||u.label)]; if(a){ u.avatar=a; n++; } } });
+    if(!newTh.chatAvatar && oldTh.chatAvatar){ newTh.chatAvatar=oldTh.chatAvatar; n++; }
+    if(!newTh.narratorAvatar && oldTh.narratorAvatar){ newTh.narratorAvatar=oldTh.narratorAvatar; n++; }
+    if(newTh.general && !newTh.general.avatar && oldTh.general && oldTh.general.avatar){ newTh.general.avatar=oldTh.general.avatar; n++; }
+    return n;
+  }
   function importJSON(obj){
     let incoming=[];
     if(Array.isArray(obj)) incoming=obj;
@@ -2111,12 +2312,13 @@
     else if(obj&&(obj.id||obj.cast||obj.messages)) incoming=[obj];
     else throw new Error("no threads");
     incoming=incoming.map(normThread);
-    let added=0,updated=0;
-    incoming.forEach(t=>{ const i=state.threads.findIndex(x=>x.id===t.id); if(i>=0){ state.threads[i]=t; updated++; } else { state.threads.push(t); added++; } });
+    const avStore=_collectAvatars();
+    let added=0,updated=0,kept=0;
+    incoming.forEach(t=>{ const i=state.threads.findIndex(x=>x.id===t.id); if(i>=0){ kept+=_preserveAvatars(state.threads[i],t); kept+=_fillAvatars(t,avStore); state.threads[i]=t; updated++; } else { kept+=_fillAvatars(t,avStore); state.threads.push(t); added++; } });
     if(!cur() && incoming[0]) state.activeId=incoming[0].id;
     if(obj&&obj.activeId && state.threads.some(x=>x.id===obj.activeId)) state.activeId=obj.activeId;
     save(); renderChat(); renderChatList(); renderCast(); renderNpc(); renderLore(); renderYou();
-    toast("Imported "+incoming.length+" chat"+(incoming.length!==1?"s":"")+" ✨ ("+added+" new, "+updated+" updated)");
+    toast("Imported "+incoming.length+" chat"+(incoming.length!==1?"s":"")+" ✨ ("+added+" new, "+updated+" updated"+(kept?", "+kept+" picture"+(kept!==1?"s":"")+" kept":"")+")");
   }
   function exportObj(){ return {threads:state.threads,activeId:state.activeId,seq:state.seq||1,gseq:state.gseq||1,trash:state.trash||[]}; }
   const CANNED_CHIPS=["*stays quiet and waits*","\"...what do you want.\"","*looks away, ears flat*","*says nothing, just watches*","\"...fine.\"","*sighs and gives in*"];
@@ -2824,7 +3026,28 @@
   function openSidekick(){ if(!cur()){ toast("Open a chat first"); return; } skRender(); const m=document.getElementById("sidekickModal"); if(m) m.classList.add("show"); }
   function skDemo(txt){ const t=(txt||"").toLowerCase(); if(/idea|next|suggest|stuck|what.*do/.test(t)) return "Here are a few ways to go:\n1. Let your character push back - a sharp line that breaks the tension.\n2. Give one idol a tiny crack in his wall: a flinch, a held breath, a hand that stops halfway.\n3. End the beat on a small physical detail (the bowl of cold water, the cut hand, the hum under the skin)."; if(/describe|scene|setting/.test(t)) return "Ground it in the senses: the cold of the roof, the smell of black tea, the hum under the skin. Short sentences land harder when it is heavy. What does your character notice first?"; return "I am here! Add your API key in the AI brain settings so I can help for real - or ask me for ideas, a scene prompt, or what your character could do next."; }
   async function skSend(){ const inp=document.getElementById("skInput"); if(!inp) return; const txt=(inp.value||"").trim(); if(!txt) return; state.skMsgs=state.skMsgs||[]; state.skMsgs.push({role:"user",text:txt}); inp.value=""; skRender(); save(); const th=cur(); let ctx=""; if(th){ const u=activeUser(th); const cast=(th.cast||[]).map(function(c){return c.name;}).join(", "); ctx=" Current story: \""+(th.title||"")+"\". The user's character: "+((u&&u.chatName)||"the user")+". Other characters: "+(cast||"none")+". Setting: "+((th.general&&th.general.description)?String(th.general.description).slice(0,300):""); } const sys="You are Soda Sprite, a warm, bubbly assistant inside the user's roleplay writing app. You help ONLY the human user: brainstorm plot ideas, describe scenes, suggest what THEIR character could do or say, summarize, answer questions, and get them unstuck. NEVER write dialogue or actions for the other characters (the idols/NPCs) - that belongs to the story AI. Keep answers warm, encouraging, concise, and easy to read (short lines, simple words)."+ctx; const hist=(state.skMsgs||[]).slice(-8).map(function(m){return {role:(m.role==="user"?"user":"assistant"),content:m.text};}); const btn=document.getElementById("skSend"); if(btn){btn.disabled=true;btn.textContent="...";} let reply; try{ if(state.ui.provider!=="demo"&&state.ui.key){ reply=await apiChat([{role:"system",content:sys}].concat(hist),0.7); } else { await wait(400); reply=skDemo(txt); } }catch(e){ reply="Hmm, I could not reach the brain ("+e.message+"). Check your API key in the AI brain settings and try again."; } state.skMsgs.push({role:"assistant",text:reply}); save(); skRender(); if(btn){btn.disabled=false;btn.textContent="Send";} }
-  (function(){ var sm=document.getElementById("sidekickModal"); if(sm){ sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); } var sc=document.getElementById("skClose"); if(sc) sc.onclick=function(){ if(sm) sm.classList.remove("show"); }; var ss=document.getElementById("skSend"); if(ss) ss.onclick=skSend; var si=document.getElementById("skInput"); if(si) si.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); skSend(); } }); var sb=document.getElementById("sidekickBtn"); if(sb) sb.onclick=openSidekick; var tm=document.getElementById("toolsModal"); if(tm){ tm.addEventListener("click",function(e){ if(e.target===tm) tm.classList.remove("show"); }); var tc=document.getElementById("toolsClose"); if(tc) tc.onclick=function(){ tm.classList.remove("show"); }; var tb=tm.querySelectorAll("[data-click]"); for(var i=0;i<tb.length;i++){ (function(b){ b.onclick=function(){ var id=b.getAttribute("data-click"); tm.classList.remove("show"); var el=document.getElementById(id); if(el) el.click(); }; })(tb[i]); } } var ha=document.getElementById("headerAv"); if(ha) ha.addEventListener("click",function(e){ if(state.ui.peopletap){ e.stopPropagation(); document.body.classList.toggle("peopleOpen"); } }); })();
+  (function(){ var sm=document.getElementById("sidekickModal"); if(sm){ sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); } var sc=document.getElementById("skClose"); if(sc) sc.onclick=function(){ if(sm) sm.classList.remove("show"); }; var ss=document.getElementById("skSend"); if(ss) ss.onclick=skSend; var si=document.getElementById("skInput"); if(si) si.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); skSend(); } }); var sb=document.getElementById("sidekickBtn"); if(sb) sb.onclick=openSidekick; var tm=document.getElementById("toolsModal"); if(tm){ tm.addEventListener("click",function(e){ if(e.target===tm) tm.classList.remove("show"); }); var tc=document.getElementById("toolsClose"); if(tc) tc.onclick=function(){ tm.classList.remove("show"); }; var tb=tm.querySelectorAll("[data-click]"); for(var i=0;i<tb.length;i++){ (function(b){ b.onclick=function(){ var id=b.getAttribute("data-click"); tm.classList.remove("show"); var el=document.getElementById(id); if(el) el.click(); }; })(tb[i]); } } var ha=document.getElementById("headerAv"); if(ha) ha.addEventListener("click",function(e){ if(state.ui.peopletap){ e.stopPropagation(); document.body.classList.toggle("peopleOpen"); } });
+  /* ===== Build 75: Soda Sprite glow-up - quick chips, drag, clear ===== */
+  (function(){
+    var skSheetEl=document.getElementById("skSheet"), skHeadEl=document.getElementById("skHead");
+    var chipsBox=document.getElementById("skChips"), clrBtn=document.getElementById("skClear");
+    var SKC=[["\uD83D\uDCA1 Next ideas","Give me 3 ideas for what my character could do next."],["\u270D\uFE0F Draft my message","Draft a message my character could send next, in my voice."],["\uD83C\uDFAC Describe scene","Describe the current scene with vivid sensory detail."],["\uD83D\uDD25 Add tension","Suggest ways to add romantic tension and angst to this moment."],["\uD83D\uDE0C Lighten it","Give me a few lighter, playful beats for this scene."],["\uD83E\uDDE9 Recap","Recap what just happened and what each character wants right now."]];
+    if(chipsBox && !chipsBox.getAttribute("data-done")){ chipsBox.setAttribute("data-done","1");
+      for(var ci=0;ci<SKC.length;ci++){ (function(cp){ var b=document.createElement("button"); b.type="button"; b.textContent=cp[0];
+        b.onclick=function(){ var ip=document.getElementById("skInput"); if(!ip) return; ip.value=cp[1]; var sb=document.getElementById("skSend"); if(sb) sb.click(); };
+        chipsBox.appendChild(b); })(SKC[ci]); }
+    }
+    if(clrBtn && !clrBtn.getAttribute("data-done")){ clrBtn.setAttribute("data-done","1"); clrBtn.onclick=function(){ state.skMsgs=[]; save(); skRender(); }; }
+    if(skHeadEl && skSheetEl && !skHeadEl.getAttribute("data-drag")){ skHeadEl.setAttribute("data-drag","1");
+      var dx=0,dy=0,dragging=false;
+      skHeadEl.addEventListener("pointerdown",function(e){ if(e.target.closest("button")) return; dragging=true; var r=skSheetEl.getBoundingClientRect(); dx=e.clientX-r.left; dy=e.clientY-r.top; skHeadEl.classList.add("dragging"); try{ skHeadEl.setPointerCapture(e.pointerId); }catch(_e){} });
+      skHeadEl.addEventListener("pointermove",function(e){ if(!dragging) return; var w=skSheetEl.offsetWidth,h=skSheetEl.offsetHeight; var x=Math.max(6,Math.min(window.innerWidth-w-6,e.clientX-dx)); var y=Math.max(6,Math.min(window.innerHeight-h-6,e.clientY-dy)); skSheetEl.style.position="fixed"; skSheetEl.style.left=x+"px"; skSheetEl.style.top=y+"px"; skSheetEl.style.margin="0"; });
+      var stopDrag=function(){ dragging=false; skHeadEl.classList.remove("dragging"); };
+      skHeadEl.addEventListener("pointerup",stopDrag); skHeadEl.addEventListener("pointercancel",stopDrag);
+      skHeadEl.addEventListener("dblclick",function(){ skSheetEl.style.position=""; skSheetEl.style.left=""; skSheetEl.style.top=""; skSheetEl.style.margin=""; });
+    }
+  })();
+ })();
   /* ---------- Build 66: read-aloud voice picker ---------- */
   function populateVoices(){ try{ var sel=document.getElementById("voiceSel"); if(!sel||!window.speechSynthesis) return; var vs=window.speechSynthesis.getVoices()||[]; var cur=state.ui.voiceName||""; sel.innerHTML='<option value="">Device default</option>'; for(var i=0;i<vs.length;i++){ var o=document.createElement("option"); o.value=vs[i].name; o.textContent=vs[i].name+(vs[i].lang?(" ("+vs[i].lang+")"):""); sel.appendChild(o); } sel.value=cur; var r=document.getElementById("voiceRate"); if(r){ r.value=(typeof state.ui.voiceRate==="number"?state.ui.voiceRate:0.98); } var rv=document.getElementById("voiceRateV"); if(rv){ rv.textContent=(typeof state.ui.voiceRate==="number"?state.ui.voiceRate:0.98).toFixed(2); } }catch(e){} }
   (function(){ var sel=document.getElementById("voiceSel"); if(sel) sel.onchange=function(){ state.ui.voiceName=sel.value||""; save(); };
@@ -2837,6 +3060,18 @@
   { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
   setTimeout(()=>{ try{ toast("✅ SodaPop updated · Build "+BUILD); }catch(e){} }, 500);
   if(cur()) renderWhoRow();
+  function _w(id,fn){ const el=document.getElementById(id); if(el) el.onclick=fn; }
+  try{ updateBackupBadge(); }catch(e){}
+  _w("healthBtn", openHealth); _w("inspectBtn", openInspector);
+  _w("bkNowBtn", function(){ pushSnapshot(true); updateBackupBadge(); toast("Snapshot saved 🛟"); });
+  _w("bkOpenBtn", openBackups);
+  _w("bkNewBtn", function(){ pushSnapshot(true); openBackups(); toast("Snapshot saved 🛟"); });
+  _w("bkExportBtn", exportAll);
+  _w("bkClose", function(){ try{ document.getElementById("bkModal").classList.remove("show"); }catch(e){} });
+  _w("healthClose", function(){ try{ document.getElementById("healthModal").classList.remove("show"); }catch(e){} });
+  _w("healthRescan", openHealth); _w("healthFixAll", fixAllSafe);
+  _w("inspectClose", function(){ try{ document.getElementById("inspectModal").classList.remove("show"); }catch(e){} });
+  _w("inspectCopy", function(){ try{ const t=document.getElementById("inspectPrompt").textContent||""; navigator.clipboard.writeText(t); toast("Copied 📋"); }catch(e){ toast("Copy failed"); } });
 })();
 </script>
 </body>
