@@ -965,7 +965,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="80"; /* Build 80: Supabase cloud sync - connect an account (Project URL + anon key), sign in/up with email+password, auto-sync whole library across devices, optional AES-GCM passphrase encryption; API key never uploaded & kept per-device. Fully inert until configured. B79: swipe+rewind/branch. B77: calm looks. */
+  const BUILD="81"; /* Build 81: Supabase URL auto-clean - sbCleanUrl strips /rest/v1 (or /auth, /storage, etc.), query/hash and trailing slashes and adds https so pasting the full REST URL no longer breaks sign-in ("Invalid path specified in request URL"). Save&connect stores cleaned URL + resets client. B80: cloud sync. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3254,10 +3254,12 @@
     s.onerror=function(){ var q=window.__sbQ||[]; window.__sbQ=null; q.forEach(function(x){ x.rej(new Error("Could not load the Supabase library — check your connection.")); }); };
     document.head.appendChild(s);
   }); }
+  function sbCleanUrl(u){ u=String(u||"").trim(); if(!u) return ""; if(u.indexOf("://")<0) u="https://"+u; var cut=u.search(/\/(rest|auth|storage|realtime|functions|graphql)\//i); if(cut>0) u=u.slice(0,cut); u=u.replace(/[?#].*$/,""); while(u.charAt(u.length-1)==="/"){ u=u.slice(0,-1); } var m=u.match(/^(https?:\/\/[^\/]+)/i); return m?m[1]:u; }
   async function sbClient(){
     var c=sbCfg(); if(!c.url||!c.key) throw new Error("Add your Project URL and anon key first.");
+    var _u=sbCleanUrl(c.url); if(_u && _u!==c.url){ c.url=_u; sbSetCfg(c); }
     await sbLoadSdk();
-    if(!sbClientObj){ sbClientObj=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    if(!sbClientObj){ sbClientObj=window.supabase.createClient(_u,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
       try{ sbClientObj.auth.onAuthStateChange(function(_e,sess){ sbUserEmail=(sess&&sess.user&&sess.user.email)||""; try{ renderSync(); }catch(e){} }); }catch(e){}
     }
     return sbClientObj;
@@ -3308,7 +3310,7 @@
       box.appendChild(sbNote("One-time setup: make a free Supabase project, then paste its <b>Project URL</b> and <b>anon public key</b> below (Project Settings → API). I’ll give you the exact steps."));
       box.appendChild(sbField("Project URL","syncUrl","text","the Project URL from Supabase Settings → API",c.url||""));
       box.appendChild(sbField("Anon public key","syncKey","text","the long anon/public key",c.key||""));
-      box.appendChild(sbRow(sbBtn("Save & connect",function(){ var u=(document.getElementById("syncUrl")||{}).value||""; var k=(document.getElementById("syncKey")||{}).value||""; if(!u||!k){ toast("Paste both fields"); return; } var cfg=sbCfg(); cfg.url=u.trim(); cfg.key=k.trim(); if(cfg.autosync===undefined) cfg.autosync=true; sbSetCfg(cfg); toast("Saved — now sign in"); renderSync(); },"")));
+      box.appendChild(sbRow(sbBtn("Save & connect",function(){ var u=(document.getElementById("syncUrl")||{}).value||""; var k=(document.getElementById("syncKey")||{}).value||""; if(!u||!k){ toast("Paste both fields"); return; } var cfg=sbCfg(); cfg.url=sbCleanUrl(u); cfg.key=k.trim(); sbClientObj=null; if(cfg.autosync===undefined) cfg.autosync=true; sbSetCfg(cfg); toast("Saved — now sign in"); renderSync(); },"")));
       return; }
     var head=document.createElement("div"); head.className="syncnote"; head.innerHTML="Connected to <b>"+esc(sbHost(c.url))+"</b>. Sign in to sync across all your devices."; box.appendChild(head);
     var st=document.createElement("div"); st.id="syncStatus"; st.className="syncstat "+(/ok/.test(_sbStat)?"ok":""); st.textContent=(sbUserEmail? ("Signed in as "+sbUserEmail) : (_sbStat||"Not signed in")); box.appendChild(st);
