@@ -473,6 +473,15 @@
 .swipebar .sw{border:none;cursor:pointer;background:rgba(255,255,255,.95);color:#5a4f7a;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(140,150,190,.18);}
 .swipebar .sw:active{transform:scale(.9);}
 .swipebar .swi{font-size:.72em;font-weight:800;color:#6b6b7d;min-width:38px;text-align:center;}
+/* ===== Build 80: Supabase cloud sync ===== */
+.syncstat{display:inline-flex;align-items:center;gap:6px;font-size:.78em;font-weight:800;border-radius:999px;padding:5px 11px;background:rgba(127,216,232,.15);color:#5a4f7a;}
+.syncstat.ok{background:rgba(127,201,143,.18);color:#2f7d45;}
+.syncstat.err{background:rgba(240,151,168,.2);color:#b0364a;}
+#syncBody .field{margin-bottom:10px;}
+#syncBody input.txt,#syncBody input{width:100%;}
+.syncnote{font-size:.74em;line-height:1.5;color:var(--ink-soft,#7a7a90);background:rgba(195,182,255,.12);border-radius:12px;padding:9px 11px;margin:6px 0;}
+.syncbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+.syncbtns .btn{flex:1;min-width:110px;}
 </style>
 </head>
 <body data-frame="none">
@@ -568,6 +577,7 @@
           <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
           <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
           <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
+          <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
           <div class="btn-row"><button class="btn soft" id="chatSettingsBtn">✎ This chat's content &amp; scene</button></div>
         </div>
       </details>
@@ -808,6 +818,13 @@
     <input type="file" id="lookFile" accept=".json,application/json" style="display:none;">
   </div>
 </div>
+<div class="modal" id="syncModal">
+  <div class="sheet">
+    <h3>☁️ Cloud sync</h3>
+    <div id="syncBody"></div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="syncClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
 <div class="modal sk-modal" id="sidekickModal">
   <div class="sheet sk-sheet" id="skSheet">
     <div class="sk-head" id="skHead" title="Drag to move - double-click to recenter">
@@ -948,7 +965,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="79"; /* Build 79: (1) MULTI-SWIPE alternate replies - press "another reply" to accumulate versions, then swipe ‹ 1/2 › (buttons + touch swipe) to pick; each AI message stores m.alts[] + m.vidx. (2) REWIND & BRANCH - every message gets "⑂ Branch" (fork a copy up to that point, original kept) and "↺ Rewind here" (trim this chat, safety snapshot first); branches flagged ⑂ in chat list (th.parentId/branchFrom persisted). B78: blank-screen fix. B77: calm looks. */
+  const BUILD="80"; /* Build 80: Supabase cloud sync - connect an account (Project URL + anon key), sign in/up with email+password, auto-sync whole library across devices, optional AES-GCM passphrase encryption; API key never uploaded & kept per-device. Fully inert until configured. B79: swipe+rewind/branch. B77: calm looks. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3222,7 +3239,99 @@
     var vt=document.getElementById("voiceTest"); if(vt) vt.onclick=function(){ try{ speakText("Hi! This is how I will read your story out loud.",""); }catch(e){} };
     populateVoices(); try{ if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=populateVoices; }catch(e){} })();
   /* ---------- init ---------- */
-  load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); } applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
+  load(); if(!state._mig7){ state.threads=(state.threads||[]).map(normThread); state.threads.forEach(t=>{ if(!t._replyTo||t._replyTo==="auto") t._replyTo="group"; }); state._mig7=true; save(); }   /* ===== Build 80: Supabase cloud sync (login + auto-sync + optional encryption) ===== */
+  var sbClientObj=null, sbUserEmail="", sbPassPhrase="", _sbLastPush="", _sbStat="";
+  function sbCfg(){ try{ return JSON.parse(localStorage.getItem("sodapop.sb.cfg")||"{}"); }catch(e){ return {}; } }
+  function sbSetCfg(o){ try{ localStorage.setItem("sodapop.sb.cfg", JSON.stringify(o)); }catch(e){} }
+  function sbStatus(msg,kind){ _sbStat=msg; var el=document.getElementById("syncStatus"); if(el){ el.textContent=msg||""; el.className="syncstat "+(kind||""); } }
+  function sbLoadSdk(){ return new Promise(function(res,rej){
+    if(window.supabase && window.supabase.createClient) return res(window.supabase);
+    if(window.__sbQ){ window.__sbQ.push({res:res,rej:rej}); return; }
+    window.__sbQ=[{res:res,rej:rej}];
+    var s=document.createElement("script");
+    s.src="https"+"://"+"cdn.jsdelivr.net"+"/npm/"+"@supabase/supabase-js@2/dist/umd/supabase.js";
+    s.onload=function(){ var q=window.__sbQ||[]; window.__sbQ=null; q.forEach(function(x){ try{x.res(window.supabase);}catch(e){x.rej(e);} }); };
+    s.onerror=function(){ var q=window.__sbQ||[]; window.__sbQ=null; q.forEach(function(x){ x.rej(new Error("Could not load the Supabase library — check your connection.")); }); };
+    document.head.appendChild(s);
+  }); }
+  async function sbClient(){
+    var c=sbCfg(); if(!c.url||!c.key) throw new Error("Add your Project URL and anon key first.");
+    await sbLoadSdk();
+    if(!sbClientObj){ sbClientObj=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+      try{ sbClientObj.auth.onAuthStateChange(function(_e,sess){ sbUserEmail=(sess&&sess.user&&sess.user.email)||""; try{ renderSync(); }catch(e){} }); }catch(e){}
+    }
+    return sbClientObj;
+  }
+  async function sbGetUser(c){ try{ var r=await c.auth.getUser(); if(r&&r.data&&r.data.user) return r.data.user; }catch(e){} try{ var s=await c.auth.getSession(); return (s&&s.data&&s.data.session&&s.data.session.user)||null; }catch(e){ return null; } }
+  function _b64e(u8){ var s=""; for(var i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s); }
+  function _b64d(b){ var s=atob(b); var u=new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+  async function sbEncrypt(obj,pass){ var te=new TextEncoder(); var salt=crypto.getRandomValues(new Uint8Array(16)); var iv=crypto.getRandomValues(new Uint8Array(12));
+    var km=await crypto.subtle.importKey("raw",te.encode(pass),{name:"PBKDF2"},false,["deriveKey"]);
+    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt"]);
+    var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,te.encode(JSON.stringify(obj)));
+    return {enc:1,salt:_b64e(salt),iv:_b64e(iv),ct:_b64e(new Uint8Array(ct))}; }
+  async function sbDecrypt(blob,pass){ var te=new TextEncoder();
+    var km=await crypto.subtle.importKey("raw",te.encode(pass),{name:"PBKDF2"},false,["deriveKey"]);
+    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:_b64d(blob.salt),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:_b64d(blob.iv)},key,_b64d(blob.ct));
+    return JSON.parse(new TextDecoder().decode(pt)); }
+  function sbExportState(){ var e=exportObj(); var ui=JSON.parse(JSON.stringify(state.ui||{})); delete ui.key; delete ui.baseUrl; e.ui=ui; e.bld=BUILD; e.savedAt=Date.now(); return e; }
+  function sbApplyCloud(obj){ if(!obj) return;
+    if(obj.ui){ var k=(state.ui&&state.ui.key)||""; Object.assign(state.ui,obj.ui); if(k) state.ui.key=k; }
+    try{ importJSON(obj); }catch(e){ try{ toast("Cloud data issue: "+((e&&e.message)||e)); }catch(_){} }
+    try{ applyLook2(); }catch(e){} try{ renderChat(); renderChatList(); }catch(e){} }
+  async function sbPull(){ var c=await sbClient(); var u=await sbGetUser(c); if(!u) throw new Error("Sign in first.");
+    var r=await c.from("saves").select("data,updated_at").eq("user_id",u.id).maybeSingle(); if(r.error) throw r.error; return r.data; }
+  async function sbPush(silent){ var c=sbCfg(); if(!c.url||!c.key) return;
+    var cl=await sbClient(); var u=await sbGetUser(cl); if(!u){ if(!silent) sbStatus("Sign in first","err"); return; }
+    var payload=sbExportState(); var blob=payload;
+    if(c.enc){ if(!sbPassPhrase){ sbStatus("Enter a passphrase to sync (encrypted on)","err"); if(!silent) toast("Set a passphrase first (encryption is on)"); return; } blob=await sbEncrypt(payload, sbPassPhrase); }
+    var r=await cl.from("saves").upsert({user_id:u.id,data:blob,updated_at:new Date().toISOString()}); if(r.error) throw r.error;
+    _sbLastPush=JSON.stringify(payload); sbStatus("Synced "+new Date().toLocaleTimeString(),"ok"); if(!silent) toast("☁️ Synced"); }
+  async function sbUnlock(d){ if(d&&d.enc===1){ var pass=sbPassPhrase||prompt("Enter your cloud passphrase to unlock:"); if(!pass) throw new Error("passphrase needed"); sbPassPhrase=pass; return await sbDecrypt(d,pass); } return d; }
+  async function sbLoadCloud(){ try{ sbStatus("Loading…"); var row=await sbPull(); if(!row||!row.data){ toast("No cloud save found — pushing this device up first"); await sbPush(); return; } var obj=await sbUnlock(row.data); if(!confirm("Load your cloud save onto this device? (your existing local chats are kept and merged)")) return; sbApplyCloud(obj); toast("☁️ Loaded from cloud"); sbStatus("Loaded "+new Date().toLocaleTimeString(),"ok"); }catch(e){ sbStatus("Load failed","err"); toast("Load failed: "+((e&&e.message)||e)); } }
+  async function sbDoAuth(mode){ try{ var em=(document.getElementById("syncEmail")||{}).value||""; var pw=(document.getElementById("syncPass")||{}).value||""; if(!em||!pw){ toast("Enter email and password"); return; } sbStatus("Connecting…"); var c=await sbClient();
+    if(mode==="up"){ var r=await c.auth.signUp({email:em,password:pw}); if(r.error) throw r.error; if(!r.data.session){ toast("Check your email to confirm, then Sign in"); sbStatus("Confirm your email, then sign in","ok"); renderSync(); return; } }
+    else { var r2=await c.auth.signInWithPassword({email:em,password:pw}); if(r2.error) throw r2.error; }
+    var u=await sbGetUser(c); sbUserEmail=(u&&u.email)||em; sbStatus("Signed in as "+sbUserEmail,"ok"); renderSync();
+    var row=await sbPull(); if(row&&row.data){ if(confirm("Sign-in OK. Load your cloud save onto this device now? (local chats are kept/merged)")){ try{ sbApplyCloud(await sbUnlock(row.data)); toast("☁️ Loaded from cloud"); }catch(e){ toast("Unlock failed: "+((e&&e.message)||e)); } } }
+    else { await sbPush(true); toast("Account connected — uploaded this device"); }
+  }catch(e){ sbStatus("Sign-in failed","err"); toast("Sign-in failed: "+((e&&e.message)||e)); } }
+  async function sbSignOut(){ try{ var c=await sbClient(); await c.auth.signOut(); }catch(e){} sbUserEmail=""; _sbLastPush=""; sbStatus("Signed out",""); renderSync(); toast("Signed out"); }
+  function sbField(label,id,type,ph,val){ var w=document.createElement("div"); w.className="field"; var lb=document.createElement("label"); lb.textContent=label; var inp=document.createElement("input"); inp.type=type||"text"; inp.id=id; if(ph) inp.placeholder=ph; if(val!=null) inp.value=val; w.appendChild(lb); w.appendChild(inp); return w; }
+  function sbBtn(txt,fn,cls){ var b=document.createElement("button"); b.type="button"; b.className="btn "+(cls||""); b.textContent=txt; b.onclick=function(e){ if(e) e.preventDefault(); try{ fn(); }catch(err){ toast(""+((err&&err.message)||err)); } }; return b; }
+  function sbRow(){ var d=document.createElement("div"); d.className="syncbtns"; for(var i=0;i<arguments.length;i++) d.appendChild(arguments[i]); return d; }
+  function sbNote(txt){ var d=document.createElement("div"); d.className="syncnote"; d.innerHTML=txt; return d; }
+  async function renderSync(){ var box=document.getElementById("syncBody"); if(!box) return; box.innerHTML="";
+    var c=sbCfg();
+    if(!c.url||!c.key){
+      box.appendChild(sbNote("One-time setup: make a free Supabase project, then paste its <b>Project URL</b> and <b>anon public key</b> below (Project Settings → API). I’ll give you the exact steps."));
+      box.appendChild(sbField("Project URL","syncUrl","text","the Project URL from Supabase Settings → API",c.url||""));
+      box.appendChild(sbField("Anon public key","syncKey","text","the long anon/public key",c.key||""));
+      box.appendChild(sbRow(sbBtn("Save & connect",function(){ var u=(document.getElementById("syncUrl")||{}).value||""; var k=(document.getElementById("syncKey")||{}).value||""; if(!u||!k){ toast("Paste both fields"); return; } var cfg=sbCfg(); cfg.url=u.trim(); cfg.key=k.trim(); if(cfg.autosync===undefined) cfg.autosync=true; sbSetCfg(cfg); toast("Saved — now sign in"); renderSync(); },"")));
+      return; }
+    var head=document.createElement("div"); head.className="syncnote"; head.innerHTML="Connected to <b>"+esc(sbHost(c.url))+"</b>. Sign in to sync across all your devices."; box.appendChild(head);
+    var st=document.createElement("div"); st.id="syncStatus"; st.className="syncstat "+(/ok/.test(_sbStat)?"ok":""); st.textContent=(sbUserEmail? ("Signed in as "+sbUserEmail) : (_sbStat||"Not signed in")); box.appendChild(st);
+    if(!sbUserEmail){
+      box.appendChild(sbField("Email","syncEmail","email","you@example.com",""));
+      box.appendChild(sbField("Password","syncPass","password","at least 6 characters",""));
+      box.appendChild(sbRow(sbBtn("Sign in",function(){ sbDoAuth("in"); }),sbBtn("Create account",function(){ sbDoAuth("up"); },"soft")));
+      box.appendChild(sbNote("First time: click <b>Create account</b>. If Supabase asks you to confirm your email, do that, then <b>Sign in</b>."));
+    } else {
+      box.appendChild(sbRow(sbBtn("⬆ Push now",function(){ sbPush(); }),sbBtn("⬇ Load from cloud",function(){ sbLoadCloud(); },"soft")));
+      var enc=sbCfg().enc; var passW=sbField("Cloud passphrase (optional encryption)","syncPass2","password","set once, use on every device",sbPassPhrase||""); box.appendChild(passW);
+      box.appendChild(sbRow(sbBtn((enc?"🔒 Encryption ON":"🔓 Encryption OFF")+" — toggle",function(){ var cfg=sbCfg(); cfg.enc=!cfg.enc; sbSetCfg(cfg); renderSync(); },"soft"), sbBtn("Set passphrase",function(){ var v=(document.getElementById("syncPass2")||{}).value||""; sbPassPhrase=v; if(v){var cfg=sbCfg(); cfg.enc=true; sbSetCfg(cfg);} toast(v?"Passphrase set for this session":"Cleared"); renderSync(); },"soft")));
+      var as=sbCfg().autosync!==false; box.appendChild(sbRow(sbBtn(as?"🔄 Auto-sync ON":"⏸ Auto-sync OFF",function(){ var cfg=sbCfg(); cfg.autosync=!as; sbSetCfg(cfg); renderSync(); },"soft"), sbBtn("Sign out",function(){ sbSignOut(); },"soft")));
+      box.appendChild(sbNote("⚠️ Your API key is never uploaded (kept on each device). Turn <b>Encryption ON</b> + set a passphrase to keep even the host from reading your stories — but use the <b>same passphrase everywhere</b>, and remember it (no recovery)."));
+    }
+    var adv=sbBtn("Forget Supabase settings on this device",function(){ if(confirm("Remove the Supabase URL/key from this device? Your cloud data stays.")){ try{ localStorage.removeItem("sodapop.sb.cfg"); }catch(e){} sbClientObj=null; sbUserEmail=""; renderSync(); } },"soft"); var advRow=document.createElement("div"); advRow.className="syncbtns"; advRow.appendChild(adv); box.appendChild(advRow);
+  }
+  function sbHost(u){ try{ var s=String(u); if(s.indexOf("://")>=0) s=s.split("://").pop(); while(s.charAt(s.length-1)==="/"){ s=s.slice(0,-1); } return s; }catch(e){ return u; } }
+  function sbOpen(){ renderSync(); var m=document.getElementById("syncModal"); if(m) m.classList.add("show");
+    try{ var c=sbCfg(); if(c.url&&c.key){ sbClient().then(function(cl){ return sbGetUser(cl); }).then(function(u){ if(u&&u.email){ sbUserEmail=u.email; renderSync(); } }).catch(function(){}); } }catch(e){} }
+  (function(){ var b=document.getElementById("syncBtn"); if(b) b.onclick=sbOpen; var cl=document.getElementById("syncClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("syncModal"); if(m) m.classList.remove("show"); }; var sm=document.getElementById("syncModal"); if(sm) sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); })();
+  try{ setInterval(function(){ try{ var c=sbCfg(); if(!c.url||!c.key||c.autosync===false||!sbUserEmail) return; var payload=JSON.stringify(sbExportState()); if(payload===_sbLastPush) return; sbPush(true).catch(function(){}); }catch(e){} }, 4500); }catch(e){}
+  applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
   // if a thread is active, make sure reply target valid
   { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
   setTimeout(()=>{ try{ toast("✅ SodaPop updated · Build "+BUILD); }catch(e){} }, 500);
