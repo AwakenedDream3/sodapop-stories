@@ -519,11 +519,12 @@
   #chatTitle, #coverTitle{background:linear-gradient(120deg,#5aa7c9,#8f7fc9,#d9748f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
 
   /* dialogue (speaking) vs roleplay (actions) — different colours */
-  .bubble em.rp, .subbubble em.rp, .narration em.rp{color:#8a5cb0;font-style:italic;}
+  .bubble em.rp, .subbubble em.rp, .narration em.rp{color:var(--rp-color,#8a5cb0);font-style:italic;}
   .bubble .dlg, .subbubble .dlg, .narration .dlg{color:var(--dlg-color,#1f6e8c);font-weight:600;}
   /* Yutu — moon (light purple + pale gold) */
   .bubble.moondlg{background:linear-gradient(135deg,#ece5ff 0%,#fff7dc 100%) !important;border:1px solid rgba(200,185,240,.7);}
   .bubble.moondlg .dlg{color:#7d6bd6;font-weight:700;text-shadow:0 0 8px rgba(255,221,120,.95),0 0 3px rgba(255,221,120,.7),0 0 1px rgba(130,100,200,.5);}
+  .bubble.moondlg em.rp{color:#8f7ad0;}
 </style>
 </head>
 <body data-frame="none">
@@ -1318,6 +1319,9 @@
     if(av){ av.style.width=sz+"px"; av.style.height=sz+"px"; av.style.minWidth=sz+"px"; av.style.fontSize=Math.round(sz*0.42)+"px"; }
   }
   function isMergeableMsg(m){ return !!(m && m.role==="ai" && !m.warn && m.text && !/^narrator$/i.test(m.speaker||"")); }
+  function _rgbhex(hex){ hex=String(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(function(c){return c+c;}).join(''); if(hex.length<6) return null; return [parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)]; }
+  function rpColor(hex){ var c=_rgbhex(hex); if(!c) return ''; return 'rgb('+c.map(function(v){return Math.round(v*0.8);}).join(',')+')'; }
+  function lightTint(hex){ var c=_rgbhex(hex); if(!c) return ''; return 'rgb('+c.map(function(v){return Math.round(v+(255-v)*0.82);}).join(',')+')'; }
   function dlgColor(hex){
     try{ hex=String(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(function(c){return c+c;}).join(''); if(hex.length<6) return '';
       var r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16); var f=0.62;
@@ -1342,7 +1346,7 @@
       head.appendChild(av); head.appendChild(nm);
       if(m.ts){ const tm=document.createElement("span"); tm.className="msect-time"; tm.textContent=fmtTime(m.ts); head.appendChild(tm); }
       sect.appendChild(head);
-      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(speakerColor(v)); if(_dc) sub.style.setProperty("--dlg-color",_dc);}catch(e){}
+      const _bsx=bubbleStyle(v); const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=_bsx; try{var _sc=speakerColor(v); var _dx=dlgColor(_sc); if(_dx) sub.style.setProperty("--dlg-color",_dx); var _rc=rpColor(_sc); if(_rc) sub.style.setProperty("--rp-color",_rc); if(!_bsx){ var _bg=lightTint(_sc); if(_bg) sub.style.setProperty("--bubble-char-bg",_bg); } }catch(e){}
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); sub.appendChild(q); }
       if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; sub.appendChild(im); }
       if(m.text){ const tx=document.createElement("div"); tx.innerHTML=md(m.text); sub.appendChild(tx); }
@@ -1423,7 +1427,7 @@
     wrap.appendChild(sideAv); sizeSideAv(sideAv);
     const col=document.createElement("div"); col.className="col";
     if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
-    const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(speakerColor(v)); if(_dc) bub.style.setProperty("--dlg-color",_dc);}catch(e){}
+    const _bsx=bubbleStyle(v); const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=_bsx; try{var _sc=speakerColor(v); var _dx=dlgColor(_sc); if(_dx) bub.style.setProperty("--dlg-color",_dx); var _rc=rpColor(_sc); if(_rc) bub.style.setProperty("--rp-color",_rc); if(!_bsx){ var _bg=lightTint(_sc); if(_bg) bub.style.setProperty("--bubble-char-bg",_bg); } }catch(e){}
     if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
     if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
