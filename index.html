@@ -521,6 +521,9 @@
   /* dialogue (speaking) vs roleplay (actions) — different colours */
   .bubble em.rp, .subbubble em.rp, .narration em.rp{color:#8a5cb0;font-style:italic;}
   .bubble .dlg, .subbubble .dlg, .narration .dlg{color:var(--dlg-color,#1f6e8c);font-weight:600;}
+  /* Yutu — moon (light purple + pale gold) */
+  .bubble.moondlg{background:linear-gradient(135deg,#ece5ff 0%,#fff7dc 100%) !important;border:1px solid rgba(200,185,240,.7);}
+  .bubble.moondlg .dlg{color:#7d6bd6;font-weight:700;text-shadow:0 0 8px rgba(255,221,120,.95),0 0 3px rgba(255,221,120,.7),0 0 1px rgba(130,100,200,.5);}
 </style>
 </head>
 <body data-frame="none">
@@ -1324,6 +1327,9 @@
       return 'rgb('+r+','+g+','+b+')';
     }catch(e){ return ''; }
   }
+  var NPC_COL={"Kang Nabi":"#d98fb0","@afterglow.8":"#e0b84a","Division Head Baek":"#2f8f9d","Manager Seo":"#c9a36a","Yutu's Mother":"#c15a6a","Yutu's Father":"#8a6a4a","The Buyer (Chairman Sang-hoon)":"#5a5a72","Secretary Kang":"#9a3b3b","Dr. Han":"#8a9bb5","Kang Mi-sook":"#d98fb0","Kang Jae-ho":"#7fa07a"};
+  function nameHashColor(name){ var pal=["#8fbcc7","#c98a9b","#7a9e7e","#b07d5a","#8a7bb5","#c9a24b","#5f8fb0","#b56a8f","#6f9e8f","#9a6a6a","#7f8fa5"]; var s=String(name||""); if(!s) return ""; var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return pal[h%pal.length]; }
+  function speakerColor(v){ v=v||{}; return v.color||NPC_COL[v.name]||nameHashColor(v.name)||""; }
   function mergedBubbleEl(th,run){
     const wrap=document.createElement("div"); wrap.className="msg char merged";
     const outer=document.createElement("div"); outer.className="groupbub";
@@ -1336,7 +1342,7 @@
       head.appendChild(av); head.appendChild(nm);
       if(m.ts){ const tm=document.createElement("span"); tm.className="msect-time"; tm.textContent=fmtTime(m.ts); head.appendChild(tm); }
       sect.appendChild(head);
-      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(v&&v.color); if(_dc) sub.style.setProperty("--dlg-color",_dc);}catch(e){}
+      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(speakerColor(v)); if(_dc) sub.style.setProperty("--dlg-color",_dc);}catch(e){}
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); sub.appendChild(q); }
       if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; sub.appendChild(im); }
       if(m.text){ const tx=document.createElement("div"); tx.innerHTML=md(m.text); sub.appendChild(tx); }
@@ -1399,7 +1405,7 @@
       if(!o.stackTop && _uov){ sideAv.innerHTML=avHTML(_uov); }
       wrap.appendChild(sideAv); sizeSideAv(sideAv);
       const col=document.createElement("div"); col.className="col";
-      const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(activeUser(th));
+      const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(activeUser(th)); bub.classList.add("moondlg");
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
       if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
       if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
@@ -1417,7 +1423,7 @@
     wrap.appendChild(sideAv); sizeSideAv(sideAv);
     const col=document.createElement("div"); col.className="col";
     if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
-    const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(v&&v.color); if(_dc) bub.style.setProperty("--dlg-color",_dc);}catch(e){}
+    const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(speakerColor(v)); if(_dc) bub.style.setProperty("--dlg-color",_dc);}catch(e){}
     if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
     if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
