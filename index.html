@@ -486,6 +486,37 @@
 .home-sec{margin:16px 2px 8px;font-size:.68em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft,#8f8fa6);}
 .home-sec:first-child{margin-top:2px;}
 .home-card.accent{background:linear-gradient(160deg,#f4f0ff,#e7f7ff);border-color:rgba(195,182,255,.55);}
+
+  /* ===== World Bible panel — matches the World Bible document layout ===== */
+  #worldBible{padding:2px 2px 12px;}
+  .wb-hero{text-align:center;padding:18px 14px;border-radius:22px;background:rgba(255,255,255,.72);box-shadow:0 10px 30px rgba(140,150,190,.16);border:2px solid #fff;margin-bottom:14px;}
+  .wb-kick{letter-spacing:.28em;font-size:.62em;text-transform:uppercase;color:#a08fc4;font-weight:800;}
+  .wb-title{font-size:1.5em;margin:.12em 0 .2em;background:linear-gradient(120deg,#6fa8dc,#b48fd6,#e0788f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+  .wb-lead{color:var(--ink-soft);font-size:.8em;line-height:1.5;margin:0 0 10px;}
+  .wb-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .wb-stats span{background:#fff;border:1px solid #ece3f3;border-radius:999px;padding:3px 10px;font-size:.66em;color:var(--ink-soft);}
+  .wb-sec{font-size:1em;margin:20px 0 8px;padding-left:10px;border-left:5px solid #b48fd6;color:#5a4a72;font-weight:800;}
+  .wb-sub{font-size:.78em;margin:13px 0 7px;color:#6a5b90;font-weight:800;letter-spacing:.02em;}
+  .wb-card{background:rgba(255,255,255,.92);border-radius:14px;margin-bottom:8px;border:2px solid #fff;box-shadow:0 3px 12px rgba(150,160,200,.12);overflow:hidden;}
+  .wb-card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 12px;}
+  .wb-card>summary::-webkit-details-marker{display:none;}
+  .wb-av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.1);}
+  .wb-nm{font-weight:800;font-size:.9em;}
+  .wb-mood{margin-left:auto;color:var(--ink-soft);font-size:.64em;text-align:right;max-width:46%;}
+  .wb-dgn{color:#fff;font-weight:800;font-size:.6em;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .wb-body{padding:2px 13px 11px;font-size:.82em;line-height:1.55;}
+  .wb-body p{margin:.4em 0;}
+  .wb-k{color:#9a8cbb;}
+  .wb-lblock{background:rgba(255,255,255,.86);border-radius:11px;padding:10px 12px;margin-bottom:7px;border:1px solid #fff;box-shadow:0 2px 8px rgba(150,160,200,.08);}
+  .wb-lt{font-weight:800;color:#5a4a72;font-size:.84em;margin-bottom:3px;}
+  .wb-lx{font-size:.78em;color:#4a4a58;line-height:1.5;}
+  .wb-core{font-size:.55em;background:#7a5c9e;color:#fff;padding:1px 6px;border-radius:6px;vertical-align:middle;font-weight:800;}
+  .wb-pcard{background:rgba(255,255,255,.94);border-radius:16px;padding:14px;border:2px solid #fff;box-shadow:0 6px 20px rgba(150,160,200,.16);border-top:6px solid #8fbcc7;margin-bottom:10px;font-size:.82em;line-height:1.55;}
+  .wb-pcard h3{margin:0 0 2px;font-size:1.1em;} .wb-pcard .sub{color:var(--ink-soft);font-size:.72em;margin-bottom:6px;}
+  .wb-pcard p{margin:.4em 0;}
+  .wb-empty{color:var(--ink-soft);font-size:.82em;padding:14px;text-align:center;}
+  /* gentle global echo of the bible look */
+  #chatTitle, #coverTitle{background:linear-gradient(120deg,#5aa7c9,#8f7fc9,#d9748f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
 </style>
 </head>
 <body data-frame="none">
@@ -565,6 +596,7 @@
         <button class="home-card" data-tab="cast"><span class="hc-em">🎭</span><span class="hc-lbl">Cast</span><span class="hc-sub">main characters</span></button>
         <button class="home-card" data-tab="npcs"><span class="hc-em">👥</span><span class="hc-lbl">NPCs</span><span class="hc-sub">side characters</span></button>
         <button class="home-card" data-tab="lore"><span class="hc-em">📖</span><span class="hc-lbl">Lore</span><span class="hc-sub">world &amp; rules</span></button>
+        <button class="home-card" data-tab="world"><span class="hc-em">📜</span><span class="hc-lbl">World Bible</span><span class="hc-sub">cast · lore · at a glance</span></button>
         <button class="home-card" data-tab="you"><span class="hc-em">🙋</span><span class="hc-lbl">You</span><span class="hc-sub">your profile</span></button>
         <button class="home-card" data-tab="look"><span class="hc-em">🌷</span><span class="hc-lbl">Look</span><span class="hc-sub">theme &amp; layout</span></button>
       </div>
@@ -574,6 +606,7 @@
         <button class="home-card accent" data-tab="settings"><span class="hc-em">⚙️</span><span class="hc-lbl">Settings</span><span class="hc-sub">brain · sync · look</span></button>
       </div>
     </div>
+    <div data-panel="world" style="display:none;"><div id="worldBible"></div></div>
     <div data-panel="chats" style="display:none;">
       <div class="studio-quick">
         <button class="btn" id="newChatBtn">＋ New chat</button>
@@ -2170,6 +2203,65 @@
       card.appendChild(info); card.appendChild(e); card.appendChild(d); card.appendChild(mv); info.onclick=()=>editNpc(i); box.appendChild(card);
     });
   }
+
+  function renderWorld(){
+    var th=cur(); var box=document.getElementById('worldBible'); if(!box) return;
+    if(!th){ box.innerHTML='<div class="wb-empty">Open a chat first.</div>'; return; }
+    var DCOL={Alpha:'#e0788f',Omega:'#6fa8dc',Beta:'#5fae86',Sigma:'#9d86d4',Enigma:'#b02a5b',Delta:'#2f8f9d',Gamma:'#d9a441',Prime:'#c9a227'};
+    function desig(g){ var m=String(g||'').match(/^(Alpha|Beta|Omega|Sigma|Enigma|Delta|Gamma|Prime)/i); return m?m[1]:'\u2014'; }
+    function avHTML(c){ var a=c.avatar||''; if(/^(https?:|data:)/i.test(a)) return '<img src="'+esc(a)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.remove()">'; return esc(a||initials(c.name)); }
+    var cast=th.cast||[], npcs=th.npcs||[], lore=th.lore||[];
+    var activeU=(th.userProfiles||[]).filter(function(u){return u.id===th.activeUserId;})[0]||(th.userProfiles||[])[0];
+    var loreChars=lore.reduce(function(a,l){return a+((l.text||'').length);},0);
+    var h='';
+    h+='<div class="wb-hero"><div class="wb-kick">Story Bible</div>';
+    h+='<h1 class="wb-title">'+esc(th.title||'Your Story')+'</h1>';
+    var lead=(th.general&&(th.general.description||th.general.greeting))||'';
+    if(lead) h+='<p class="wb-lead">'+esc(String(lead).slice(0,340))+'</p>';
+    h+='<div class="wb-stats"><span>'+cast.length+' cast</span><span>'+npcs.length+' NPCs</span><span>'+lore.length+' lore</span><span>~'+Math.round(loreChars/1000)+'K chars</span></div></div>';
+    function card(c,isNpc){
+      var d=desig(c.gender), dc=DCOL[d]||'#888';
+      var body='';
+      if(c.age) body+='<p><b class="wb-k">Age.</b> '+esc(c.age)+'</p>';
+      if(c.gender) body+='<p><b class="wb-k">'+(isNpc?'Kin / Gender':'Gender / Kin')+'.</b> '+esc(c.gender)+'</p>';
+      if(c.appearance) body+='<p><b class="wb-k">Appearance.</b> '+esc(c.appearance)+'</p>';
+      if(c.personality) body+='<p><b class="wb-k">Personality.</b> '+esc(c.personality)+'</p>';
+      if(c.voice) body+='<p><b class="wb-k">Voice.</b> '+esc(c.voice)+'</p>';
+      if(c.relationships) body+='<p><b class="wb-k">Relationships.</b> '+esc(c.relationships)+'</p>';
+      if(isNpc&&c.description) body+='<p><b class="wb-k">Role.</b> '+esc(c.description)+'</p>';
+      if(!isNpc&&c.note) body+='<p><b class="wb-k">Role.</b> '+esc(c.note)+'</p>';
+      return '<details class="wb-card"><summary><span class="wb-av" style="background:'+esc(c.color||'#dfe8ff')+'">'+avHTML(c)+'</span><span class="wb-nm">'+esc(c.name)+'</span><span class="wb-dgn" style="background:'+dc+'">'+d+'</span>'+(c.mood?'<span class="wb-mood">'+esc(c.mood)+'</span>':'')+'</summary><div class="wb-body">'+body+'</div></details>';
+    }
+    if(cast.length){ h+='<div class="wb-sec">Cast \u2014 '+cast.length+'</div>'; cast.forEach(function(c){ h+=card(c,false); }); }
+    if(activeU){
+      h+='<div class="wb-sec">Your Player</div>';
+      h+='<div class="wb-pcard"><h3>'+esc(activeU.chatName||activeU.label||'You')+'</h3><div class="sub">'+esc(activeU.gender||'')+'</div>';
+      if(activeU.appearance) h+='<p><b class="wb-k">Appearance.</b> '+esc(activeU.appearance)+'</p>';
+      if(activeU.features) h+='<p><b class="wb-k">Features.</b> '+esc(activeU.features)+'</p>';
+      if(activeU.personality) h+='<p><b class="wb-k">Personality.</b> '+esc(activeU.personality)+'</p>';
+      if(activeU.background) h+='<p><b class="wb-k">Background.</b> '+esc(activeU.background)+'</p>';
+      if(activeU.example) h+='<p><b class="wb-k">Voice.</b> '+esc(activeU.example)+'</p>';
+      if(activeU.scenario) h+='<p><b class="wb-k">Situation.</b> '+esc(activeU.scenario)+'</p>';
+      h+='</div>';
+    }
+    if(npcs.length){
+      h+='<div class="wb-sec">Supporting Cast \u2014 '+npcs.length+'</div>';
+      var groups={}, order=['Allies','Staff & World','Industry','Antagonists & Threats'];
+      npcs.forEach(function(n){ var d=String(n.description||''); var g=/ANTAGONIST|THREAT/i.test(d)?'Antagonists & Threats':(/ALLY/i.test(d)?'Allies':(/INDUSTRY|POWER/i.test(d)?'Industry':'Staff & World')); (groups[g]=groups[g]||[]).push(n); });
+      order.forEach(function(g){ if(groups[g]){ h+='<div class="wb-sub">'+esc(g)+' ('+groups[g].length+')</div>'; groups[g].forEach(function(n){ h+=card(n,true); }); } });
+    }
+    if(lore.length){
+      h+='<div class="wb-sec">The World Bible \u2014 '+lore.length+'</div>';
+      var cats={}, corder=[];
+      lore.forEach(function(l){ var c=l.category||'Lore'; if(!cats[c]){cats[c]=[]; corder.push(c);} cats[c].push(l); });
+      corder.forEach(function(cat){
+        h+='<div class="wb-sub">'+esc(cat)+' ('+cats[cat].length+')</div>';
+        cats[cat].forEach(function(l){ h+='<div class="wb-lblock"><div class="wb-lt">'+esc(l.title||'')+(l.always?' <span class="wb-core">CORE</span>':'')+'</div><div class="wb-lx">'+esc(l.text||'')+'</div></div>'; });
+      });
+    }
+    box.innerHTML=h;
+  }
+
   function renderLore(){
     const th=cur(); const box=$("#loreList"); box.innerHTML="";
     if(!th){ box.innerHTML='<div class="hint" style="text-align:center;padding:20px;">Open a chat first.</div>'; return; }
@@ -2663,7 +2755,7 @@
   function openDrawer(){ $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeDrawer(){ $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
   function switchTab(name){
-    var SEC=["chats","cast","npcs","lore","you","look","tools","settings"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",you:"🙋 You",look:"🌷 Look",tools:"🧰 Tools",settings:"⚙️ Settings"};
+    var SEC=["chats","cast","npcs","world","lore","you","look","tools","settings"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",world:"📜 World Bible",you:"🙋 You",look:"🌷 Look",tools:"🧰 Tools",settings:"⚙️ Settings"};
     var isSec=SEC.indexOf(name)>=0;
     document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active",t.dataset.tab===name); });
     document.querySelectorAll(".home-card").forEach(function(c){ c.classList.toggle("active",c.dataset.tab===name); });
@@ -2671,7 +2763,7 @@
     var home=document.getElementById("drawerHome"); if(home) home.style.display=isSec?"none":"block";
     var back=document.getElementById("drawerBack"); if(back) back.style.display=isSec?"grid":"none";
     var title=document.getElementById("drawerTitle"); if(title) title.textContent=isSec?(TITLE[name]||"Your Studio"):"Your Studio";
-    if(name==="cast")renderCast(); if(name==="npcs")renderNpc(); if(name==="lore")renderLore(); if(name==="you")renderYou(); if(name==="chats")renderChatList();
+    if(name==="cast")renderCast(); if(name==="npcs")renderNpc(); if(name==="lore")renderLore(); if(name==="world")renderWorld(); if(name==="you")renderYou(); if(name==="chats")renderChatList();
   }
 
   /* ---------- look ---------- */
