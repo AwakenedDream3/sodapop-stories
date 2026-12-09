@@ -1061,6 +1061,7 @@
       ];
     }
     if(!Array.isArray(state.skMsgs)) state.skMsgs=[];
+    if(!state.ui.colorsSeededV1){ try{ seedAllThreads(); }catch(e){} state.ui.colorsSeededV1=true; }
   }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); try{ pushSnapshot(false); }catch(e){} }catch(e){ toast("Storage full — export a backup!"); } }
   function cur(){ return state.threads.find(t=>t.id===state.activeId)||null; }
@@ -2599,6 +2600,39 @@
     if(newTh.general && !newTh.general.avatar && oldTh.general && oldTh.general.avatar){ newTh.general.avatar=oldTh.general.avatar; n++; }
     return n;
   }
+  /* ===== default per-character bubble colors (auto-applied once; editable in 🎨 Colors) ===== */
+  var DEFAULT_CHAR_COLORS={
+    "bang chan":{c1:"#dbe2ed",c2:"#9bb0ce",text:"#000000",dlg:"#35507a",rp:"#27406a",border:"#4a6fa5",borderW:2,glow:"",glowBlur:0,angle:135},
+    "lee know":{c1:"#e5f4ef",c2:"#b9e0d4",text:"#2f2e3a",dlg:"#2b7d63",rp:"#22654f",border:"#7fc7b0",borderW:2,glow:"",glowBlur:0,angle:135},
+    "changbin":{c1:"#e4deec",c2:"#b6a5ca",text:"#2f2e3a",dlg:"#5f3f8a",rp:"#4d3072",border:"#7a5c9e",borderW:2,glow:"",glowBlur:0,angle:135},
+    "hyunjin":{c1:"#f0e9f7",c2:"#d6c1e8",text:"#2f2e3a",dlg:"#8a4fb0",rp:"#743f9a",border:"#b48fd6",borderW:2,glow:"",glowBlur:0,angle:135},
+    "han":{c1:"#fcf1de",c2:"#f7d8a4",text:"#2f2e3a",dlg:"#b07a12",rp:"#94640a",border:"#f0b85a",borderW:2,glow:"",glowBlur:0,angle:135},
+    "felix":{c1:"#fff6de",c2:"#ffe6a5",text:"#2f2e3a",dlg:"#c99a0a",rp:"#a98008",border:"#ffd15c",borderW:2,glow:"",glowBlur:0,angle:135},
+    "seungmin":{c1:"#e9f2f4",c2:"#c1dae0",text:"#2f2e3a",dlg:"#3f7f8c",rp:"#336873",border:"#8fbcc7",borderW:2,glow:"",glowBlur:0,angle:135},
+    "i.n":{c1:"#f9ede1",c2:"#eeccad",text:"#2f2e3a",dlg:"#b0702a",rp:"#945a1c",border:"#e0a36a",borderW:2,glow:"",glowBlur:0,angle:135},
+    "yutu":{c1:"#ece5ff",c2:"#fff7dc",text:"#3a3a4a",dlg:"#7d6bd6",rp:"#8f7ad0",border:"#c8b9f0",borderW:1,glow:"#ffdd78",glowBlur:10,angle:135},
+    "@afterglow.8":{c1:"#fff4d1",c2:"#ffe39a",text:"#4a3a12",dlg:"#a67c00",rp:"#8a6500",border:"#e6c15a",borderW:1,glow:"#ffcf4d",glowBlur:12,angle:135},
+    "kang nabi":{c1:"#ffe6f2",c2:"#e7e0ff",text:"#4a3550",dlg:"#c2568f",rp:"#7a5bd0",border:"#f0b8d8",borderW:1,glow:"",glowBlur:0,angle:135},
+    "manager seo":{c1:"#eef1f5",c2:"#cdd6e0",text:"#2f3a48",dlg:"#4a6076",rp:"#3a4e62",border:"#a9bacc",borderW:1,glow:"",glowBlur:0,angle:135},
+    "division head baek":{c1:"#e3ece6",c2:"#cdd9d0",text:"#24332b",dlg:"#3f6b52",rp:"#33563f",border:"#9fb8a8",borderW:2,glow:"",glowBlur:0,angle:135},
+    "yutu's mother":{c1:"#efe6e6",c2:"#dcc9c9",text:"#3a2626",dlg:"#9a5a5a",rp:"#7d4646",border:"#d0adad",borderW:1,glow:"",glowBlur:0,angle:135},
+    "yutu's father":{c1:"#ece8e2",c2:"#d8cebf",text:"#33291c",dlg:"#7a6a4a",rp:"#62543a",border:"#c2b6a0",borderW:1,glow:"",glowBlur:0,angle:135},
+    "the buyer (chairman sang-hoon)":{c1:"#efe8d6",c2:"#ddceaa",text:"#322a12",dlg:"#8a6f14",rp:"#6a560a",border:"#c2ac6a",borderW:2,glow:"",glowBlur:0,angle:135},
+    "secretary kang":{c1:"#f0dede",c2:"#d9bcbc",text:"#33110f",dlg:"#8a1f1f",rp:"#6a1010",border:"#c08585",borderW:2,glow:"",glowBlur:0,angle:135},
+    "dr. han":{c1:"#e8eef2",c2:"#d3e0ea",text:"#24333f",dlg:"#3f6b85",rp:"#335670",border:"#a9c4d4",borderW:1,glow:"",glowBlur:0,angle:135},
+    "kang mi-sook":{c1:"#fff0e8",c2:"#ffdfc9",text:"#3a271a",dlg:"#c07a50",rp:"#a5643f",border:"#f0c9ac",borderW:1,glow:"",glowBlur:0,angle:135},
+    "kang jae-ho":{c1:"#eef2e6",c2:"#dbe4c9",text:"#26301a",dlg:"#5a7a3f",rp:"#46612f",border:"#b8cf9a",borderW:1,glow:"",glowBlur:0,angle:135}
+  };
+  function _seedOne(target,nm){ if(!target) return; var key=String(nm||"").toLowerCase().trim(); var def=DEFAULT_CHAR_COLORS[key]; if(!def) return; var b=target.bubble;
+    var isUnset=(!b)||(b.mode!=="custom")||(((b.c1||"#ffffff").toLowerCase()==="#ffffff")&&((b.c2||"#ffffff").toLowerCase()==="#ffffff"));
+    if(isUnset){ target.bubble=Object.assign({mode:"custom"},JSON.parse(JSON.stringify(def))); return; }
+    if(!b.dlg) b.dlg=def.dlg||""; if(!b.rp) b.rp=def.rp||""; if(!b.glow) b.glow=def.glow||"";
+    if(b.glowBlur==null) b.glowBlur=(def.glowBlur!=null?def.glowBlur:0);
+    if(b.angle==null) b.angle=(def.angle!=null?def.angle:135);
+    if(b.borderW==null) b.borderW=(def.borderW!=null?def.borderW:1);
+    if((!b.border||b.border==="transparent")&&def.border) b.border=def.border; }
+  function seedCharacterColors(th){ if(!th) return; (th.cast||[]).forEach(function(c){_seedOne(c,c.name);}); (th.npcs||[]).forEach(function(n){_seedOne(n,n.name);}); (th.userProfiles||[]).forEach(function(u){_seedOne(u,u.chatName||u.label);}); }
+  function seedAllThreads(){ (state.threads||[]).forEach(seedCharacterColors); }
   function importJSON(obj){
     let incoming=[];
     if(Array.isArray(obj)) incoming=obj;
@@ -2611,6 +2645,7 @@
     incoming.forEach(t=>{ const i=state.threads.findIndex(x=>x.id===t.id); if(i>=0){ kept+=_preserveAvatars(state.threads[i],t); kept+=_fillAvatars(t,avStore); state.threads[i]=t; updated++; } else { kept+=_fillAvatars(t,avStore); state.threads.push(t); added++; } });
     if(!cur() && incoming[0]) state.activeId=incoming[0].id;
     if(obj&&obj.activeId && state.threads.some(x=>x.id===obj.activeId)) state.activeId=obj.activeId;
+    try{ seedAllThreads(); }catch(e){}
     save(); renderChat(); renderChatList(); renderCast(); renderNpc(); renderLore(); renderYou();
     toast("Imported "+incoming.length+" chat"+(incoming.length!==1?"s":"")+" ✨ ("+added+" new, "+updated+" updated"+(kept?", "+kept+" picture"+(kept!==1?"s":"")+" kept":"")+")");
   }
