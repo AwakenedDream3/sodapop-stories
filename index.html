@@ -517,6 +517,10 @@
   .wb-empty{color:var(--ink-soft);font-size:.82em;padding:14px;text-align:center;}
   /* gentle global echo of the bible look */
   #chatTitle, #coverTitle{background:linear-gradient(120deg,#5aa7c9,#8f7fc9,#d9748f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+
+  /* dialogue (speaking) vs roleplay (actions) — different colours */
+  .bubble em.rp, .subbubble em.rp, .narration em.rp{color:#8a5cb0;font-style:italic;}
+  .bubble .dlg, .subbubble .dlg, .narration .dlg{color:var(--dlg-color,#1f6e8c);font-weight:600;}
 </style>
 </head>
 <body data-frame="none">
@@ -1074,7 +1078,8 @@
   function md(text){
     let x=esc(text);
     x=x.replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>");
-    x=x.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g,"$1<em>$2</em>");
+    x=x.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g,'$1<em class="rp">$2</em>');
+    x=x.replace(/&quot;([^\n]*?)&quot;/g,'<span class="dlg">&quot;$1&quot;</span>');
     x=x.replace(/\n/g,"<br>");
     return x;
   }
@@ -1310,6 +1315,15 @@
     if(av){ av.style.width=sz+"px"; av.style.height=sz+"px"; av.style.minWidth=sz+"px"; av.style.fontSize=Math.round(sz*0.42)+"px"; }
   }
   function isMergeableMsg(m){ return !!(m && m.role==="ai" && !m.warn && m.text && !/^narrator$/i.test(m.speaker||"")); }
+  function dlgColor(hex){
+    try{ hex=String(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(function(c){return c+c;}).join(''); if(hex.length<6) return '';
+      var r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16); var f=0.62;
+      r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f);
+      var lum=(0.299*r+0.587*g+0.114*b);
+      if(lum>120){ r=Math.round(r*0.8); g=Math.round(g*0.8); b=Math.round(b*0.8); }
+      return 'rgb('+r+','+g+','+b+')';
+    }catch(e){ return ''; }
+  }
   function mergedBubbleEl(th,run){
     const wrap=document.createElement("div"); wrap.className="msg char merged";
     const outer=document.createElement("div"); outer.className="groupbub";
@@ -1322,7 +1336,7 @@
       head.appendChild(av); head.appendChild(nm);
       if(m.ts){ const tm=document.createElement("span"); tm.className="msect-time"; tm.textContent=fmtTime(m.ts); head.appendChild(tm); }
       sect.appendChild(head);
-      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v);
+      const sub=document.createElement("div"); sub.className="subbubble"; sub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(v&&v.color); if(_dc) sub.style.setProperty("--dlg-color",_dc);}catch(e){}
       if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); sub.appendChild(q); }
       if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; sub.appendChild(im); }
       if(m.text){ const tx=document.createElement("div"); tx.innerHTML=md(m.text); sub.appendChild(tx); }
@@ -1403,7 +1417,7 @@
     wrap.appendChild(sideAv); sizeSideAv(sideAv);
     const col=document.createElement("div"); col.className="col";
     if(!o.stackTop){ const who=document.createElement("div"); who.className="who"; who.innerHTML='<span>'+esc(v.name||r.name)+'</span>'; col.appendChild(who); }
-    const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v);
+    const bub=document.createElement("div"); bub.className="bubble"; bub.style.cssText=bubbleStyle(v); try{var _dc=dlgColor(v&&v.color); if(_dc) bub.style.setProperty("--dlg-color",_dc);}catch(e){}
     if(m.reply){ const q=document.createElement("div"); q.className="quote"; q.innerHTML="<b>"+esc(m.reply.name||"")+"</b><br>"+esc((m.reply.text||"").slice(0,90)); bub.appendChild(q); }
     if(m.image){ const im=document.createElement("img"); im.className="msgimg"; im.src=m.image; bub.appendChild(im); }
     if(m.text){ const t=document.createElement("div"); t.innerHTML=md(m.text); bub.appendChild(t); }
