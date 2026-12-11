@@ -571,6 +571,28 @@
   #verChangelog .vc b{flex:0 0 auto;color:#7a5c9e;}
   #verChangelog .vc.latest{background:linear-gradient(135deg,#eef7ff,#f3ecff);border-color:#c8b3f0;box-shadow:0 3px 10px rgba(160,150,220,.18);}
 </style>
+<style id="bub-css">
+  /* Build 89: Bubble Studio */
+  .bubble{font-size:calc(1.02em * var(--bub-font,1));line-height:calc(var(--msg-leading,1.7) * var(--bub-lineH,1));-webkit-backdrop-filter:blur(var(--bub-blur,0px));backdrop-filter:blur(var(--bub-blur,0px));}
+  body.shrinkbub .msg.user .bubble{width:auto!important;max-width:100%;}
+  body.shadow0 .bubble{box-shadow:none!important;}
+  body.shadow1 .bubble{box-shadow:0 3px 10px rgba(120,130,180,.16)!important;}
+  body.shadow3 .bubble{box-shadow:0 16px 38px rgba(120,130,180,.40),0 0 22px rgba(205,210,245,.42)!important;}
+  body.bubbrd .msg.char .bubble, body.bubbrd .msg.user .bubble{border:var(--bub-border-w,2px) solid var(--bub-border-color,#fff)!important;}
+  body.bubcustom .bubble.moondlg{background:var(--bubble-user-bg,#dff1ff)!important;}
+  body.forcebub .msg .bubble{background:var(--bubble-char-bg,#fff)!important;}
+  body.forcebub .msg.user .bubble, body.forcebub .bubble.moondlg{background:var(--bubble-user-bg,#dff1ff)!important;}
+  #bubPrev{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#f7f3ff,#fff);border:1px solid rgba(200,190,240,.5);margin:6px 0 12px;}
+  #bubPrev .pv.u{display:flex;justify-content:flex-end;}
+  #bubPrev .pb{max-width:82%;padding:var(--bub-pad-y,10px) var(--bub-pad-x,14px);border-radius:var(--msg-radius,20px);font-size:calc(.95em * var(--bub-font,1));line-height:calc(1.6 * var(--bub-lineH,1));background:var(--bubble-char-bg,#fff);box-shadow:0 4px 14px rgba(120,130,180,.18);}
+  #bubPrev .pv.u .pb{background:var(--bubble-user-bg,#dff1ff);}
+  #bubPrev .pb em.rp{color:var(--rp-color,#8a5cb0);font-style:italic;}
+  #bubPrev .pb .dlg{color:var(--dlg-color,#1f6e8c);}
+  .bz-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:8px 0;}
+  .bz-style{border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.74em;padding:11px 6px;border-radius:12px;color:#44506b;background:#eef1fb;box-shadow:0 2px 6px rgba(150,160,200,.18);}
+  .bz-style:active{transform:scale(.95);}
+  @keyframes rise{0%{transform:translateY(0) scale(1);opacity:0;}12%{opacity:var(--fizz-peak,.6);}88%{opacity:var(--fizz-peak,.6);}100%{transform:translateY(-115vh) translateX(30px) scale(1.12);opacity:0;}}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -587,7 +609,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v88</span>
+    <span class="ver" id="verTag">v91</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -660,6 +682,7 @@
         <button class="home-card accent" id="colorsHome"><span class="hc-em">🎨</span><span class="hc-lbl">Colors</span><span class="hc-sub">bubbles &amp; text</span></button>
         <button class="home-card accent" id="customHome"><span class="hc-em">🎛️</span><span class="hc-lbl">Customize</span><span class="hc-sub">fonts · bubbles · bg</span></button>
         <button class="home-card accent" id="imgStudioHome"><span class="hc-em">🖼️</span><span class="hc-lbl">Image Studio</span><span class="hc-sub">make &amp; save art</span></button>
+        <button class="home-card accent" id="bubbleHome"><span class="hc-em">🫧</span><span class="hc-lbl">Bubbles</span><span class="hc-sub">shape · size · colour</span></button>
       </div>
     </div>
     <div data-panel="world" style="display:none;"><div id="worldBible"></div></div>
@@ -677,6 +700,7 @@
       <div class="btn-row"><button class="btn" id="colorsBtn2" style="background:linear-gradient(135deg,#c8b3f0,#ffe6a0);">🎨 Colors &amp; bubbles</button></div>
       <div class="btn-row"><button class="btn" id="customBtn2" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio</button></div>
       <div class="btn-row"><button class="btn" id="imgStudioBtn" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — make &amp; save art</button></div>
+      <div class="btn-row"><button class="btn" id="bubbleBtn" style="background:linear-gradient(135deg,#a5c8ff,#ffb6d5);">🫧 Bubble Studio — shapes, size, colours</button></div>
       <details class="grp" open>
         <summary>🧠 Memory &amp; continuity</summary>
         <div class="grp-body">
@@ -718,6 +742,7 @@
       <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
       <div class="btn-row"><button class="btn" id="customBtn3" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — all the knobs</button></div>
       <div class="btn-row"><button class="btn" id="imgStudioBtn2" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — free AI art</button></div>
+      <div class="btn-row"><button class="btn" id="bubbleBtn2" style="background:linear-gradient(135deg,#a5c8ff,#ffb6d5);">🫧 Bubble Studio — bubbles &amp; colours</button></div>
       <div class="hint" style="margin:10px 4px;">Your AI key, cloud account, and visual looks live here. All optional — the app works offline without them.</div>
     </div>
     <div data-panel="cast" style="display:none;">
@@ -740,6 +765,7 @@
     </div>
     <div data-panel="look" style="display:none;">
       <div class="btn-row"><button class="btn" id="customBtn" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — fonts · bubbles · background</button></div>
+      <div class="btn-row"><button class="btn" id="bubbleBtn3" style="background:linear-gradient(135deg,#a5c8ff,#ffb6d5);">🫧 Bubble Studio</button></div>
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
       <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
@@ -777,7 +803,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">88</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">91</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -814,6 +840,8 @@
       <div class="bubble" id="colPrevBub" style="max-width:100%;border-radius:18px;"><div id="colPrevText"></div></div>
     </div>
     <div id="colFields"></div>
+    <div class="sec-label" style="margin-top:14px;">🎨 Colour presets <span style="opacity:.55;font-weight:400;font-size:.9em;">— one tap applies to this speaker</span></div>
+    <div id="colPresets" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;"></div>
     <div class="sec-label" style="margin-top:14px;">💾 Saved palettes <span style="opacity:.55;font-weight:400;font-size:.9em;">— save once, reuse on any speaker</span></div>
     <div class="btn-row"><button class="btn soft" id="colSavePalette">💾 Save current as palette</button></div>
     <div id="colPalList" style="margin-top:8px;"></div>
@@ -988,11 +1016,66 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">88</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">91</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
     <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="verClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="bubbleModal">
+  <div class="sheet">
+    <h3>🫧 Bubble Studio</h3>
+    <div class="hint" style="margin-bottom:8px;">Shape, size, colour and feel of your chat bubbles. Changes apply live and save automatically.</div>
+    <div id="bubPrev">
+      <div class="pv"><div class="pb"><span class="dlg">"so this is the face you wanted."</span> <em class="rp">*my ears flatten*</em></div></div>
+      <div class="pv u"><div class="pb"><span class="dlg">"you're impossible."</span></div></div>
+    </div>
+    <div class="cz-sec">✨ One-tap styles</div>
+    <div class="bz-grid" id="bzStyles"></div>
+    <div class="cz-sec">🔷 Shape</div>
+    <div class="cz-row"><label>Corner radius</label><input type="range" id="bzRadius" min="0" max="32" step="1"><span class="cz-val" id="bzRadiusV">20px</span></div>
+    <div class="btn-row" id="bzShapes"><button class="btn soft" data-r="0">Square</button><button class="btn soft" data-r="10">Soft</button><button class="btn soft" data-r="20">Round</button><button class="btn soft" data-r="32">Pill</button></div>
+    <div class="cz-sec">📏 Size</div>
+    <div class="cz-row"><label>Text size</label><input type="range" id="bzFont" min="0.7" max="1.6" step="0.05"><span class="cz-val" id="bzFontV">1×</span></div>
+    <div class="cz-row"><label>Padding ↕</label><input type="range" id="bzPadY" min="4" max="34" step="1"><span class="cz-val" id="bzPadYV">16px</span></div>
+    <div class="cz-row"><label>Padding ↔</label><input type="range" id="bzPadX" min="6" max="44" step="1"><span class="cz-val" id="bzPadXV">22px</span></div>
+    <div class="cz-row"><label>Max width</label><input type="range" id="bzMaxw" min="35" max="100" step="1"><span class="cz-val" id="bzMaxwV">95%</span></div>
+    <div class="cz-row"><label>Message gap</label><input type="range" id="bzGap" min="0" max="26" step="1"><span class="cz-val" id="bzGapV">6px</span></div>
+    <div class="cz-row"><label>Line height</label><input type="range" id="bzLine" min="0.9" max="1.8" step="0.05"><span class="cz-val" id="bzLineV">1×</span></div>
+    <label class="cz-chk"><input type="checkbox" id="bzShrink"> Shrink bubbles to fit text (not full-width)</label>
+    <div class="cz-sec">🎨 Colour &amp; feel</div>
+    <div class="cz-row"><label>Bubble theme</label><select id="bzTheme"><option value="soda">Soda (blue→pink)</option><option value="mint">Mint</option><option value="lilac">Lilac</option><option value="peach">Peach</option><option value="mono">Mono</option><option value="sky">Sky</option><option value="rose">Rose</option><option value="grape">Grape</option><option value="sand">Sand</option><option value="forest">Forest</option><option value="coral">Coral</option><option value="gold">Gold</option></select></div>
+    <label class="cz-chk"><input type="checkbox" id="bzForce"> Force these colours on every bubble (override per-character)</label>
+    <div class="cz-row"><label>Opacity</label><input type="range" id="bzOpacity" min="0.5" max="1" step="0.02"><span class="cz-val" id="bzOpacityV">100%</span></div>
+    <div class="cz-row"><label>Frosted blur</label><input type="range" id="bzBlur" min="0" max="16" step="1"><span class="cz-val" id="bzBlurV">0px</span></div>
+    <div class="cz-row"><label>Shadow</label><select id="bzShadow"><option value="none">None (flat)</option><option value="soft">Soft</option><option value="normal">Normal</option><option value="strong">Strong</option></select></div>
+    <div class="cz-row"><label>Border width</label><input type="range" id="bzBorderW" min="0" max="6" step="1"><span class="cz-val" id="bzBorderWV">0px</span></div>
+    <div class="cz-row"><label>Border colour</label><input type="color" id="bzBorderColor"></div>
+    <div class="cz-sec">🎨 Colour palettes <span style="font-weight:400;font-size:.85em;opacity:.6;">— one tap recolours both bubbles</span></div>
+    <div id="bzPalettes" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;"></div>
+    <div class="cz-sec">🫧 Custom bubble colours <span style="font-weight:400;font-size:.85em;opacity:.6;">(overrides theme)</span></div>
+    <div class="cz-row"><label>Mode</label><select id="bzBgMode"><option value="theme">Use theme</option><option value="custom">Custom colours</option></select></div>
+    <div class="cz-row" id="bzCustomRow1"><label>Their bubble</label><input type="color" id="bzCharBg"></div>
+    <div class="cz-row" id="bzCustomRow2"><label>Your bubble 1</label><input type="color" id="bzUserC1"></div>
+    <div class="cz-row" id="bzCustomRow3"><label>Your bubble 2</label><input type="color" id="bzUserC2"></div>
+    <div class="cz-row" id="bzCustomRow4"><label>Gradient angle</label><input type="range" id="bzAngle" min="0" max="360" step="5"><span class="cz-val" id="bzAngleV">135°</span></div>
+    <div class="cz-sec">💬 Text colours</div>
+    <div class="cz-row"><label>Dialogue “ ”</label><input type="color" id="bzDlg"><button class="btn soft" id="bzDlgClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <div class="cz-row"><label>Action * *</label><input type="color" id="bzRp"><button class="btn soft" id="bzRpClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <div class="cz-row"><label>Time</label><input type="color" id="bzTime"><button class="btn soft" id="bzTimeClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <label class="cz-chk"><input type="checkbox" id="bzHideAv"> Hide avatars</label>
+    <label class="cz-chk"><input type="checkbox" id="bzHideTime"> Hide timestamps</label>
+        <div class="cz-sec">🫧 Background fizz (floating soda bubbles)</div>
+    <div class="cz-row"><label>Show</label><select id="bzFizzOn"><option value="on">On</option><option value="off">Off</option></select></div>
+    <div class="cz-row"><label>How many</label><input type="range" id="bzFizzCount" min="0" max="60" step="1"><span class="cz-val" id="bzFizzCountV">18</span></div>
+    <div class="cz-row"><label>Smallest</label><input type="range" id="bzFizzMin" min="4" max="60" step="1"><span class="cz-val" id="bzFizzMinV">8px</span></div>
+    <div class="cz-row"><label>Biggest</label><input type="range" id="bzFizzMax" min="8" max="120" step="2"><span class="cz-val" id="bzFizzMaxV">48px</span></div>
+    <div class="cz-row"><label>Speed</label><input type="range" id="bzFizzSpeed" min="0.4" max="2.5" step="0.1"><span class="cz-val" id="bzFizzSpeedV">1×</span></div>
+    <div class="cz-row"><label>Opacity</label><input type="range" id="bzFizzOpacity" min="0.05" max="1" step="0.05"><span class="cz-val" id="bzFizzOpacityV">50%</span></div>
+    <div class="cz-row"><label>Colour</label><input type="color" id="bzFizzColor"><button class="btn soft" id="bzFizzColorClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">White</button></div>
+    <label class="cz-chk"><input type="checkbox" id="bzFizzRainbow"> 🌈 Rainbow pastel bubbles</label>
+<div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
 <div class="modal" id="customModal">
@@ -1189,7 +1272,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="88"; /* Build 88: Image Studio auto-crops the free-tier watermark strip (nologo is ignored on the anonymous tier) so saved art is clean. B87: + 🖼️ Image Studio (free Pollinations/Flux art: prompt→save, send-to-chat, use-as-background) and clearer versioning (visible v87 badge + What's-new popup). B86: 🎛️ Customization Studio (fonts, bubbles, global colors, chat bg, vibes). B83: 📜 World Bible panel. B82: drawer split Your story / Tools & setup. B81: SB URL auto-clean. B80: cloud sync. */
+  const BUILD="91"; /* Build 91: \uD83C\uDFA8 30-palette library (PALETTE_PRESETS) in Color Studio presets (#colPresets) + Bubble Studio palette grid (#bzPalettes). B90: customizable background fizz. B89: Bubble Studio. B88: Image Studio watermark auto-crop. B87: Image Studio. B86: Customization Studio. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3057,7 +3140,14 @@
     mint:{char:"#eafff5",user:"linear-gradient(135deg,#d2f7e9,#eafcf3)"},
     lilac:{char:"#f4efff",user:"linear-gradient(135deg,#e5dbff,#f1eaff)"},
     peach:{char:"#fff2e9",user:"linear-gradient(135deg,#ffe2cc,#ffd8bf)"},
-    mono:{char:"#f2f3f6",user:"linear-gradient(135deg,#e3e7ef,#eef1f6)"}
+    mono:{char:"#f2f3f6",user:"linear-gradient(135deg,#e3e7ef,#eef1f6)"},
+    sky:{char:"#eaf6ff",user:"linear-gradient(135deg,#cfeeff,#dff1ff)"},
+    rose:{char:"#fff0f5",user:"linear-gradient(135deg,#ffe0ec,#ffd0e0)"},
+    grape:{char:"#f3ecff",user:"linear-gradient(135deg,#e6d6ff,#f0e0ff)"},
+    sand:{char:"#fdf6e9",user:"linear-gradient(135deg,#f7ead0,#fbefd6)"},
+    forest:{char:"#eefaf0",user:"linear-gradient(135deg,#d8f2df,#e5f7e9)"},
+    coral:{char:"#fff1ec",user:"linear-gradient(135deg,#ffdcd0,#ffe6d9)"},
+    gold:{char:"#fffbe8",user:"linear-gradient(135deg,#fff0b8,#ffe9a0)"}
   };
   function applyChatStyle(){
     const root=document.documentElement;
@@ -3074,8 +3164,13 @@
     bubRadius:null, padY:16, padX:22, maxw:null, gap:6, opacity:1, blur:0,
     hideAv:false, hideTime:false,
     bgMode:"default", bgColor:"#fdf6ee", bgC1:"#e9f7ff", bgC2:"#ffe9f5", bgAngle:160,
-    bgImage:"", bgBlur:0, bgDim:25
+    bgImage:"", bgBlur:0, bgDim:25,
+    bubFont:1, bubLine:1, shrink:false, shadow:"normal", forceTheme:false,
+    bubBorderW:0, bubBorderColor:"#ffffff",
+    bubBgMode:"theme", bubCharBg:"#ffffff", bubUserC1:"#dff1ff", bubUserC2:"#ffe3f1", bubAngle:135,
+    fizzCount:18, fizzMin:8, fizzMax:48, fizzSpeed:1, fizzOpacity:0.5, fizzColor:"", fizzRainbow:false
   };
+  var PALETTE_PRESETS=(function(){var A=[["🌙 Moonlight","#ece5ff","#fff7dc","#3a3a4a","#7d6bd6","#8f7ad0","#c8b9f0","#ffdd78"],["🌸 Sakura","#ffe3f1","#fff0f7","#5a2a44","#e8608f","#c86ad0","#f7b9d8","#ff9ec4"],["🌊 Ocean","#d6f0ff","#bfe3ff","#1f3a52","#1a7fc0","#2d6aa0","#a9d6f2","#6bc8ff"],["🌿 Matcha","#e6f5d5","#d3eec2","#2f4520","#4a8a3a","#5a7a3a","#c2e0a8","#a6e05a"],["🌅 Sunset","#ffe2c4","#ffcfe0","#5a3320","#e07a3a","#c05a7a","#f2c8a0","#ffb36b"],["🍑 Peach","#ffe2da","#ffd8c2","#5a2e22","#d0663a","#b85a4a","#f2c4a8","#ffab85"],["🍇 Grape","#e6d6ff","#f0e0ff","#3a2a5a","#7a4ad0","#9a5ad0","#cdb6f2","#b98aff"],["🍋 Lemon","#fff7c2","#fff0a0","#5a4a10","#c9a200","#b08a00","#ecd97a","#ffe14d"],["🌺 Coral","#ffdcd0","#ffe6d9","#5a2a22","#e0543a","#c04a4a","#f4b6a0","#ff8a6b"],["🌲 Forest","#d8f2df","#e5f7e9","#22452e","#2f7a4a","#3a6a4a","#b6e0c2","#6bd68a"],["💜 Lavender","#e9ddff","#f4e0ff","#3a2a52","#8a4ad0","#a05ac0","#d0b8f2","#c78aff"],["🫧 Soda","#dff1ff","#ffe3f1","#2a3a52","#1f8ec0","#7a5bd0","#cfe0f2","#7fd8e8"],["🌹 Rose Gold","#ffe3d6","#ffd0d0","#5a3020","#c0603a","#b05a6a","#f0c0a8","#ffb07a"],["🌙 Midnight","#2a2f4a","#3a2f5a","#e6e6f0","#9fd0ff","#c9b3ff","#4a4a6a","#6a6aff"],["⚡ Neon","#1a0f2b","#2a0f3a","#e6ffe6","#7dffd0","#ff8fd0","#4a2a6a","#00ffc8"],["🖤 Mono","#f2f3f6","#e3e7ef","#3a3a4a","#555a6a","#6a6a7a","#d0d4de","#c0c4ce"],["🍬 Candy","#ffdcf1","#d8f2ff","#4a2a4a","#e0409a","#7a4ad0","#f0b8e0","#ff7ad0"],["🧊 Frost","#e4f6ff","#d6ecff","#22415a","#2a90c0","#3a6aa0","#bfe0f2","#8fd8ff"],["🌾 Sand","#f7ead0","#fbefd6","#4a3a22","#a07a3a","#8a6a3a","#e6d4a8","#e6c07a"],["🫐 Berry","#f0d4f2","#e0c8ff","#3a1a4a","#b02a90","#8a2a8a","#d8b0e6","#d86ad8"],["🌊 Teal","#d0f0ee","#bfe8e6","#1a4540","#1a8a80","#2a7a6a","#a8dcd6","#4fd8c0"],["🍊 Tangerine","#ffe6c4","#ffd2a0","#5a3a10","#d07a1a","#b06a1a","#f2cf9a","#ffab4d"],["💎 Sapphire","#d6e4ff","#c2d4ff","#1a2f5a","#2a5ad0","#3a4ab0","#aac0f2","#6a9aff"],["🌷 Tulip","#ffe0ee","#ffd0e0","#5a2038","#d0407a","#b05a9a","#f4bcd4","#ff8ab8"],["🐚 Shell","#fff0e8","#ffe6da","#4a3428","#c07a5a","#a06a5a","#f0d4c4","#ffc4a0"],["🎐 Silk","#eae6ff","#e0e0ff","#2f2a52","#5a5ad0","#7a6ac0","#c8c4f0","#9a9aff"],["🌵 Cactus","#e0f2d0","#d0ebc2","#2f4a20","#5a9a3a","#6a8a4a","#c2e0a0","#a6e06a"],["🍷 Wine","#f2d4de","#e8c4d4","#4a1a2a","#a02a4a","#8a2a5a","#d8b0c2","#d85a7a"],["☁️ Cloud","#f0f4fb","#e6ecf8","#3a4252","#5a7aa0","#6a7a9a","#d2dbe8","#b8c8e0"],["🌈 Pastel Pop","#ffe0f0","#d8f0ff","#4a2a52","#e0509a","#7a5ad0","#f0c8e0","#ff9ad0"]];return A.map(function(r){var t=String(r[3]||'#3a3a4a').replace('#','');var rr=parseInt(t.substr(0,2),16),gg=parseInt(t.substr(2,2),16),bb=parseInt(t.substr(4,2),16);var lum=(0.299*rr+0.587*gg+0.114*bb)/255;return {name:r[0],dark:(lum>0.6),colors:{mode:"custom",c1:r[1],c2:r[2],text:r[3],dlg:r[4],rp:r[5],border:r[6],borderW:"1",angle:"135",glow:r[7],glowBlur:"14"}};});})();
   function applyCustomBG(c){
     var tb=document.getElementById("themebg"); if(!tb) return;
     var mode=(c&&c.bgMode)||"default";
@@ -3118,7 +3213,23 @@
     root.style.setProperty("--bub-gap",(c.gap!=null?c.gap:6)+"px");
     root.style.setProperty("--bub-opacity",(c.opacity!=null?c.opacity:1));
     root.style.setProperty("--bub-blur",(c.blur||0)+"px");
-    try{ document.body.classList.toggle("hideav",!!c.hideAv); document.body.classList.toggle("hidetime",!!c.hideTime); }catch(e){}
+    root.style.setProperty("--bub-font",(c.bubFont!=null?c.bubFont:1));
+    root.style.setProperty("--bub-lineH",(c.bubLine!=null?c.bubLine:1));
+    root.style.setProperty("--bub-border-w",((Number(c.bubBorderW)||0))+"px");
+    root.style.setProperty("--bub-border-color",(c.bubBorderColor||"#ffffff"));
+    try{
+      var _b=document.body, _sh=(c.shadow||"normal");
+      _b.classList.toggle("hideav",!!c.hideAv); _b.classList.toggle("hidetime",!!c.hideTime);
+      _b.classList.toggle("shrinkbub",!!c.shrink);
+      _b.classList.toggle("shadow0",_sh==="none"); _b.classList.toggle("shadow1",_sh==="soft"); _b.classList.toggle("shadow3",_sh==="strong");
+      _b.classList.toggle("bubbrd",(Number(c.bubBorderW)||0)>0);
+      _b.classList.toggle("forcebub",!!c.forceTheme);
+      var _cust=(c.bubBgMode==="custom"); _b.classList.toggle("bubcustom",_cust);
+      if(_cust){
+        root.style.setProperty("--bubble-char-bg",(c.bubCharBg||"#ffffff"));
+        root.style.setProperty("--bubble-user-bg","linear-gradient("+((c.bubAngle!=null)?c.bubAngle:135)+"deg,"+(c.bubUserC1||"#dff1ff")+","+(c.bubUserC2||"#ffe3f1")+")");
+      }
+    }catch(e){}
     applyCustomBG(c);
   }
   function updateCzBgRows(){
@@ -3154,8 +3265,32 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
   function applyClean(){ try{ document.body.classList.toggle("reading", !!state.ui.clean); const cs=document.getElementById("cleanSel"); if(cs) cs.checked=!!state.ui.clean; }catch(e){} }
   function applyDeclutter(){ try{ var u=state.ui; document.body.classList.toggle("calm", !!u.calm); document.body.classList.toggle("paper", !!u.paper); document.body.classList.toggle("slim", !!u.slim); document.body.classList.toggle("onestop", !!u.onestop); document.body.classList.toggle("peopletap", !!u.peopletap); document.body.classList.toggle("groupsame", !!u.groupsame); document.body.classList.toggle("twotone", !!u.twotone); document.body.classList.toggle("widthcap", !!u.widthcap); if(!u.peopletap) document.body.classList.remove("peopleOpen"); var map={calmSel:"calm",paperSel:"paper",slimSel:"slim",onestopSel:"onestop",peopletapSel:"peopletap",groupsameSel:"groupsame",twotoneSel:"twotone",widthcapSel:"widthcap",gallerySel:"gallery"}; Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el) el.checked=!!u[map[id]]; }); }catch(e){} }
   function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
-  function makeBubbles(){ const wrap=$("#bubbles"); if(!wrap) return; wrap.innerHTML=""; if(state.ui.fizz==="off") return; const small=window.innerWidth<600; const n=small?12:20;
-    for(let i=0;i<n;i++){ const b=document.createElement("div"); b.className="bub"; const s=8+Math.random()*40; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=Math.random()*100+"%"; b.style.animationDuration=(12+Math.random()*14)+"s"; b.style.animationDelay=(-Math.random()*22)+"s"; wrap.appendChild(b);} }
+  function makeBubbles(){
+    const wrap=$("#bubbles"); if(!wrap) return; wrap.innerHTML="";
+    if(state.ui.fizz==="off"){ try{ wrap.style.removeProperty("--fizz-peak"); }catch(e){} return; }
+    var cfg=Object.assign({},CUSTOM_DEF,(state.ui&&state.ui.custom)||{});
+    var small=window.innerWidth<600;
+    var n=(cfg.fizzCount!=null?Math.max(0,Math.min(80,Math.round(cfg.fizzCount))):(small?12:20));
+    var lo=(cfg.fizzMin!=null?+cfg.fizzMin:8), hi=(cfg.fizzMax!=null?+cfg.fizzMax:48); if(hi<lo){var _t=lo;lo=hi;hi=_t;}
+    var op=(cfg.fizzOpacity!=null?+cfg.fizzOpacity:0.5); if(!isFinite(op)) op=0.5;
+    var spd=(cfg.fizzSpeed!=null?+cfg.fizzSpeed:1); if(!isFinite(spd)||spd<=0) spd=1;
+    try{ wrap.style.setProperty("--fizz-peak",op); }catch(e){}
+    function hexA(hex,a){ hex=String(hex||"#ffffff").replace("#",""); if(hex.length===3){hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];} var r=parseInt(hex.slice(0,2),16),gg=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16); if(isNaN(r)){r=gg=b=255;} return "rgba("+r+","+gg+","+b+","+a+")"; }
+    for(var i=0;i<n;i++){
+      var b=document.createElement("div"); b.className="bub";
+      var s=lo+Math.random()*(hi-lo);
+      var mid;
+      if(cfg.fizzRainbow){ var hue=Math.floor(Math.random()*360); mid="hsla("+hue+",90%,80%,.55)"; }
+      else if(cfg.fizzColor){ mid=hexA(cfg.fizzColor,.5); }
+      else { mid="rgba(255,255,255,.25)"; }
+      b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(Math.random()*100)+"%";
+      b.style.background="radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), "+mid+" 55%, rgba(255,255,255,.03) 72%)";
+      b.style.boxShadow="inset 0 0 "+Math.round(s*0.35)+"px rgba(255,255,255,.7)";
+      b.style.animationDuration=((12+Math.random()*14)/spd)+"s";
+      b.style.animationDelay=(-Math.random()*22)+"s";
+      wrap.appendChild(b);
+    }
+  }
 
   let toastTimer; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2800); }
 
@@ -3662,7 +3797,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       var entries=[]; var u=activeUser(th); if(u) entries.push({label:"🧑 "+(u.chatName||u.label||"You")+" (you)", get:function(){return u.bubble;}, set:function(b){u.bubble=b;}});
       (th.cast||[]).forEach(function(c){ entries.push({label:"🎭 "+(c.name||"Character"), get:function(){return c.bubble;}, set:function(b){c.bubble=b;}}); });
       (th.npcs||[]).forEach(function(n){ if(n&&n.enabled!==false) entries.push({label:"👥 "+(n.name||"NPC"), get:function(){return n.bubble;}, set:function(b){n.bubble=b;}}); });
-      _colEntries=entries; sel.innerHTML=""; entries.forEach(function(e,idx){ var o=document.createElement("option"); o.value=String(idx); o.textContent=e.label; sel.appendChild(o); }); sel.onchange=function(){ _loadColEntry(parseInt(sel.value,10)||0); }; _loadColEntry(0); try{ renderPalList(); }catch(e){} var m=document.getElementById("colorModal"); if(m) m.classList.add("show"); }
+      _colEntries=entries; sel.innerHTML=""; entries.forEach(function(e,idx){ var o=document.createElement("option"); o.value=String(idx); o.textContent=e.label; sel.appendChild(o); }); sel.onchange=function(){ _loadColEntry(parseInt(sel.value,10)||0); }; _loadColEntry(0); try{ renderPalList(); }catch(e){} try{ renderPresets(); }catch(e){} var m=document.getElementById("colorModal"); if(m) m.classList.add("show"); }
     function saveColorStudio(){ var e=_colEntries[_colIdx]; if(!e) return; var b=_normEdit(_colWork); b.mode="custom"; if(!b.border) b.border="transparent"; e.set(b); try{ save(); }catch(err){} try{ renderChat(); }catch(err){} try{ toast("Colors saved 🎨"); }catch(e){} }
     function resetColorStudio(){ var e=_colEntries[_colIdx]; if(!e) return; e.set(null); try{ save(); }catch(err){} try{ renderChat(); }catch(err){} _loadColEntry(_colIdx); try{ toast("Reset to theme ↺"); }catch(e){} }
     /* ---- saved palettes ---- */
@@ -3681,6 +3816,8 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
         box.appendChild(row); }); }
     function savePalette(){ var e=_colEntries[_colIdx]; var defName=e?String(e.label||'').split(' ').slice(1).join(' ').replace('(you)','').trim():'Palette'; var name=prompt('Name this palette:', defName); if(name==null) return; name=String(name).trim(); if(!name) return; if(!Array.isArray(state.ui.colorPalettes)) state.ui.colorPalettes=[]; state.ui.colorPalettes.push({name:name, colors:JSON.parse(JSON.stringify(_colWork||{}))}); try{ save(); }catch(err){} renderPalList(); try{ toast('Palette saved \ud83d\udcbe'); }catch(e){} }
     function usePalette(idx){ var p=(state.ui.colorPalettes||[])[idx]; if(!p) return; var e=_colEntries[_colIdx]; _colWork=_normEdit(p.colors); if(e){ var b=_normEdit(_colWork); b.mode='custom'; if(!b.border) b.border='transparent'; e.set(b); try{ save(); }catch(err){} try{ renderChat(); }catch(err){} } _buildColFields(); _renderPrev(); try{ toast('Palette applied \u2728'); }catch(e){} }
+    function renderPresets(){ var box=document.getElementById('colPresets'); if(!box) return; box.innerHTML=''; var P=(typeof PALETTE_PRESETS!=='undefined'?PALETTE_PRESETS:[]); P.forEach(function(p,idx){ var btn=document.createElement('button'); btn.type='button'; btn.style.cssText='display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:11px;border:1px solid rgba(200,190,240,.5);background:rgba(255,255,255,.72);cursor:pointer;font:inherit;text-align:left;min-width:0;'; var sw=document.createElement('span'); sw.style.cssText='flex:0 0 auto;width:26px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.12);background:linear-gradient('+(p.colors.angle||135)+'deg,'+p.colors.c1+','+p.colors.c2+');'; btn.appendChild(sw); var nm=document.createElement('span'); nm.textContent=p.name; nm.style.cssText='font-size:.7em;font-weight:700;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'; btn.appendChild(nm); btn.onclick=function(){ applyPresetToSpeaker(idx); }; box.appendChild(btn); }); }
+    function applyPresetToSpeaker(idx){ var p=(PALETTE_PRESETS||[])[idx]; if(!p) return; var e=_colEntries[_colIdx]; if(!e){ try{toast('Open a speaker first');}catch(x){} return; } var b=_normEdit(p.colors); b.mode='custom'; if(!b.border) b.border='transparent'; e.set(b); try{save();}catch(x){} try{renderChat();}catch(x){} _colWork=_normEdit(p.colors); try{_buildColFields();}catch(x){} try{_renderPrev();}catch(x){} try{toast('Palette: '+p.name);}catch(x){} }
     w("colorsBtn","onclick",openColorStudio);
     w("colorsBtn2","onclick",openColorStudio);
     w("colorsHome","onclick",openColorStudio);
@@ -3975,9 +4112,12 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 88: version / what's-new ===== */
+/* ===== Build 91: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:91,t:"\uD83C\uDFA8 30 preset colour palettes \u2014 one-tap colours for your bubbles, in both the Color Studio (per speaker) and the Bubble Studio (whole chat). Plus save any preset to your own list"},
+      {b:90,t:"🌈 Customizable background soda bubbles — set how many, their size range, colour (or rainbow), speed and opacity right in the Bubble Studio"},
+      {b:89,t:"\ud83e\udee7 Bubble Studio \u2014 bubble sizes, shapes, colours, shadows, borders, frosted glass + one-tap styles. Open it from the new \u2018Bubbles\u2019 card or Tools \u2192 Bubble Studio"},
       {b:88,t:"✂️ Watermark auto-trim in Image Studio — the free-tier logo strip is cropped off so your art saves clean (set Trim to taste)"},
       {b:87,t:"🖼️ Image Studio — type a prompt, make & save free AI art; send to a chat or use it as your chat background"},
       {b:86,t:"🎛️ Customization Studio — fonts, letter-spacing, bubble shape/padding, global colors, chat backgrounds, one-tap vibes"},
@@ -3997,6 +4137,105 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var bnm=document.getElementById("buildNum"); if(bnm){ bnm.style.cursor="pointer"; bnm.onclick=openVersion; }
     var c=document.getElementById("verClose"); if(c) c.onclick=function(){ var m=document.getElementById("verModal"); if(m) m.classList.remove("show"); };
     var mm=document.getElementById("verModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
+  })();
+
+/* ===== Build 89: Bubble Studio wiring ===== */
+  (function(){
+    function g(id){ return document.getElementById(id); }
+    function CS(){ if(!state.ui.custom) state.ui.custom={}; return state.ui.custom; }
+    function after(){ try{ save(); }catch(e){} try{ applyCustom(); }catch(e){} }
+    function rng(id,key,vid,unit,fmt){ var el=g(id); if(!el) return; el.oninput=function(){ var v=parseFloat(el.value); if(!isFinite(v)) return; CS()[key]=v; if(vid){var vv=g(vid); if(vv) vv.textContent=(fmt?fmt(v):v)+(unit||"");} after(); }; }
+    function col(id,key){ var el=g(id); if(!el) return; el.oninput=function(){ CS()[key]=el.value; after(); }; }
+    function chk(id,key){ var el=g(id); if(!el) return; el.onchange=function(){ CS()[key]=el.checked; after(); }; }
+    rng("bzRadius","bubRadius","bzRadiusV","px");
+    rng("bzFont","bubFont","bzFontV","\u00d7");
+    rng("bzPadY","padY","bzPadYV","px");
+    rng("bzPadX","padX","bzPadXV","px");
+    rng("bzMaxw","maxw","bzMaxwV","%");
+    rng("bzGap","gap","bzGapV","px");
+    rng("bzLine","bubLine","bzLineV","\u00d7");
+    rng("bzOpacity","opacity","bzOpacityV","",function(v){return Math.round(v*100)+"%";});
+    rng("bzBlur","blur","bzBlurV","px");
+    rng("bzBorderW","bubBorderW","bzBorderWV","px");
+    rng("bzAngle","bubAngle","bzAngleV","\u00b0");
+    chk("bzShrink","shrink"); chk("bzHideAv","hideAv"); chk("bzHideTime","hideTime"); chk("bzForce","forceTheme");
+    col("bzBorderColor","bubBorderColor"); col("bzCharBg","bubCharBg"); col("bzUserC1","bubUserC1"); col("bzUserC2","bubUserC2");
+    col("bzDlg","dlgColor"); col("bzRp","rpColor"); col("bzTime","timeColor");
+    // --- background fizz ---
+    function fb(id,key,vid,unit,fmt,rnd){ var el=g(id); if(!el) return; el.oninput=function(){ var v=parseFloat(el.value); if(!isFinite(v)) return; if(rnd) v=Math.round(v); CS()[key]=v; if(vid){var vv=g(vid); if(vv) vv.textContent=(fmt?fmt(v):v)+(unit||"");} try{save();}catch(e){} try{makeBubbles();}catch(e){} }; }
+    function fcolr(id,key){ var el=g(id); if(!el) return; el.oninput=function(){ CS()[key]=el.value; try{save();}catch(e){} try{makeBubbles();}catch(e){} }; }
+    function fchk2(id,key){ var el=g(id); if(!el) return; el.onchange=function(){ CS()[key]=el.checked; try{save();}catch(e){} try{makeBubbles();}catch(e){} }; }
+    var fzOn=g("bzFizzOn"); if(fzOn) fzOn.onchange=function(){ state.ui.fizz=fzOn.value; var fs=g("fizzSel"); if(fs) fs.value=fzOn.value; try{save();}catch(e){} try{makeBubbles();}catch(e){} };
+    fb("bzFizzCount","fizzCount","bzFizzCountV","",null,true);
+    fb("bzFizzMin","fizzMin","bzFizzMinV","px",null,true);
+    fb("bzFizzMax","fizzMax","bzFizzMaxV","px",null,true);
+    fb("bzFizzSpeed","fizzSpeed","bzFizzSpeedV","\u00d7");
+    fb("bzFizzOpacity","fizzOpacity","bzFizzOpacityV","",function(v){return Math.round(v*100)+"%";});
+    fcolr("bzFizzColor","fizzColor");
+    fchk2("bzFizzRainbow","fizzRainbow");
+    var fzc=g("bzFizzColorClear"); if(fzc) fzc.onclick=function(){ CS().fizzColor=""; var e=g("bzFizzColor"); if(e) e.value="#ffffff"; try{save();}catch(e){} try{makeBubbles();}catch(e){} };
+    var sh=g("bzShadow"); if(sh) sh.onchange=function(){ CS().shadow=sh.value; after(); };
+    var th=g("bzTheme"); if(th) th.onchange=function(){ state.ui.bubbleTheme=th.value; try{ applyChatStyle(); }catch(e){} after(); };
+    function updateRows(){ var m=(g("bzBgMode")&&g("bzBgMode").value)||"theme"; var on=m==="custom"; ["bzCustomRow1","bzCustomRow2","bzCustomRow3","bzCustomRow4"].forEach(function(id){ var el=g(id); if(el) el.style.display=on?"flex":"none"; }); }
+    var bm=g("bzBgMode"); if(bm) bm.onchange=function(){ CS().bubBgMode=bm.value; updateRows(); try{ applyChatStyle(); }catch(e){} after(); };
+    function clr(key,id){ CS()[key]=""; var el=g(id); if(el) el.value="#cccccc"; after(); try{ toast("Set to auto"); }catch(e){} }
+    var d1=g("bzDlgClear"); if(d1) d1.onclick=function(){ clr("dlgColor","bzDlg"); };
+    var d2=g("bzRpClear"); if(d2) d2.onclick=function(){ clr("rpColor","bzRp"); };
+    var d3=g("bzTimeClear"); if(d3) d3.onclick=function(){ clr("timeColor","bzTime"); };
+    var shapes=g("bzShapes"); if(shapes){ Array.prototype.forEach.call(shapes.querySelectorAll("button[data-r]"), function(b){ b.onclick=function(){ CS().bubRadius=parseFloat(b.getAttribute("data-r")); after(); syncBub(); }; }); }
+    var PRESETS=[
+      {n:"\ud83d\udcac iMessage",s:{bubRadius:22,padY:11,padX:18,maxw:78,gap:5,opacity:1,blur:0,shadow:"soft",shrink:true,bubFont:1,bubLine:1,bubBgMode:"custom",bubCharBg:"#e9e9eb",bubUserC1:"#cfe4ff",bubUserC2:"#bcdcff",bubAngle:135,bubBorderW:0,forceTheme:true},theme:"soda"},
+      {n:"\ud83d\udce8 Chat",s:{bubRadius:14,padY:9,padX:16,maxw:80,gap:4,opacity:1,shadow:"soft",shrink:true,bubBgMode:"custom",bubCharBg:"#ffffff",bubUserC1:"#dcf8c6",bubUserC2:"#d0f0b8",bubBorderW:0,forceTheme:true}},
+      {n:"\ud83e\uddca Glass",s:{bubRadius:20,padY:14,padX:20,maxw:90,gap:8,opacity:0.7,blur:8,shadow:"soft",bubBgMode:"theme",forceTheme:false}},
+      {n:"\ud83d\udd8d Comic",s:{bubRadius:6,padY:14,padX:18,maxw:86,gap:8,opacity:1,shadow:"strong",bubBorderW:3,bubBorderColor:"#3a3a4a",bubBgMode:"theme",forceTheme:false}},
+      {n:"\u2b1c Minimal",s:{bubRadius:10,padY:12,padX:16,maxw:82,gap:6,opacity:1,blur:0,shadow:"none",bubBorderW:1,bubBorderColor:"#dfe3ee",bubBgMode:"custom",bubCharBg:"#ffffff",bubUserC1:"#f4f6fb",bubUserC2:"#eef1f8",forceTheme:true}},
+      {n:"\ud83e\udee7 Bubblegum",s:{bubRadius:30,padY:15,padX:22,maxw:88,gap:9,opacity:1,shadow:"normal",bubBgMode:"custom",bubCharBg:"#fff0f7",bubUserC1:"#ffd6ec",bubUserC2:"#e0d4ff",forceTheme:true}}
+    ];
+    function renderStyles(){ var box=g("bzStyles"); if(!box) return; box.innerHTML=""; PRESETS.forEach(function(p){ var b=document.createElement("button"); b.type="button"; b.className="bz-style"; b.textContent=p.n; b.onclick=function(){ Object.assign(CS(),p.s); if(p.theme) state.ui.bubbleTheme=p.theme; after(); try{ applyChatStyle(); }catch(e){} syncBub(); try{ toast("Style: "+p.n); }catch(e){} }; box.appendChild(b); }); }
+    function syncBub(){
+      var c=Object.assign({},CUSTOM_DEF,CS());
+      function S(id,v){ var el=g(id); if(el) el.value=v; }
+      function T(id,v){ var el=g(id); if(el) el.textContent=v; }
+      function Ck(id,v){ var el=g(id); if(el) el.checked=!!v; }
+      S("bzRadius",c.bubRadius!=null?c.bubRadius:20); T("bzRadiusV",(c.bubRadius!=null?c.bubRadius:20)+"px");
+      S("bzFont",c.bubFont!=null?c.bubFont:1); T("bzFontV",(c.bubFont!=null?c.bubFont:1)+"\u00d7");
+      S("bzPadY",c.padY!=null?c.padY:16); T("bzPadYV",(c.padY!=null?c.padY:16)+"px");
+      S("bzPadX",c.padX!=null?c.padX:22); T("bzPadXV",(c.padX!=null?c.padX:22)+"px");
+      S("bzMaxw",c.maxw!=null?c.maxw:95); T("bzMaxwV",(c.maxw!=null?c.maxw:95)+"%");
+      S("bzGap",c.gap!=null?c.gap:6); T("bzGapV",(c.gap!=null?c.gap:6)+"px");
+      S("bzLine",c.bubLine!=null?c.bubLine:1); T("bzLineV",(c.bubLine!=null?c.bubLine:1)+"\u00d7");
+      S("bzOpacity",c.opacity!=null?c.opacity:1); T("bzOpacityV",Math.round((c.opacity!=null?c.opacity:1)*100)+"%");
+      S("bzBlur",c.blur||0); T("bzBlurV",(c.blur||0)+"px");
+      S("bzBorderW",c.bubBorderW||0); T("bzBorderWV",(c.bubBorderW||0)+"px");
+      S("bzBorderColor",c.bubBorderColor||"#ffffff");
+      S("bzAngle",c.bubAngle!=null?c.bubAngle:135); T("bzAngleV",(c.bubAngle!=null?c.bubAngle:135)+"\u00b0");
+      S("bzCharBg",c.bubCharBg||"#ffffff"); S("bzUserC1",c.bubUserC1||"#dff1ff"); S("bzUserC2",c.bubUserC2||"#ffe3f1");
+      S("bzDlg",c.dlgColor||"#1f6e8c"); S("bzRp",c.rpColor||"#8a5cb0"); S("bzTime",c.timeColor||"#a9a9bd");
+      S("bzShadow",c.shadow||"normal"); S("bzBgMode",c.bubBgMode||"theme");
+      var ts=g("bzTheme"); if(ts) ts.value=state.ui.bubbleTheme||"soda";
+      var fzS=g("bzFizzOn"); if(fzS) fzS.value=(state.ui.fizz==="off"?"off":"on");
+      S("bzFizzCount",c.fizzCount!=null?c.fizzCount:18); T("bzFizzCountV",(c.fizzCount!=null?c.fizzCount:18));
+      S("bzFizzMin",c.fizzMin!=null?c.fizzMin:8); T("bzFizzMinV",(c.fizzMin!=null?c.fizzMin:8)+"px");
+      S("bzFizzMax",c.fizzMax!=null?c.fizzMax:48); T("bzFizzMaxV",(c.fizzMax!=null?c.fizzMax:48)+"px");
+      S("bzFizzSpeed",c.fizzSpeed!=null?c.fizzSpeed:1); T("bzFizzSpeedV",(c.fizzSpeed!=null?c.fizzSpeed:1)+"\u00d7");
+      S("bzFizzOpacity",c.fizzOpacity!=null?c.fizzOpacity:0.5); T("bzFizzOpacityV",Math.round((c.fizzOpacity!=null?c.fizzOpacity:0.5)*100)+"%");
+      S("bzFizzColor",c.fizzColor||"#ffffff"); Ck("bzFizzRainbow",c.fizzRainbow);
+      Ck("bzShrink",c.shrink); Ck("bzHideAv",c.hideAv); Ck("bzHideTime",c.hideTime); Ck("bzForce",c.forceTheme);
+      updateRows();
+    }
+    var rst=g("bzReset"); if(rst) rst.onclick=function(){ if(!confirm("Reset all bubble styling to defaults?")) return; var c=CS();
+      c.bubRadius=null; c.padY=16; c.padX=22; c.maxw=null; c.gap=6; c.opacity=1; c.blur=0; c.bubFont=1; c.bubLine=1; c.shrink=false; c.shadow="normal";
+      c.bubBorderW=0; c.bubBorderColor="#ffffff"; c.bubBgMode="theme"; c.bubCharBg="#ffffff"; c.bubUserC1="#dff1ff"; c.bubUserC2="#ffe3f1"; c.bubAngle=135;
+      c.forceTheme=false; c.hideAv=false; c.hideTime=false; c.dlgColor=""; c.rpColor=""; c.timeColor="";
+      c.fizzCount=18; c.fizzMin=8; c.fizzMax=48; c.fizzSpeed=1; c.fizzOpacity=0.5; c.fizzColor=""; c.fizzRainbow=false; state.ui.fizz="on";
+      try{ applyChatStyle(); }catch(e){} after(); try{ makeBubbles(); }catch(e){} syncBub(); try{ toast("Bubbles reset \u21ba"); }catch(e){} };
+    function renderBubPalettes(){ var box=g("bzPalettes"); if(!box) return; box.innerHTML=""; var P=(typeof PALETTE_PRESETS!=="undefined"?PALETTE_PRESETS:[]); P.forEach(function(p,idx){ if(p.dark) return; var btn=document.createElement("button"); btn.type="button"; btn.style.cssText="display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:11px;border:1px solid rgba(200,190,240,.5);background:rgba(255,255,255,.72);cursor:pointer;font:inherit;text-align:left;min-width:0;"; var sw=document.createElement("span"); sw.style.cssText="flex:0 0 auto;width:26px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.12);background:linear-gradient("+(p.colors.angle||135)+"deg,"+p.colors.c1+","+p.colors.c2+");"; btn.appendChild(sw); var nm=document.createElement("span"); nm.textContent=p.name; nm.style.cssText="font-size:.7em;font-weight:700;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"; btn.appendChild(nm); btn.onclick=function(){ applyBubPalette(idx); }; box.appendChild(btn); }); }
+    function applyBubPalette(idx){ var p=(PALETTE_PRESETS||[])[idx]; if(!p) return; var c=CS(); c.bubBgMode="custom"; c.bubCharBg=p.colors.c1; c.bubUserC1=p.colors.c1; c.bubUserC2=p.colors.c2; c.bubAngle=parseFloat(p.colors.angle)||135; c.forceTheme=true; c.dlgColor=p.colors.dlg||""; c.rpColor=p.colors.rp||""; after(); try{ applyChatStyle(); }catch(e){} syncBub(); try{ toast("Palette: "+p.name); }catch(e){} }
+    function openBub(){ try{ renderStyles(); }catch(e){} try{ renderBubPalettes(); }catch(e){} syncBub(); try{ applyCustom(); }catch(e){} try{ makeBubbles(); }catch(e){} var m=g("bubbleModal"); if(m) m.classList.add("show"); }
+    ["bubbleHome","bubbleBtn","bubbleBtn2","bubbleBtn3"].forEach(function(id){ var el=g(id); if(el) el.onclick=openBub; });
+    var cl=g("bzClose"); if(cl) cl.onclick=function(){ var m=g("bubbleModal"); if(m) m.classList.remove("show"); };
+    var mm=g("bubbleModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
+    try{ renderStyles(); }catch(e){}
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
