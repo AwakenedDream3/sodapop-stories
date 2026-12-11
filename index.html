@@ -742,7 +742,7 @@
   .topbar,.composer{position:relative;}
   .topbar > *, .composer > *{position:relative; z-index:1;}
   .topbar::before, .composer::before{
-    content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:var(--condense,.5);
     background-image:
       radial-gradient(circle at 12% 30%, rgba(255,255,255,.92) 0 1.6px, transparent 2.7px),
       radial-gradient(circle at 34% 62%, rgba(208,236,252,.8) 0 2px, transparent 3.1px),
@@ -755,7 +755,7 @@
   .composer::before{animation-delay:-9s; background-size: 96px 40px;}
   @keyframes condenseDrift{ from{background-position: 0 0;} to{background-position: 26px 42px;} }
   /* carbonation fizz line along the very bottom edge */
-  #fizzline{position:fixed;left:0;right:0;bottom:0;height:14px;z-index:45;pointer-events:none;overflow:hidden;
+  #fizzline{position:fixed;left:0;right:0;bottom:0;height:14px;z-index:45;pointer-events:none;overflow:hidden;opacity:var(--fizzline,.6);
     background:linear-gradient(0deg, rgba(127,216,232,.26), rgba(195,182,255,.10) 55%, transparent);}
   #fizzline .fb{position:absolute;bottom:-6px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.98), rgba(175,226,246,.6) 58%, transparent 76%);
@@ -780,7 +780,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v108</span>
+    <span class="ver" id="verTag">v109</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -969,7 +969,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">108</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">109</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1182,7 +1182,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">108</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">109</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1245,6 +1245,8 @@
     <div class="cz-sec">🎨 Fizz presets</div>
     <div class="pg-grid" id="mkFizzPresets"></div>
     <div class="cz-row"><label>Soda fizz glow</label><select id="czFizzLook"><option value="off">Off</option><option value="subtle">Subtle</option><option value="fizzy">Fizzy</option><option value="max">Extra fizzy</option></select></div>
+    <div class="cz-row"><label>Condensation</label><input type="range" id="czCondense" min="0" max="100" step="5"><span class="cz-val" id="czCondenseV">50%</span></div>
+    <div class="cz-row"><label>Fizz line</label><input type="range" id="czFizzLine" min="0" max="100" step="5"><span class="cz-val" id="czFizzLineV">50%</span></div>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
@@ -1510,7 +1512,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="108"; /* Build 108: condensation droplets on .topbar/.composer glass bars (pseudo ::before, behind text via z-index) creeping downward + carbonation fizz line at very bottom edge (#fizzline, 16 bubbles rising). Both keep text readable (droplets behind, fizz confined to bottom 14px edge). B107 Soda Fizz polish. B106 avatar picker+fill. B105 duplicate/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
+  const BUILD="109"; /* Build 109: sliders for soda wetness — Condensation (#czCondense, state.ui.condense 0-100 → --condense opacity of topbar/composer droplets) and Fizz line (#czFizzLine, state.ui.fizzline 0-100 → --fizzline opacity of #fizzline) in Bubble Studio fizz section; applyFizzLook sets vars + syncs sliders. B108 condensation+fizz line. B107 Soda Fizz polish. B106 avatar picker+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -4361,9 +4363,10 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 108: version / what's-new ===== */
+/* ===== Build 109: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:109,t:"\uD83C\uDF9B\uFE0F Tune the soda wetness \u2014 new Condensation and Fizz-line sliders in the Bubble Studio so you can dial the glass droplets and bottom bubbles from none to heavy"},
       {b:108,t:"\uD83D\uDCA7 Condensation droplets creeping down the glass bars + a carbonation fizz line along the bottom edge \u2014 all kept behind/clear of text so it stays readable"},
       {b:107,t:"\uD83E\uDDCA Soda Fizz polish \u2014 animated fizzy glow, glossy glass bars, shiny bubbles, button shimmer and a fizz pop when you send (tune it: Off/Subtle/Fizzy/Extra in Bubble Studio)"},
       {b:106,t:"\u2728 Editor upgrades \u2014 a \uD83D\uDDBC\uFE0F Gallery to reuse avatars (with square crop on upload), and a \u2728 Fill button on text fields that drafts long descriptions from a few words"},
@@ -5089,6 +5092,15 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       document.body.classList.add("fizzlook-"+look);
     }catch(e){}
     var sel=document.getElementById("czFizzLook"); if(sel) sel.value=look;
+    try{
+      var cs=(state.ui&&state.ui.condense!=null)?+state.ui.condense:50, fl=(state.ui&&state.ui.fizzline!=null)?+state.ui.fizzline:50;
+      document.documentElement.style.setProperty("--condense",(cs/100));
+      document.documentElement.style.setProperty("--fizzline",(fl/100));
+      var e1=document.getElementById("czCondense"); if(e1) e1.value=cs;
+      var v1=document.getElementById("czCondenseV"); if(v1) v1.textContent=cs+"%";
+      var e2=document.getElementById("czFizzLine"); if(e2) e2.value=fl;
+      var v2=document.getElementById("czFizzLineV"); if(v2) v2.textContent=fl+"%";
+    }catch(e){}
   }
   function fizzBurst(x,y){
     try{
@@ -5108,6 +5120,8 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     applyFizzLook();
     var sel=document.getElementById("czFizzLook");
     if(sel) sel.onchange=function(){ state.ui.fizzLook=sel.value; try{ save(); }catch(e){} applyFizzLook(); };
+    var cds=document.getElementById("czCondense"); if(cds) cds.oninput=function(){ state.ui.condense=parseFloat(cds.value); try{ save(); }catch(e){} applyFizzLook(); };
+    var fls=document.getElementById("czFizzLine"); if(fls) fls.oninput=function(){ state.ui.fizzline=parseFloat(fls.value); try{ save(); }catch(e){} applyFizzLook(); };
     var sb=document.getElementById("sendBtn");
     if(sb) sb.addEventListener("click", function(){ try{ var r=sb.getBoundingClientRect(); fizzBurst(r.left+r.width/2, r.top+r.height/2); }catch(e){} }, true);
   })();
