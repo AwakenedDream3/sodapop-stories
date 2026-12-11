@@ -619,7 +619,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v92</span>
+    <span class="ver" id="verTag">v93</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -813,7 +813,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">92</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">93</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1026,7 +1026,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">92</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">93</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1144,6 +1144,7 @@
     <div class="cz-row" id="czBgImgRow"><label>Image URL</label><input type="text" id="czBgImage" placeholder="https://… .jpg / .png"></div>
     <div class="cz-row" id="czBgImgRow2"><label>Image blur</label><input type="range" id="czBgBlur" min="0" max="20" step="1"><span class="cz-val" id="czBgBlurV">0px</span></div>
     <div class="cz-row" id="czBgImgRow3"><label>Image dim</label><input type="range" id="czBgDim" min="0" max="80" step="5"><span class="cz-val" id="czBgDimV">25%</span></div>
+    <div class="cz-row" id="czBgUploadRow"><label>From gallery</label><button class="btn soft" id="czBgPick" style="flex:0 0 auto;">📁 Choose photo…</button><input type="file" id="czBgFile" accept="image/*" style="display:none;"></div>
     <div class="cz-sec">⚡ Layout presets</div>
     <div class="cz-grid"><button class="btn soft" id="czCompact">Compact 🧱</button><button class="btn soft" id="czCozy">Cozy 🛋️</button></div>
     <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="czReset" style="flex:1;">↺ Reset all</button><button class="btn-ghost" id="czClose" style="flex:1;">Close</button></div>
@@ -1298,7 +1299,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="92"; /* Build 92: unified 🎛️ Customize hub (custModal) with tabs General/Bubbles/Colours/Themes that absorb the 4 old studios (content moved in at open); bigger avatar size (max 480). B91: 30-palette library. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark auto-crop. B87: Image Studio. B86: Customization Studio. */
+  const BUILD="93"; /* Build 93: chat background pickable from photo gallery (upload + auto-downscale + save as dataURL) in Customize > General > Chat background. B92: unified Customize hub + bigger avatars. B91: 30 palettes. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3262,7 +3263,7 @@
     var mEl=document.getElementById("czBgMode"); var m=mEl?mEl.value:"default";
     function sh(id,on){ var el=document.getElementById(id); if(el) el.style.display=on?"flex":"none"; }
     sh("czBgSolidRow",m==="solid"); sh("czBgGradRow",m==="gradient");
-    sh("czBgImgRow",m==="image"); sh("czBgImgRow2",m==="image"); sh("czBgImgRow3",m==="image");
+    sh("czBgImgRow",m==="image"); sh("czBgImgRow2",m==="image"); sh("czBgImgRow3",m==="image"); try{ sh("czBgUploadRow",m==="image"); }catch(e){}
   }
   function syncCustomUI(){
     var c=Object.assign({},CUSTOM_DEF,(state.ui&&state.ui.custom)||{});
@@ -3283,7 +3284,7 @@
     S("czBgMode",c.bgMode||"default"); S("czBgColor",c.bgColor||"#fdf6ee");
     S("czBgC1",c.bgC1||"#e9f7ff"); S("czBgC2",c.bgC2||"#ffe9f5");
     S("czBgAngle",c.bgAngle!=null?c.bgAngle:160); T("czBgAngleV",(c.bgAngle!=null?c.bgAngle:160)+"°");
-    S("czBgImage",c.bgImage||""); S("czBgBlur",c.bgBlur||0); T("czBgBlurV",(c.bgBlur||0)+"px");
+    var _bgimg=(c.bgImage||""); S("czBgImage", _bgimg.indexOf("data:")===0 ? "" : _bgimg); S("czBgBlur",c.bgBlur||0); T("czBgBlurV",(c.bgBlur||0)+"px");
     S("czBgDim",c.bgDim!=null?c.bgDim:25); T("czBgDimV",(c.bgDim!=null?c.bgDim:25)+"%");
     try{ updateCzBgRows(); }catch(e){}
   }
@@ -4138,9 +4139,10 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 92: version / what's-new ===== */
+/* ===== Build 93: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:93,t:"\uD83D\uDDBC\uFE0F Chat background from your photo gallery \u2014 pick a photo from your device, not just a URL (Customize \u2192 General \u2192 Chat background)"},
       {b:92,t:"\uD83C\uDF9B\uFE0F One tidy Customize hub \u2014 General, Bubbles, Colours & Themes tabs in a single window (no more scattered pop-ups), plus much bigger avatar sizes (up to ~10\u00d7)"},
       {b:91,t:"\uD83C\uDFA8 30 preset colour palettes \u2014 one-tap colours for your bubbles, in both the Color Studio (per speaker) and the Bubble Studio (whole chat). Plus save any preset to your own list"},
       {b:90,t:"🌈 Customizable background soda bubbles — set how many, their size range, colour (or rainbow), speed and opacity right in the Bubble Studio"},
@@ -4294,6 +4296,46 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var cl=document.getElementById("custClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("custModal"); if(m) m.classList.remove("show"); };
     var mm=document.getElementById("custModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm){ mm.classList.remove("show"); } });
     var tb=document.getElementById("custTabs"); if(tb) tb.addEventListener("click",function(e){ var b=(e.target&&e.target.closest)?e.target.closest(".cust-tab"):null; if(b) custTab(b.getAttribute("data-t")); });
+  })();
+
+  /* ===== Build 93: chat background from photo gallery ===== */
+  (function(){
+    var pick=document.getElementById("czBgPick");
+    var file=document.getElementById("czBgFile");
+    if(pick&&file){ pick.onclick=function(){ file.click(); }; }
+    function setBgData(data){
+      if(!state.ui.custom) state.ui.custom={};
+      state.ui.custom.bgMode="image"; state.ui.custom.bgImage=data;
+      if(state.ui.custom.bgDim==null) state.ui.custom.bgDim=25;
+      var ok=true; try{ save(); }catch(err){ ok=false; try{ toast("That photo is big \u2014 try a smaller one"); }catch(_){} }
+      try{ applyCustom(); }catch(e){} try{ applyLook2(); }catch(e){} try{ if(typeof syncCustomUI==="function") syncCustomUI(); }catch(e){}
+      try{ toast(ok?"Background set from your gallery \uD83D\uDDBC\uFE0F":"Background set (not saved \u2014 storage full)"); }catch(e){}
+    }
+    function handleBgFile(f){
+      if(!f) return;
+      if(f.type && !/^image\//.test(f.type)){ try{ toast("Please pick an image file"); }catch(e){} return; }
+      try{ toast("Loading your photo\u2026"); }catch(e){}
+      var r=new FileReader();
+      r.onload=function(){
+        var raw=String(r.result||"");
+        var img=new Image();
+        img.onload=function(){
+          try{
+            var max=1500, s=Math.min(1, max/Math.max(img.width||1, img.height||1));
+            var wd=Math.max(1,Math.round((img.width||1)*s)), ht=Math.max(1,Math.round((img.height||1)*s));
+            var cv=document.createElement("canvas"); cv.width=wd; cv.height=ht;
+            cv.getContext("2d").drawImage(img,0,0,wd,ht);
+            var data=cv.toDataURL("image/jpeg",0.82);
+            setBgData(data);
+          }catch(err){ try{ setBgData(raw); }catch(e2){ try{ toast("Couldn't use that image"); }catch(_){} } }
+        };
+        img.onerror=function(){ try{ setBgData(raw); }catch(e){ try{ toast("Couldn't read that image"); }catch(_){} } };
+        img.src=raw;
+      };
+      r.onerror=function(){ try{ toast("Couldn't read that file"); }catch(e){} };
+      r.readAsDataURL(f);
+    }
+    if(file){ file.onchange=function(e){ var f=e.target.files&&e.target.files[0]; handleBgFile(f); try{ e.target.value=""; }catch(_){} }; }
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
