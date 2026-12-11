@@ -79,7 +79,7 @@
   .groupbub-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed rgba(180,190,220,.6);}
   .groupbub-actions button{border:none;cursor:pointer;background:rgba(255,255,255,.95);border-radius:10px;font:inherit;font-size:.82em;font-weight:700;padding:5px 12px;box-shadow:var(--shadow-soft);color:var(--ink-soft);}
   .who{display:flex;align-items:center;gap:6px;font-size:.66em;font-weight:700;color:var(--ink-soft);margin:0 2px 4px;}
-  .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),150px);height:clamp(24px,calc(var(--av-size,44px)*0.82),150px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),48px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
+  .who-av{width:clamp(24px,calc(var(--av-size,44px)*0.82),400px);height:clamp(24px,calc(var(--av-size,44px)*0.82),400px);border-radius:var(--av-radius,50%);overflow:hidden;display:grid;place-items:center;font-size:clamp(12px,calc(var(--av-size,44px)*0.34),170px);font-weight:800;color:#6b6b7d;background:radial-gradient(circle at 35% 30%,#fff,#dbe8ff);box-shadow:var(--shadow-soft);flex:0 0 auto;border:var(--av-border-w,2px) solid var(--av-border,#fff);}
   .who-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
   .bubble{padding:16px 22px;border-radius:var(--msg-radius,20px);word-wrap:break-word;overflow-wrap:anywhere;position:relative;line-height:var(--msg-leading,1.7);font-size:1.02em;transition:transform .18s ease, box-shadow .25s ease;}
   .bubble:hover{transform:translateY(-1px);}
@@ -593,6 +593,16 @@
   .bz-style:active{transform:scale(.95);}
   @keyframes rise{0%{transform:translateY(0) scale(1);opacity:0;}12%{opacity:var(--fizz-peak,.6);}88%{opacity:var(--fizz-peak,.6);}100%{transform:translateY(-115vh) translateX(30px) scale(1.12);opacity:0;}}
 </style>
+<style id="cust-css">
+  #custModal .sheet#custHubSheet{max-width:600px;}
+  .cust-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;position:sticky;top:-2px;background:linear-gradient(#fff,var(--cream,#fffaf2));z-index:5;margin:0 -2px 4px;}
+  .cust-tab{flex:0 0 auto;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.78em;padding:9px 13px;border-radius:12px;background:#eef1fb;color:#5a5a72;white-space:nowrap;box-shadow:0 1px 4px rgba(150,160,200,.2);}
+  .cust-tab.active{background:linear-gradient(135deg,#c8b3f0,#7fd8e8);color:#fff;}
+  #custModal .cust-panel > .sheet{max-height:none;overflow:visible;background:transparent;box-shadow:none;border-radius:0;padding:0;animation:none;width:auto;}
+  #custModal .cust-panel > .sheet > h3{display:none;}
+  #custModal .cust-panel > .sheet .row{position:static!important;background:transparent!important;padding-top:6px;}
+  #custModal #colClose,#custModal #bzClose,#custModal #czClose,#custModal #looksClose{display:none!important;}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -609,7 +619,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v91</span>
+    <span class="ver" id="verTag">v92</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -789,7 +799,7 @@
       <div class="field"><label class="chk" style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" id="gallerySel" style="width:18px;height:18px;"> Cast &amp; NPCs as picture gallery 🗂</label></div>
       <div class="field"><label>Fizz bubbles</label><select id="fizzSel"><option value="on">On 🫧</option><option value="off">Calm (off)</option></select></div>
       <div class="sec-label" style="margin-top:16px;">🖼️ Avatar style</div>
-      <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="160" step="2" value="48"></div>
+      <div class="field"><label>Avatar size <span class="av-size-val" id="avSizeV">48px</span></label><input type="range" id="avSize" min="24" max="480" step="4" value="48"></div>
       <div class="field"><label>Avatar shape</label><select id="avShape"><option value="50">Circle</option><option value="38">Rounded square</option><option value="22">Soft square</option><option value="8">Square</option></select></div>
       <div class="field"><label>Avatar border width</label><input type="range" id="avBorderW" min="0" max="6" step="1" value="2"></div>
       <div class="field"><label>Avatar border color</label><input type="color" id="avBorderColor" class="swatch" value="#ffffff"></div>
@@ -803,7 +813,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">91</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">92</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1016,7 +1026,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">91</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">92</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1076,6 +1086,22 @@
     <div class="cz-row"><label>Colour</label><input type="color" id="bzFizzColor"><button class="btn soft" id="bzFizzColorClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">White</button></div>
     <label class="cz-chk"><input type="checkbox" id="bzFizzRainbow"> 🌈 Rainbow pastel bubbles</label>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="custModal">
+  <div class="sheet" id="custHubSheet">
+    <h3>🎛️ Customize — everything in one place</h3>
+    <div class="cust-tabs" id="custTabs">
+      <button class="cust-tab active" data-t="general">🎛️ General</button>
+      <button class="cust-tab" data-t="bubbles">🫧 Bubbles</button>
+      <button class="cust-tab" data-t="colors">🎨 Colours</button>
+      <button class="cust-tab" data-t="themes">✨ Themes</button>
+    </div>
+    <div class="cust-panel" data-p="general"></div>
+    <div class="cust-panel" data-p="bubbles" style="display:none;"></div>
+    <div class="cust-panel" data-p="colors" style="display:none;"></div>
+    <div class="cust-panel" data-p="themes" style="display:none;"></div>
+    <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="custClose" style="flex:1;">Close</button></div>
   </div>
 </div>
 <div class="modal" id="customModal">
@@ -1272,7 +1298,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="91"; /* Build 91: \uD83C\uDFA8 30-palette library (PALETTE_PRESETS) in Color Studio presets (#colPresets) + Bubble Studio palette grid (#bzPalettes). B90: customizable background fizz. B89: Bubble Studio. B88: Image Studio watermark auto-crop. B87: Image Studio. B86: Customization Studio. */
+  const BUILD="92"; /* Build 92: unified 🎛️ Customize hub (custModal) with tabs General/Bubbles/Colours/Themes that absorb the 4 old studios (content moved in at open); bigger avatar size (max 480). B91: 30-palette library. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark auto-crop. B87: Image Studio. B86: Customization Studio. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3774,7 +3800,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     THEME_PRESETS.forEach(function(p){ const b=document.createElement("button"); b.type="button"; b.className="look-card"+(cur===p.id?" active":""); const sw=document.createElement("div"); sw.className="sw"; sw.style.background=p.bg; const lb=document.createElement("div"); lb.className="lb"; lb.innerHTML="<span class=\"em\">"+p.icon+"</span><span>"+esc(p.name)+"</span>"; b.appendChild(sw); b.appendChild(lb); b.onclick=function(){ applyPreset(p); }; grid.appendChild(b); });
     const box=document.getElementById("looksSaved"); if(box){ box.innerHTML=""; (state.ui.savedLooks||[]).forEach(function(s,i){ const row=document.createElement("div"); row.className="row2"; const ap=document.createElement("button"); ap.className="btn soft ap"; ap.textContent="▶ "+s.name; ap.onclick=function(){ applyPreset(s.preset); }; const del=document.createElement("button"); del.className="btn soft"; del.style.flex="0 0 auto"; del.textContent="✕"; del.onclick=function(){ state.ui.savedLooks.splice(i,1); save(); renderLooks(); }; row.appendChild(ap); row.appendChild(del); box.appendChild(row); }); }
   }
-  function openLooks(){ renderLooks(); const m=document.getElementById("looksModal"); if(m) m.classList.add("show"); }
+  function openLooks(){ renderLooks(); try{ openCustHub("themes"); }catch(e){ const m=document.getElementById("looksModal"); if(m) m.classList.add("show"); } }
   function saveLookSlot(){ const inp=document.getElementById("lookName"); let nm=((inp&&inp.value)||"").trim(); if(!nm){ nm=prompt("Name this look:","My look"); if(!nm) return; nm=nm.trim(); } if(!nm) return; const src=state.ui.lookP||THEME_PRESETS[0]; state.ui.savedLooks=state.ui.savedLooks||[]; state.ui.savedLooks.push({name:nm,preset:JSON.parse(JSON.stringify(src))}); if(inp) inp.value=""; save(); renderLooks(); try{ toast("Saved look: "+nm); }catch(e){} }
   (function(){
     function w(id,ev,fn){ var el=document.getElementById(id); if(el) el[ev]=fn; }
@@ -3797,7 +3823,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       var entries=[]; var u=activeUser(th); if(u) entries.push({label:"🧑 "+(u.chatName||u.label||"You")+" (you)", get:function(){return u.bubble;}, set:function(b){u.bubble=b;}});
       (th.cast||[]).forEach(function(c){ entries.push({label:"🎭 "+(c.name||"Character"), get:function(){return c.bubble;}, set:function(b){c.bubble=b;}}); });
       (th.npcs||[]).forEach(function(n){ if(n&&n.enabled!==false) entries.push({label:"👥 "+(n.name||"NPC"), get:function(){return n.bubble;}, set:function(b){n.bubble=b;}}); });
-      _colEntries=entries; sel.innerHTML=""; entries.forEach(function(e,idx){ var o=document.createElement("option"); o.value=String(idx); o.textContent=e.label; sel.appendChild(o); }); sel.onchange=function(){ _loadColEntry(parseInt(sel.value,10)||0); }; _loadColEntry(0); try{ renderPalList(); }catch(e){} try{ renderPresets(); }catch(e){} var m=document.getElementById("colorModal"); if(m) m.classList.add("show"); }
+      _colEntries=entries; sel.innerHTML=""; entries.forEach(function(e,idx){ var o=document.createElement("option"); o.value=String(idx); o.textContent=e.label; sel.appendChild(o); }); sel.onchange=function(){ _loadColEntry(parseInt(sel.value,10)||0); }; _loadColEntry(0); try{ renderPalList(); }catch(e){} try{ renderPresets(); }catch(e){} try{ openCustHub("colors"); }catch(e){ var m=document.getElementById("colorModal"); if(m) m.classList.add("show"); } }
     function saveColorStudio(){ var e=_colEntries[_colIdx]; if(!e) return; var b=_normEdit(_colWork); b.mode="custom"; if(!b.border) b.border="transparent"; e.set(b); try{ save(); }catch(err){} try{ renderChat(); }catch(err){} try{ toast("Colors saved 🎨"); }catch(e){} }
     function resetColorStudio(){ var e=_colEntries[_colIdx]; if(!e) return; e.set(null); try{ save(); }catch(err){} try{ renderChat(); }catch(err){} _loadColEntry(_colIdx); try{ toast("Reset to theme ↺"); }catch(e){} }
     /* ---- saved palettes ---- */
@@ -4008,7 +4034,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var compact=gid("czCompact"); if(compact) compact.onclick=function(){ Object.assign(CS(),{padY:10,padX:16,gap:3,maxw:80,bubRadius:14}); after(); syncCustomUI(); };
     var cozy=gid("czCozy"); if(cozy) cozy.onclick=function(){ Object.assign(CS(),{padY:20,padX:26,gap:12,maxw:92,bubRadius:24}); after(); syncCustomUI(); };
     var rst=gid("czReset"); if(rst) rst.onclick=function(){ if(!confirm("Reset all customization to defaults?")) return; state.ui.custom={}; after(); syncCustomUI(); try{ toast("Customization reset ↺"); }catch(e){} };
-    function openCustom(){ syncCustomUI(); renderVibes(); try{ applyCustom(); }catch(e){} var m=gid("customModal"); if(m) m.classList.add("show"); }
+    function openCustom(){ syncCustomUI(); renderVibes(); try{ applyCustom(); }catch(e){} try{ openCustHub("general"); }catch(e){ var m=gid("customModal"); if(m) m.classList.add("show"); } }
     ["customBtn","customBtn2","customBtn3","customHome"].forEach(function(id){ var el=gid(id); if(el) el.onclick=openCustom; });
     var clz=gid("czClose"); if(clz) clz.onclick=function(){ var m=gid("customModal"); if(m) m.classList.remove("show"); };
     var cm=gid("customModal"); if(cm) cm.addEventListener("click",function(e){ if(e.target===cm) cm.classList.remove("show"); });
@@ -4112,9 +4138,10 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 91: version / what's-new ===== */
+/* ===== Build 92: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:92,t:"\uD83C\uDF9B\uFE0F One tidy Customize hub \u2014 General, Bubbles, Colours & Themes tabs in a single window (no more scattered pop-ups), plus much bigger avatar sizes (up to ~10\u00d7)"},
       {b:91,t:"\uD83C\uDFA8 30 preset colour palettes \u2014 one-tap colours for your bubbles, in both the Color Studio (per speaker) and the Bubble Studio (whole chat). Plus save any preset to your own list"},
       {b:90,t:"🌈 Customizable background soda bubbles — set how many, their size range, colour (or rainbow), speed and opacity right in the Bubble Studio"},
       {b:89,t:"\ud83e\udee7 Bubble Studio \u2014 bubble sizes, shapes, colours, shadows, borders, frosted glass + one-tap styles. Open it from the new \u2018Bubbles\u2019 card or Tools \u2192 Bubble Studio"},
@@ -4231,11 +4258,42 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       try{ applyChatStyle(); }catch(e){} after(); try{ makeBubbles(); }catch(e){} syncBub(); try{ toast("Bubbles reset \u21ba"); }catch(e){} };
     function renderBubPalettes(){ var box=g("bzPalettes"); if(!box) return; box.innerHTML=""; var P=(typeof PALETTE_PRESETS!=="undefined"?PALETTE_PRESETS:[]); P.forEach(function(p,idx){ if(p.dark) return; var btn=document.createElement("button"); btn.type="button"; btn.style.cssText="display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:11px;border:1px solid rgba(200,190,240,.5);background:rgba(255,255,255,.72);cursor:pointer;font:inherit;text-align:left;min-width:0;"; var sw=document.createElement("span"); sw.style.cssText="flex:0 0 auto;width:26px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.12);background:linear-gradient("+(p.colors.angle||135)+"deg,"+p.colors.c1+","+p.colors.c2+");"; btn.appendChild(sw); var nm=document.createElement("span"); nm.textContent=p.name; nm.style.cssText="font-size:.7em;font-weight:700;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"; btn.appendChild(nm); btn.onclick=function(){ applyBubPalette(idx); }; box.appendChild(btn); }); }
     function applyBubPalette(idx){ var p=(PALETTE_PRESETS||[])[idx]; if(!p) return; var c=CS(); c.bubBgMode="custom"; c.bubCharBg=p.colors.c1; c.bubUserC1=p.colors.c1; c.bubUserC2=p.colors.c2; c.bubAngle=parseFloat(p.colors.angle)||135; c.forceTheme=true; c.dlgColor=p.colors.dlg||""; c.rpColor=p.colors.rp||""; after(); try{ applyChatStyle(); }catch(e){} syncBub(); try{ toast("Palette: "+p.name); }catch(e){} }
-    function openBub(){ try{ renderStyles(); }catch(e){} try{ renderBubPalettes(); }catch(e){} syncBub(); try{ applyCustom(); }catch(e){} try{ makeBubbles(); }catch(e){} var m=g("bubbleModal"); if(m) m.classList.add("show"); }
+    function openBub(){ try{ renderStyles(); }catch(e){} try{ renderBubPalettes(); }catch(e){} syncBub(); try{ applyCustom(); }catch(e){} try{ makeBubbles(); }catch(e){} try{ openCustHub("bubbles"); }catch(e){ var m=g("bubbleModal"); if(m) m.classList.add("show"); } }
     ["bubbleHome","bubbleBtn","bubbleBtn2","bubbleBtn3"].forEach(function(id){ var el=g(id); if(el) el.onclick=openBub; });
     var cl=g("bzClose"); if(cl) cl.onclick=function(){ var m=g("bubbleModal"); if(m) m.classList.remove("show"); };
     var mm=g("bubbleModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
     try{ renderStyles(); }catch(e){}
+  })();
+
+  /* ===== Build 92: unified Customize hub ===== */
+  var _custSwitching=false;
+  function custTab(name){
+    var hub=document.getElementById("custModal"); if(!hub) return;
+    var tabs=hub.querySelectorAll(".cust-tab"); for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle("active", tabs[i].getAttribute("data-t")===name); }
+    var panels=hub.querySelectorAll(".cust-panel"); for(var j=0;j<panels.length;j++){ panels[j].style.display=(panels[j].getAttribute("data-p")===name)?"block":"none"; }
+    if(_custSwitching) return;
+    _custSwitching=true;
+    try{
+      var _trig={general:"customBtn2",bubbles:"bubbleBtn",colors:"colorsBtn2",themes:"looksBtn"}[name];
+      var _btn=_trig && document.getElementById(_trig);
+      if(_btn && typeof _btn.click==="function") _btn.click();
+    }catch(e){}
+    _custSwitching=false;
+  }
+  function openCustHub(tab){
+    var hub=document.getElementById("custModal"); if(!hub) return;
+    if(!hub.getAttribute("data-moved")){
+      var map={general:"customModal",bubbles:"bubbleModal",colors:"colorModal",themes:"looksModal"};
+      Object.keys(map).forEach(function(key){ var src=document.getElementById(map[key]); if(src){ var sheet=src.querySelector(".sheet"); var panel=hub.querySelector('.cust-panel[data-p="'+key+'"]'); if(sheet&&panel){ panel.appendChild(sheet); } } });
+      hub.setAttribute("data-moved","1");
+    }
+    custTab(tab||"general");
+    hub.classList.add("show");
+  }
+  (function(){
+    var cl=document.getElementById("custClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("custModal"); if(m) m.classList.remove("show"); };
+    var mm=document.getElementById("custModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm){ mm.classList.remove("show"); } });
+    var tb=document.getElementById("custTabs"); if(tb) tb.addEventListener("click",function(e){ var b=(e.target&&e.target.closest)?e.target.closest(".cust-tab"):null; if(b) custTab(b.getAttribute("data-t")); });
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
