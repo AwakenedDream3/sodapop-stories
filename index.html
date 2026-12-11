@@ -587,7 +587,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v87</span>
+    <span class="ver" id="verTag">v88</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -777,7 +777,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">87</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">88</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -941,7 +941,7 @@
 <div class="modal" id="imgStudioModal">
   <div class="sheet">
     <h3>🖼️ Image Studio — free AI art</h3>
-    <div class="hint" style="margin-bottom:8px;">Type what you want, tap <b>Generate</b>, then <b>Save</b> the picture. Runs free in your browser — no account, no key. <span style="opacity:.7;">(This is the browser-friendly cousin of Bing Image Creator; a real Bing/DALL·E button needs a signed-in Microsoft server a saved page isn't allowed to call.)</span></div>
+    <div class="hint" style="margin-bottom:8px;">Type what you want, tap <b>Generate</b>, then <b>Save</b> the picture. Runs free in your browser — no account, no key. Watermarks are auto-cropped so your art comes out clean. <span style="opacity:.7;">(This is the browser-friendly cousin of Bing Image Creator; a real Bing/DALL·E button needs a signed-in Microsoft server a saved page isn't allowed to call.)</span></div>
     <textarea id="isPrompt" class="is-prompt" placeholder="Describe the picture — e.g. a moonlit rabbit spirit in a cherry-blossom garden, soft pastel, glowing, cinematic"></textarea>
     <div class="is-row"><label>Style</label><select id="isStyle">
       <option value="">None</option>
@@ -959,11 +959,13 @@
       <option value="768x1344">Tall 9:16 (phone)</option>
       <option value="1344x768">Wide 16:9</option>
     </select></div>
+    <div class="is-row"><label>Watermark</label><select id="isClean"><option value="on">Remove (crop bottom) ✓</option><option value="off">Keep as-is</option></select></div>
+    <div class="is-row" id="isTrimRow"><label>Trim bottom</label><input type="range" id="isTrim" min="0" max="20" step="1" value="7"><span class="cz-val" id="isTrimV">7%</span></div>
     <details style="margin:6px 0;">
       <summary style="cursor:pointer;font-size:.82em;font-weight:700;color:#7a5c9e;">⚙️ Advanced</summary>
       <div class="is-row"><label>Model</label><select id="isModel"><option value="flux">Flux (best)</option><option value="turbo">Turbo (fast)</option></select></div>
       <div class="is-row"><label>Seed</label><input id="isSeed" type="text" placeholder="blank = random"></div>
-      <label class="cz-chk"><input type="checkbox" id="isNologo" checked> Remove watermark (nologo)</label>
+      <label class="cz-chk"><input type="checkbox" id="isNologo" checked> Ask engine for no watermark (paid tier only)</label>
       <label class="cz-chk"><input type="checkbox" id="isEnhance"> Auto-enhance prompt</label>
       <div class="is-row"><label>Custom URL</label><input id="isEndpoint" type="text" placeholder="optional: https://…/prompt/{prompt}?width={width}"></div>
     </details>
@@ -986,7 +988,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">87</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">88</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1187,7 +1189,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="87"; /* Build 87: + 🖼️ Image Studio (free Pollinations/Flux art: prompt→save, send-to-chat, use-as-background) and clearer versioning (visible v87 badge + What's-new popup). B86: 🎛️ Customization Studio (fonts, bubbles, global colors, chat bg, vibes). B83: 📜 World Bible panel. B82: drawer split Your story / Tools & setup. B81: SB URL auto-clean. B80: cloud sync. */
+  const BUILD="88"; /* Build 88: Image Studio auto-crops the free-tier watermark strip (nologo is ignored on the anonymous tier) so saved art is clean. B87: + 🖼️ Image Studio (free Pollinations/Flux art: prompt→save, send-to-chat, use-as-background) and clearer versioning (visible v87 badge + What's-new popup). B86: 🎛️ Customization Studio (fonts, bubbles, global colors, chat bg, vibes). B83: 📜 World Bible panel. B82: drawer split Your story / Tools & setup. B81: SB URL auto-clean. B80: cloud sync. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3879,10 +3881,13 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     try{ syncCustomUI(); }catch(e){}
   })();
 
-  /* ===== Build 87: Image Studio wiring ===== */
+  /* ===== Build 88: Image Studio wiring (auto watermark trim) ===== */
   (function(){
     function g(id){ return document.getElementById(id); }
+    var curRawUrl="";
     var curUrl="";
+    function isCleanOn(){ var el=g("isClean"); return !el || el.value!=="off"; }
+    function trimPct(){ var el=g("isTrim"); var v=el?parseFloat(el.value):7; if(!isFinite(v)) v=7; return Math.max(0,Math.min(25,v)); }
     function buildUrl(){
       var prompt=(g("isPrompt")&&g("isPrompt").value||"").trim();
       if(!prompt) return "";
@@ -3900,54 +3905,80 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     function setStatus(t){ var s=g("isStatus"); if(s) s.textContent=t||""; }
     function showSpin(b){ var sp=g("isSpin"); if(sp) sp.style.display=b?"block":"none"; }
     function showActions(b){ var a=g("isResultActions"), c=g("isResultActions2"); if(a) a.style.display=b?"flex":"none"; if(c) c.style.display=b?"flex":"none"; }
+    function pushHist(url){ try{ state.ui.imgHistory=state.ui.imgHistory||[]; state.ui.imgHistory.unshift({url:url,ts:Date.now()}); state.ui.imgHistory=state.ui.imgHistory.slice(0,12); save(); renderThumbs(); }catch(e){} }
+    function cropBottom(im){
+      var t=trimPct()/100;
+      var sw=im.naturalWidth||im.width, sh=im.naturalHeight||im.height;
+      if(!sw||!sh) throw new Error("size");
+      var ch=Math.round(sh*(1-t)); if(ch<1) ch=1;
+      var cv=document.createElement("canvas"); cv.width=sw; cv.height=ch;
+      var ctx=cv.getContext("2d");
+      ctx.drawImage(im, 0,0, sw, ch, 0,0, sw, ch);
+      return cv.toDataURL("image/jpeg", 0.92);
+    }
+    function present(rawUrl, record){
+      var img=g("isResult"); if(!img) return;
+      img.style.display="none"; showActions(false);
+      if(!isCleanOn() || trimPct()<=0){
+        curUrl=rawUrl;
+        img.onload=function(){ showSpin(false); img.style.display="block"; showActions(true); setStatus("Done! Save it below \u2B07"); if(record) pushHist(rawUrl); };
+        img.onerror=function(){ showSpin(false); setStatus("That one failed or timed out \u2014 tap Generate again."); };
+        img.src=rawUrl; return;
+      }
+      setStatus("Trimming watermark\u2026 \u2702\uFE0F");
+      var ci=new Image(); ci.crossOrigin="anonymous";
+      ci.onload=function(){
+        var data=null; try{ data=cropBottom(ci); }catch(e){ data=null; }
+        var use=data||rawUrl; curUrl=use;
+        img.onload=function(){ showSpin(false); img.style.display="block"; showActions(true); setStatus(data?"Done \u2014 watermark trimmed! Save below \u2B07":"Done! Couldn't auto-trim (kept original). Save below \u2B07"); if(record) pushHist(rawUrl); };
+        img.onerror=function(){ showSpin(false); setStatus("Couldn't load the image \u2014 tap Generate again."); };
+        img.src=use;
+      };
+      ci.onerror=function(){
+        curUrl=rawUrl;
+        img.onload=function(){ showSpin(false); img.style.display="block"; showActions(true); setStatus("Couldn't trim (network) \u2014 kept original. Save below \u2B07"); if(record) pushHist(rawUrl); };
+        img.onerror=function(){ showSpin(false); setStatus("Failed \u2014 tap Generate again."); };
+        img.src=rawUrl;
+      };
+      ci.src=rawUrl;
+    }
     function gen(){
       var url=buildUrl();
       if(!url){ setStatus("Type a prompt first \u270D\uFE0F"); try{ toast("Type a prompt first \u270D\uFE0F"); }catch(e){} return; }
-      curUrl=url; var img=g("isResult");
-      if(img) img.style.display="none"; showSpin(true); showActions(false);
-      setStatus("Painting your picture\u2026 a few seconds \u23F3");
-      if(img){
-        img.onload=function(){ showSpin(false); img.style.display="block"; setStatus("Done! Save it below \u2B07"); showActions(true); pushHist(url); };
-        img.onerror=function(){ showSpin(false); img.style.display="none"; setStatus("That one failed or timed out \u2014 tap Generate again."); };
-        img.src=url;
-      }
+      curRawUrl=url;
+      var img=g("isResult"); if(img) img.style.display="none";
+      showSpin(true); showActions(false); setStatus("Painting your picture\u2026 a few seconds \u23F3");
+      present(url, true);
     }
-    function pushHist(url){ try{ state.ui.imgHistory=state.ui.imgHistory||[]; state.ui.imgHistory.unshift({url:url,ts:Date.now()}); state.ui.imgHistory=state.ui.imgHistory.slice(0,12); save(); renderThumbs(); }catch(e){} }
-    function loadUrl(url){
-      curUrl=url; var img=g("isResult"); if(!img) return;
-      img.style.display="none"; showSpin(true); showActions(false); setStatus("Loading\u2026");
-      img.onload=function(){ showSpin(false); img.style.display="block"; setStatus("Loaded"); showActions(true); };
-      img.onerror=function(){ showSpin(false); setStatus("Couldn't load that image."); };
-      img.src=url;
-    }
+    function loadUrl(url){ curRawUrl=url; showSpin(true); showActions(false); setStatus("Loading\u2026"); present(url, false); }
     function renderThumbs(){ var box=g("isThumbs"); if(!box) return; box.innerHTML=""; (state.ui&&state.ui.imgHistory||[]).forEach(function(it){ var im=document.createElement("img"); im.src=it.url; im.title="click to view"; im.onclick=function(){ loadUrl(it.url); }; box.appendChild(im); }); }
+    function dl(href, revoke){ var a=document.createElement("a"); a.href=href; a.download="sodapop-art-"+Date.now()+".jpg"; document.body.appendChild(a); a.click(); a.remove(); if(revoke){ setTimeout(function(){ try{ URL.revokeObjectURL(href); }catch(e){} },5000); } }
     function saveImg(){
-      if(!curUrl) return; setStatus("Saving\u2026");
-      try{
-        fetch(curUrl,{mode:"cors"}).then(function(r){ if(!r.ok) throw new Error("x"); return r.blob(); }).then(function(blob){
-          var a=document.createElement("a"); var u=URL.createObjectURL(blob);
-          a.href=u; a.download="sodapop-art-"+Date.now()+".jpg"; document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} },5000);
-          setStatus("Saved to your device \u2B07"); try{ toast("Image saved \u2B07"); }catch(e){}
-        }).catch(function(){ window.open(curUrl,"_blank"); setStatus("Opened in a new tab \u2014 long-press / right-click to save \uD83D\uDE42"); });
-      }catch(e){ try{ window.open(curUrl,"_blank"); }catch(_){} }
+      if(!curUrl){ setStatus("Generate an image first, then Save."); return; }
+      setStatus("Saving\u2026");
+      if(curUrl.indexOf("data:")===0){ try{ dl(curUrl,false); setStatus("Saved to your device \u2B07"); try{ toast("Image saved \u2B07"); }catch(e){} }catch(e){ setStatus("Couldn't save \u2014 long-press the image to save."); } return; }
+      try{ fetch(curUrl,{mode:"cors"}).then(function(r){ if(!r.ok) throw new Error("x"); return r.blob(); }).then(function(blob){ dl(URL.createObjectURL(blob), true); setStatus("Saved to your device \u2B07"); try{ toast("Image saved \u2B07"); }catch(e){} }).catch(function(){ window.open(curUrl,"_blank"); setStatus("Opened in a new tab \u2014 long-press / right-click to save \uD83D\uDE42"); }); }
+      catch(e){ try{ window.open(curUrl,"_blank"); }catch(_){} }
     }
     var go=g("isGo"); if(go) go.onclick=gen;
     var rnd=g("isRandom"); if(rnd) rnd.onclick=function(){ var ideas=["a moon rabbit spirit in a cherry-blossom garden, soft pastel, glowing, cinematic","a cozy rainy-night bedroom with fairy lights, warm, 3d cute","a golden phoenix soaring over a neon city, cinematic","a tiny pastel fox curled in a teacup, watercolor","an ethereal wolf under a full moon, misty forest, cinematic","pastel sky with floating islands and whales, dreamy"]; var p=g("isPrompt"); if(p) p.value=ideas[Math.floor(Math.random()*ideas.length)]; gen(); };
     var sv=g("isSave"); if(sv) sv.onclick=saveImg;
-    var op=g("isOpen"); if(op) op.onclick=function(){ if(curUrl) window.open(curUrl,"_blank"); };
-    var cp=g("isCopy"); if(cp) cp.onclick=function(){ if(!curUrl) return; try{ navigator.clipboard.writeText(curUrl); toast("URL copied \uD83D\uDD17"); }catch(e){ setStatus(curUrl); } };
+    var op=g("isOpen"); if(op) op.onclick=function(){ if(!curUrl) return; if(curUrl.indexOf("data:")===0){ try{ fetch(curUrl).then(function(r){return r.blob();}).then(function(b){ var u=URL.createObjectURL(b); window.open(u,"_blank"); }); }catch(e){ window.open(curUrl,"_blank"); } } else { window.open(curUrl,"_blank"); } };
+    var cpp=g("isCopy"); if(cpp) cpp.onclick=function(){ if(!curRawUrl) return; try{ navigator.clipboard.writeText(curRawUrl); toast("Prompt URL copied \uD83D\uDD17"); }catch(e){ setStatus(curRawUrl); } };
     var bg=g("isBg"); if(bg) bg.onclick=function(){ if(!curUrl) return; try{ state.ui.custom=Object.assign({},(state.ui.custom||{})); state.ui.custom.bgMode="image"; state.ui.custom.bgImage=curUrl; if(state.ui.custom.bgDim==null) state.ui.custom.bgDim=25; save(); try{ applyCustom(); }catch(e){} try{ applyLook2(); }catch(e){} toast("Chat background set \uD83D\uDDBC\uFE0F"); }catch(e){} };
     var sd=g("isSend"); if(sd) sd.onclick=function(){ if(!curUrl) return; try{ var t=cur(); if(!t){ toast("Open a chat first"); return; } var u=(typeof activeUser==="function")?activeUser(t):null; t.messages.push({role:"user",text:"",image:curUrl,speaker:(u?u.chatName:"You"),id:uid("msg"),ts:Date.now()}); t.updatedAt=Date.now(); save(); renderChat(); toast("Sent to chat \uD83D\uDCE4"); }catch(e){ toast("Couldn't send to chat"); } };
+    var cln=g("isClean"); if(cln) cln.onchange=function(){ if(curRawUrl){ showSpin(true); showActions(false); present(curRawUrl,false); } };
+    var trm=g("isTrim"); if(trm){ trm.oninput=function(){ var v=g("isTrimV"); if(v) v.textContent=trm.value+"%"; }; trm.onchange=function(){ if(curRawUrl){ showSpin(true); showActions(false); present(curRawUrl,false); } }; }
     function openImg(){ try{ renderThumbs(); }catch(e){} var m=g("imgStudioModal"); if(m) m.classList.add("show"); }
     ["imgStudioBtn","imgStudioBtn2","imgStudioHome"].forEach(function(id){ var el=g(id); if(el) el.onclick=openImg; });
-    var cl=g("isClose"); if(cl) cl.onclick=function(){ var m=g("imgStudioModal"); if(m) m.classList.remove("show"); };
+    var cl2=g("isClose"); if(cl2) cl2.onclick=function(){ var m=g("imgStudioModal"); if(m) m.classList.remove("show"); };
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-  /* ===== Build 87: version / what's-new ===== */
+/* ===== Build 88: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:88,t:"✂️ Watermark auto-trim in Image Studio — the free-tier logo strip is cropped off so your art saves clean (set Trim to taste)"},
       {b:87,t:"🖼️ Image Studio — type a prompt, make & save free AI art; send to a chat or use it as your chat background"},
       {b:86,t:"🎛️ Customization Studio — fonts, letter-spacing, bubble shape/padding, global colors, chat backgrounds, one-tap vibes"},
       {b:83,t:"📜 World Bible — see the whole cast, lore & profiles at a glance"},
