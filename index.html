@@ -855,6 +855,17 @@
   .flav-dot{width:100%;height:22px;border-radius:8px;}
   .flav-name{font-size:.62em;font-weight:800;color:#5a5a72;}
 </style>
+<style id="soda-tune-css">
+  body{background:linear-gradient(160deg,var(--soda-bg1,#d9fbef) 0%,var(--soda-bg2,#dff1ff) 30%,var(--soda-bg3,#ece2ff) 62%,var(--soda-bg4,#ffe3f1) 100%)!important;background-attachment:fixed!important;}
+  #sodacarbon{opacity:var(--soda-motion,.9);}
+  #sodaglare{opacity:calc(var(--soda-motion,.9)*.9);}
+  .soda-ice{opacity:calc(var(--soda-motion,.9)*.85);}
+  #fizzline{opacity:calc(var(--fizzline,.6) * var(--soda-motion,1));}
+  #sodacarbon .cb{animation-duration:calc(var(--dur,9s) / var(--soda-speed,1));}
+  #sodaglare::before{animation-duration:calc(12s / var(--soda-speed,1));}
+  .soda-ice{animation-duration:calc(7.5s / var(--soda-speed,1));}
+  #fizzline::before{animation-duration:calc(4.5s / var(--soda-speed,1));}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -873,7 +884,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v112</span>
+    <span class="ver" id="verTag">v113</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -1062,7 +1073,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">112</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">113</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1275,7 +1286,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">112</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">113</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1342,6 +1353,7 @@
     <div class="cz-row"><label>Fizz line</label><input type="range" id="czFizzLine" min="0" max="100" step="5"><span class="cz-val" id="czFizzLineV">50%</span></div>
     <div class="cz-sec">🍒 Soda flavour</div>
     <div class="pg-grid" id="sodaFlavorChips" style="grid-template-columns:repeat(4,1fr);"></div>
+    <div class="cz-row"><label>Soda intensity</label><input type="range" id="czSodaIntensity" min="0" max="100" step="5"><span class="cz-val" id="czSodaIntensityV">80%</span></div>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
@@ -1607,7 +1619,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="112"; /* Build 112: soda world. Cherry/Cola/Lemon-Lime/Blue-Rasp/Cream/Orange/Grape flavour picker recolors accent + soda-glow vars (state.ui.flavor, chips sodaFlavorChips). Plus rising carbonation sodacarbon, liquid wave on fizzline pseudo, ice cubes, glass glare sodaglare, slosh-parallax on chat scroll, fizz-in messages, fizzing typing dots, shimmering chatTitle, can-top rim, straw. Gated by fizzlook-off. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar picker+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
+  const BUILD="113"; /* Build 113: flavour-tinted page background (SODA_BG pastel palettes; applyFlavor sets --soda-bg1..4; body gradient overridden in soda-tune-css) + Soda intensity master slider (#czSodaIntensity -> state.ui.sodaIntensity, applySodaIntensity sets --soda-motion opacity + --soda-speed duration scaling for carbonation/glare/ice/wave). B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar picker+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -4458,9 +4470,10 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 112: version / what's-new ===== */
+/* ===== Build 113: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:113,t:"\uD83C\uDFA8 Flavour now tints the whole page background, plus a \u2018Soda intensity\u2019 master slider to scale all the motion (bubbles/glare/ice) up or down"},
       {b:112,t:"\uD83E\uDD64 Full soda world \u2014 \uD83C\uDF52 Soda flavour picker (8 flavors), rising carbonation, wavy liquid surface, floating ice, glass glare, slosh-on-scroll, fizz-in messages, fizzing typing dots, shimmering title & a can-top rim"},
       {b:111,t:"\uD83C\uDF27 Rain-like condensation \u2014 lots of varied-size droplets (some drip-shaped) that slowly slide down the glass, much more random and less repetitive"},
       {b:110,t:"\uD83D\uDCA7 Realistic condensation \u2014 droplets now have a shine, a watery body and a soft shadow instead of flat dots (still behind the text)"},
@@ -5250,6 +5263,16 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     orange:{name:"Orange",a:"#ff9a3c",a2:"#ffc078",a3:"#ffd93b",glowA:"rgba(255,154,60,.55)",glowB:"rgba(255,192,120,.5)",glowC:"rgba(255,217,59,.45)"},
     grape:{name:"Grape",a:"#8a5cf5",a2:"#b18aff",a3:"#d6b8ff",glowA:"rgba(138,92,245,.55)",glowB:"rgba(177,138,255,.5)",glowC:"rgba(214,184,255,.45)"}
   };
+  var SODA_BG={
+    soda:["#d9fbef","#dff1ff","#ece2ff","#ffe3f1"],
+    cherry:["#ffe3ea","#ffd6e2","#ffc9da","#fff0f5"],
+    cola:["#f6ead9","#efdcc0","#e6cfa6","#f8f0e4"],
+    lemonlime:["#f0fbdf","#e8f7c9","#dff2b0","#f7ffe8"],
+    blueberry:["#dcecff","#cfe4ff","#e0d9ff","#ecf6ff"],
+    cream:["#fff4df","#ffe8ee","#f2e8ff","#fff7f0"],
+    orange:["#fff0dc","#ffe4c6","#ffe9b8","#fff6e6"],
+    grape:["#efe3ff","#e6d6ff","#efe0ff","#f7eeff"]
+  };
   function renderFlavorChips(){
     var box=document.getElementById("sodaFlavorChips"); if(!box) return; box.innerHTML="";
     var curF=(state.ui&&state.ui.flavor)||"soda";
@@ -5267,6 +5290,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var r=document.documentElement.style;
     r.setProperty("--soda-glowA",f.glowA); r.setProperty("--soda-glowB",f.glowB); r.setProperty("--soda-glowC",f.glowC);
     r.setProperty("--accent",f.a); r.setProperty("--accent2",f.a2); r.setProperty("--accent3",f.a3);
+    var _bgm=(typeof SODA_BG!=="undefined"&&SODA_BG[key])||null; if(_bgm){ r.setProperty("--soda-bg1",_bgm[0]); r.setProperty("--soda-bg2",_bgm[1]); r.setProperty("--soda-bg3",_bgm[2]); r.setProperty("--soda-bg4",_bgm[3]); }
     try{ document.body.setAttribute("data-flavor",key); }catch(e){}
     try{ save(); }catch(e){}
     renderFlavorChips();
@@ -5275,7 +5299,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
   (function(){
     try{
       if(!document.getElementById("sodacarbon")){ var c=document.createElement("div"); c.id="sodacarbon"; document.body.appendChild(c);
-        for(var i=0;i<16;i++){ var b=document.createElement("span"); b.className="cb"; var s=3+Math.random()*7; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(Math.random()*100)+"%"; b.style.animationDuration=(7+Math.random()*9).toFixed(1)+"s"; b.style.animationDelay=(-Math.random()*10).toFixed(1)+"s"; c.appendChild(b); } }
+        for(var i=0;i<16;i++){ var b=document.createElement("span"); b.className="cb"; var s=3+Math.random()*7; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(Math.random()*100)+"%"; b.style.setProperty("--dur",(7+Math.random()*9).toFixed(1)+"s"); b.style.animationDelay=(-Math.random()*10).toFixed(1)+"s"; c.appendChild(b); } }
       if(!document.getElementById("sodaglare")){ var g=document.createElement("div"); g.id="sodaglare"; document.body.appendChild(g); }
       if(!document.getElementById("sodastraw")){ var st=document.createElement("div"); st.id="sodastraw"; document.body.appendChild(st); }
       if(!document.querySelector(".soda-ice")){
@@ -5290,6 +5314,22 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     }catch(e){}
     applyFlavor(state.ui.flavor||"soda");
     renderFlavorChips();
+  })();
+
+  /* ===== Build 113: soda tint + intensity ===== */
+  function applySodaIntensity(){
+    var v=(state.ui&&state.ui.sodaIntensity!=null)?+state.ui.sodaIntensity:80;
+    var m=Math.max(0,Math.min(1,v/100));
+    var r=document.documentElement.style;
+    r.setProperty("--soda-motion", m);
+    r.setProperty("--soda-speed", (0.35+m*1.65).toFixed(2));
+    var e=document.getElementById("czSodaIntensity"); if(e) e.value=v;
+    var l=document.getElementById("czSodaIntensityV"); if(l) l.textContent=Math.round(v)+"%";
+  }
+  (function(){
+    applySodaIntensity();
+    var s=document.getElementById("czSodaIntensity");
+    if(s) s.oninput=function(){ state.ui.sodaIntensity=parseFloat(s.value); try{ save(); }catch(e){} applySodaIntensity(); };
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
