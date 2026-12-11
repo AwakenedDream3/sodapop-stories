@@ -603,6 +603,17 @@
   #custModal .cust-panel > .sheet .row{position:static!important;background:transparent!important;padding-top:6px;}
   #custModal #colClose,#custModal #bzClose,#custModal #czClose,#custModal #looksClose{display:none!important;}
 </style>
+<style id="mk-css">
+  .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0;}
+  .pg-card{border:2px solid rgba(200,190,240,.5);background:#fff;border-radius:14px;padding:7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(150,160,200,.12);transition:transform .12s,border-color .12s,box-shadow .12s;font:inherit;}
+  .pg-card:hover{transform:translateY(-2px);border-color:#c8b3f0;box-shadow:0 6px 16px rgba(160,150,220,.24);}
+  .pg-card.active{border-color:#7fd8e8;box-shadow:0 0 0 2px rgba(127,216,232,.5),0 6px 16px rgba(127,216,232,.35);}
+  .pg-prev{width:100%;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:linear-gradient(160deg,#f6f7fb,#fff);}
+  .pg-name{font-size:.62em;font-weight:800;color:#5a5a72;text-align:center;line-height:1.12;}
+  .pg-bub{max-width:90%;font-size:9px;color:#3a3a4a;background:#fff;box-shadow:0 2px 6px rgba(120,130,180,.25);}
+  #custTabs{background:linear-gradient(#fff,var(--cream,#fffaf2));}
+  .cust-tab{box-shadow:0 1px 4px rgba(150,160,200,.22);}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -619,7 +630,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v93</span>
+    <span class="ver" id="verTag">v95</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -813,7 +824,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">93</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">95</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1026,7 +1037,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">93</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">95</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1042,7 +1053,8 @@
       <div class="pv u"><div class="pb"><span class="dlg">"you're impossible."</span></div></div>
     </div>
     <div class="cz-sec">✨ One-tap styles</div>
-    <div class="bz-grid" id="bzStyles"></div>
+    <div class="cz-sec">✨ Bubble presets — tap to preview &amp; apply</div>
+    <div class="pg-grid" id="mkBubblePresets"></div>
     <div class="cz-sec">🔷 Shape</div>
     <div class="cz-row"><label>Corner radius</label><input type="range" id="bzRadius" min="0" max="32" step="1"><span class="cz-val" id="bzRadiusV">20px</span></div>
     <div class="btn-row" id="bzShapes"><button class="btn soft" data-r="0">Square</button><button class="btn soft" data-r="10">Soft</button><button class="btn soft" data-r="20">Round</button><button class="btn soft" data-r="32">Pill</button></div>
@@ -1085,6 +1097,8 @@
     <div class="cz-row"><label>Opacity</label><input type="range" id="bzFizzOpacity" min="0.05" max="1" step="0.05"><span class="cz-val" id="bzFizzOpacityV">50%</span></div>
     <div class="cz-row"><label>Colour</label><input type="color" id="bzFizzColor"><button class="btn soft" id="bzFizzColorClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">White</button></div>
     <label class="cz-chk"><input type="checkbox" id="bzFizzRainbow"> 🌈 Rainbow pastel bubbles</label>
+    <div class="cz-sec">🎨 Fizz presets</div>
+    <div class="pg-grid" id="mkFizzPresets"></div>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
@@ -1094,11 +1108,23 @@
     <div class="cust-tabs" id="custTabs">
       <button class="cust-tab active" data-t="general">🎛️ General</button>
       <button class="cust-tab" data-t="bubbles">🫧 Bubbles</button>
+      <button class="cust-tab" data-t="avatars">🧑 Avatars</button>
       <button class="cust-tab" data-t="colors">🎨 Colours</button>
       <button class="cust-tab" data-t="themes">✨ Themes</button>
     </div>
     <div class="cust-panel" data-p="general"></div>
     <div class="cust-panel" data-p="bubbles" style="display:none;"></div>
+    <div class="cust-panel" data-p="avatars" style="display:none;">
+      <div class="hint" style="margin-bottom:8px;">Avatar size, shape, border and frame — applies to everyone's picture in the chat.</div>
+      <div class="cz-row"><label>Size</label><input type="range" id="mkAvSize" min="24" max="480" step="4"><span class="cz-val" id="mkAvSizeV">48px</span></div>
+      <div class="cz-row"><label>Shape</label><select id="mkAvShape"><option value="50">Circle</option><option value="38">Rounded square</option><option value="22">Soft square</option><option value="8">Square</option></select></div>
+      <div class="cz-row"><label>Border width</label><input type="range" id="mkAvBorderW" min="0" max="8" step="1"><span class="cz-val" id="mkAvBorderWV">2px</span></div>
+      <div class="cz-row"><label>Border colour</label><input type="color" id="mkAvBorderColor"></div>
+      <div class="cz-row"><label>Glow</label><select id="mkAvGlow"><option value="on">On</option><option value="off">Off</option></select></div>
+      <div class="cz-row"><label>Frame</label><select id="mkAvFrame"><option value="none">None</option><option value="gold">Gold</option><option value="neon">Neon</option><option value="double">Double ring</option></select></div>
+      <div class="cz-sec">✨ Avatar presets</div>
+      <div class="pg-grid" id="mkAvatarPresets"></div>
+    </div>
     <div class="cust-panel" data-p="colors" style="display:none;"></div>
     <div class="cust-panel" data-p="themes" style="display:none;"></div>
     <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="custClose" style="flex:1;">Close</button></div>
@@ -1119,6 +1145,8 @@
       <option value="slab">Slab / typewriter</option>
     </select></div>
     <div class="cz-row"><label>Letter spacing</label><input type="range" id="czLetter" min="-0.5" max="2" step="0.1"><span class="cz-val" id="czLetterV">0.2px</span></div>
+    <div class="cz-sec">🔤 Text style presets</div>
+    <div class="pg-grid" id="mkTextPresets"></div>
     <div class="cz-sec">🫧 Bubbles &amp; spacing</div>
     <div class="cz-row"><label>Corner radius</label><input type="range" id="czRadius" min="0" max="30" step="1"><span class="cz-val" id="czRadiusV">20px</span></div>
     <div class="cz-row"><label>Padding ↕</label><input type="range" id="czPadY" min="6" max="30" step="1"><span class="cz-val" id="czPadYV">16px</span></div>
@@ -1139,6 +1167,8 @@
       <option value="gradient">Gradient</option>
       <option value="image">Image URL</option>
     </select></div>
+    <div class="cz-sec">🎨 Background presets</div>
+    <div class="pg-grid" id="mkBgPresets"></div>
     <div class="cz-row" id="czBgSolidRow"><label>Color</label><input type="color" id="czBgColor"></div>
     <div class="cz-row" id="czBgGradRow"><label>Gradient</label><input type="color" id="czBgC1"><input type="color" id="czBgC2"><input type="range" id="czBgAngle" min="0" max="360" step="5"><span class="cz-val" id="czBgAngleV">160°</span></div>
     <div class="cz-row" id="czBgImgRow"><label>Image URL</label><input type="text" id="czBgImage" placeholder="https://… .jpg / .png"></div>
@@ -1147,6 +1177,8 @@
     <div class="cz-row" id="czBgUploadRow"><label>From gallery</label><button class="btn soft" id="czBgPick" style="flex:0 0 auto;">📁 Choose photo…</button><input type="file" id="czBgFile" accept="image/*" style="display:none;"></div>
     <div class="cz-sec">⚡ Layout presets</div>
     <div class="cz-grid"><button class="btn soft" id="czCompact">Compact 🧱</button><button class="btn soft" id="czCozy">Cozy 🛋️</button></div>
+    <div class="cz-sec">🧩 More layout presets</div>
+    <div class="pg-grid" id="mkLayoutPresets"></div>
     <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="czReset" style="flex:1;">↺ Reset all</button><button class="btn-ghost" id="czClose" style="flex:1;">Close</button></div>
     <div class="row"><button class="btn soft" id="czExport" style="flex:1;">⬇ Export file</button><button class="btn soft" id="czImport" style="flex:1;">⬆ Import file</button></div>
     <input type="file" id="czFile" accept=".json,application/json" style="display:none;">
@@ -1299,7 +1331,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="93"; /* Build 93: chat background pickable from photo gallery (upload + auto-downscale + save as dataURL) in Customize > General > Chat background. B92: unified Customize hub + bigger avatars. B91: 30 palettes. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
+  const BUILD="95"; /* Build 95: text/font + background-fizz preset galleries with live previews (12 text, 10 fizz). Now every category has preview cards. B94: bubble/avatar/bg/layout preset galleries + Avatars tab. B93: bg from gallery. B92: Customize hub. B91: 30 palettes. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -4139,9 +4171,11 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 93: version / what's-new ===== */
+/* ===== Build 95: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:95,t:"\uD83D\uDD24 Every category now has picture presets \u2014 added 12 text/font styles (live \u2018Aa\u2019 previews) and 10 background-fizz styles"},
+      {b:94,t:"\uD83C\uDFA8 Premium presets with previews \u2014 14 bubble, 12 avatar, 12 background & 10 layout presets, each shown as a picture card. New \u2018Avatars\u2019 tab in the Customize hub"},
       {b:93,t:"\uD83D\uDDBC\uFE0F Chat background from your photo gallery \u2014 pick a photo from your device, not just a URL (Customize \u2192 General \u2192 Chat background)"},
       {b:92,t:"\uD83C\uDF9B\uFE0F One tidy Customize hub \u2014 General, Bubbles, Colours & Themes tabs in a single window (no more scattered pop-ups), plus much bigger avatar sizes (up to ~10\u00d7)"},
       {b:91,t:"\uD83C\uDFA8 30 preset colour palettes \u2014 one-tap colours for your bubbles, in both the Color Studio (per speaker) and the Bubble Studio (whole chat). Plus save any preset to your own list"},
@@ -4336,6 +4370,187 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       r.readAsDataURL(f);
     }
     if(file){ file.onchange=function(e){ var f=e.target.files&&e.target.files[0]; handleBgFile(f); try{ e.target.value=""; }catch(_){} }; }
+  })();
+
+  /* ===== Build 94: premium preset galleries ===== */
+  (function(){
+    function g(id){ return document.getElementById(id); }
+    // ---------- data ----------
+    var BUB=[
+      {name:"\uD83D\uDCAC iMessage",s:{bubRadius:22,padY:11,padX:18,maxw:78,gap:5,opacity:1,blur:0,shadow:"soft",shrink:true,bubFont:1,bubLine:1,bubBgMode:"custom",bubCharBg:"#e9e9eb",bubUserC1:"#cfe4ff",bubUserC2:"#bcdcff",bubAngle:135,bubBorderW:0,forceTheme:true},prevBg:"linear-gradient(135deg,#cfe4ff,#bcdcff)"},
+      {name:"\uD83D\uDFE2 Chat",s:{bubRadius:14,padY:9,padX:16,maxw:80,gap:4,opacity:1,blur:0,shadow:"soft",shrink:true,bubBgMode:"custom",bubCharBg:"#ffffff",bubUserC1:"#dcf8c6",bubUserC2:"#d0f0b8",bubAngle:135,bubBorderW:0,forceTheme:true},prevBg:"linear-gradient(135deg,#dcf8c6,#d0f0b8)"},
+      {name:"\uD83E\uDDCA Glass",s:{bubRadius:20,padY:14,padX:20,maxw:90,gap:8,opacity:0.7,blur:8,shadow:"soft",bubBgMode:"theme",forceTheme:false},prevBg:"linear-gradient(135deg,#dff1ff,#ffe3f1)"},
+      {name:"\uD83D\uDD8D Comic",s:{bubRadius:6,padY:13,padX:18,maxw:86,gap:8,opacity:1,shadow:"strong",bubBorderW:3,bubBorderColor:"#3a3a4a",bubBgMode:"theme",forceTheme:false},prevBg:"#ffffff",prevShadow:"4px 4px 0 rgba(58,58,74,.9)"},
+      {name:"\u2B1C Minimal",s:{bubRadius:10,padY:12,padX:16,maxw:82,gap:6,opacity:1,blur:0,shadow:"none",bubBorderW:1,bubBorderColor:"#dfe3ee",bubBgMode:"custom",bubCharBg:"#ffffff",bubUserC1:"#f4f6fb",bubUserC2:"#eef1f8",forceTheme:true},prevBg:"#ffffff",prevShadow:"none"},
+      {name:"\uD83E\uDEE7 Bubblegum",s:{bubRadius:30,padY:15,padX:22,maxw:88,gap:9,opacity:1,shadow:"normal",bubBgMode:"custom",bubCharBg:"#fff0f7",bubUserC1:"#ffd6ec",bubUserC2:"#e0d4ff",forceTheme:true},prevBg:"linear-gradient(135deg,#ffd6ec,#e0d4ff)"},
+      {name:"\uD83C\uDF19 Dreamy",s:{bubRadius:24,padY:15,padX:22,maxw:88,gap:9,opacity:1,shadow:"soft",bubBgMode:"custom",bubCharBg:"#fbf8ff",bubUserC1:"#ece5ff",bubUserC2:"#fff7dc",forceTheme:true},prevBg:"linear-gradient(135deg,#ece5ff,#fff7dc)"},
+      {name:"\uD83D\uDD25 Bold",s:{bubRadius:12,padY:13,padX:20,maxw:86,gap:7,opacity:1,shadow:"strong",bubBgMode:"theme",forceTheme:false},prevBg:"linear-gradient(135deg,#dff1ff,#ffe3f1)"},
+      {name:"\u2B55 Pill",s:{bubRadius:32,padY:12,padX:22,maxw:84,gap:7,opacity:1,shadow:"soft",bubBgMode:"theme",forceTheme:false},prevBg:"linear-gradient(135deg,#dff1ff,#ffe3f1)"},
+      {name:"\u25A3 Sharp",s:{bubRadius:0,padY:12,padX:16,maxw:84,gap:6,opacity:1,shadow:"soft",bubBorderW:1,bubBorderColor:"#dfe3ee",bubBgMode:"custom",bubCharBg:"#ffffff",bubUserC1:"#eef1f8",bubUserC2:"#e6ecf8",forceTheme:true},prevBg:"#ffffff",prevShadow:"0 1px 4px rgba(0,0,0,.12)"},
+      {name:"\u2601\uFE0F Cloud",s:{bubRadius:16,padY:14,padX:20,maxw:88,gap:8,opacity:1,shadow:"soft",bubBgMode:"custom",bubCharBg:"#f0f4fb",bubUserC1:"#e6ecf8",bubUserC2:"#eef1f8",forceTheme:true},prevBg:"linear-gradient(135deg,#f0f4fb,#e6ecf8)"},
+      {name:"\uD83C\uDF38 Sakura",s:{bubRadius:22,padY:15,padX:22,maxw:88,gap:8,opacity:1,shadow:"normal",bubBgMode:"custom",bubCharBg:"#fff0f7",bubUserC1:"#ffe3f1",bubUserC2:"#ffd6ec",forceTheme:true},prevBg:"linear-gradient(135deg,#ffe3f1,#ffd6ec)"},
+      {name:"\uD83C\uDF0A Ocean",s:{bubRadius:20,padY:14,padX:20,maxw:88,gap:8,opacity:1,shadow:"normal",bubBgMode:"custom",bubCharBg:"#eaf6ff",bubUserC1:"#d6f0ff",bubUserC2:"#bfe3ff",forceTheme:true},prevBg:"linear-gradient(135deg,#d6f0ff,#bfe3ff)"},
+      {name:"\uD83C\uDF51 Peach",s:{bubRadius:22,padY:15,padX:22,maxw:88,gap:8,opacity:1,shadow:"normal",bubBgMode:"custom",bubCharBg:"#fff2e9",bubUserC1:"#ffded0",bubUserC2:"#ffd0c2",forceTheme:true},prevBg:"linear-gradient(135deg,#ffded0,#ffd0c2)"}
+    ];
+    var AV=[
+      {name:"\u26AA Circle S",a:{size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\u26AA Circle M",a:{size:72,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\u26AA Circle L",a:{size:104,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\uD83D\uDD8D Portrait XL",a:{size:160,radius:50,borderW:3,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\u25A2 Rounded",a:{size:76,radius:38,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\u25A3 Soft square",a:{size:76,radius:22,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\u25A0 Square",a:{size:72,radius:8,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"}},
+      {name:"\uD83E\uDD47 Gold frame",a:{size:84,radius:50,borderW:3,borderColor:"#e6c15a",glow:true,frame:"gold"}},
+      {name:"\uD83D\uDCA0 Neon frame",a:{size:84,radius:50,borderW:2,borderColor:"#00e5ff",glow:true,frame:"neon"}},
+      {name:"\u2B55 Double ring",a:{size:84,radius:50,borderW:1,borderColor:"#ffffff",glow:true,frame:"double"}},
+      {name:"\uD83D\uDD73 No border",a:{size:76,radius:50,borderW:0,borderColor:"#ffffff",glow:false,frame:"none"}},
+      {name:"\u2728 Soft glow",a:{size:80,radius:50,borderW:2,borderColor:"#c8b9f0",glow:true,frame:"none"}}
+    ];
+    var BG=[
+      {name:"Dawn",c1:"#d9fbef",c2:"#ffe4f1",angle:160},
+      {name:"Ocean",c1:"#c7f0ff",c2:"#bfe0ff",angle:160},
+      {name:"Sakura",c1:"#ffe0ee",c2:"#ffd3e6",angle:160},
+      {name:"Sunset",c1:"#ffd9b8",c2:"#ffbfa8",angle:160},
+      {name:"Lavender",c1:"#e7dbff",c2:"#f1d9ff",angle:160},
+      {name:"Matcha",c1:"#e2f3d0",c2:"#d3eec2",angle:160},
+      {name:"Peach",c1:"#ffe2cc",c2:"#ffd8bf",angle:160},
+      {name:"Frost",c1:"#dcf3ff",c2:"#cfe8ff",angle:160},
+      {name:"Golden",c1:"#ffefc2",c2:"#ffe0a8",angle:160},
+      {name:"Candy",c1:"#ffe0f3",c2:"#d6f6ff",angle:150},
+      {name:"Midnight",c1:"#1b2233",c2:"#2b2140",angle:160},
+      {name:"Mono",c1:"#eef1f6",c2:"#e3e7ef",angle:160}
+    ];
+    var LAY=[
+      {name:"Compact",s:{padY:10,padX:16,gap:3,maxw:80,bubRadius:14}},
+      {name:"Cozy",s:{padY:20,padX:26,gap:12,maxw:92,bubRadius:24}},
+      {name:"Relaxed",s:{padY:16,padX:22,gap:10,maxw:88,bubRadius:20}},
+      {name:"Tight",s:{padY:8,padX:12,gap:2,maxw:75,bubRadius:10}},
+      {name:"Airy",s:{padY:22,padX:30,gap:16,maxw:95,bubRadius:26}},
+      {name:"Narrow",s:{padY:14,padX:18,gap:8,maxw:55,bubRadius:18}},
+      {name:"Wide",s:{padY:14,padX:20,gap:6,maxw:100,bubRadius:18}},
+      {name:"Big text",s:{padY:16,padX:22,gap:8,maxw:90,bubRadius:20,bubFont:1.2}},
+      {name:"Small text",s:{padY:10,padX:16,gap:4,maxw:80,bubRadius:16,bubFont:0.85}},
+      {name:"Bubbly",s:{padY:18,padX:24,gap:10,maxw:90,bubRadius:30}}
+    ];
+    // ---------- preview builders ----------
+    function bubblePrev(host,it){ var s=it.s||{}; var b=document.createElement("div"); b.className="pg-bub"; var r=(s.bubRadius!=null?s.bubRadius:20);
+      var bg=it.prevBg||"linear-gradient(135deg,#dff1ff,#ffe3f1)";
+      b.style.borderRadius=r+"px"; b.style.background=bg;
+      b.style.padding=(s.padY?Math.max(2,Math.round(s.padY*0.32)):5)+"px "+(s.padX?Math.max(5,Math.round(s.padX*0.4)):9)+"px";
+      b.style.border=(s.bubBorderW>0)?(s.bubBorderW+"px solid "+(s.bubBorderColor||"#3a3a4a")):"none";
+      b.style.boxShadow=it.prevShadow||"0 2px 6px rgba(120,130,180,.25)";
+      b.textContent="Aa"; host.appendChild(b); }
+    function avatarPrev(host,it){ var a=it.a||{}; var el=document.createElement("div");
+      var sz=Math.min(42,Math.max(20,Math.round((a.size||60)*0.5)));
+      el.style.width=sz+"px"; el.style.height=sz+"px"; el.style.borderRadius=(a.radius==null?50:a.radius)+"%";
+      el.style.border=(a.borderW!=null?a.borderW:2)+"px solid "+(a.borderColor||"#fff");
+      el.style.background="linear-gradient(135deg,#dbe8ff,#ffd9ef)";
+      if(a.frame==="gold") el.style.boxShadow="0 0 0 2px #e6c15a,0 0 8px rgba(255,207,77,.8)";
+      else if(a.frame==="neon") el.style.boxShadow="0 0 0 2px #00e5ff,0 0 10px rgba(0,229,255,.9)";
+      else if(a.frame==="double") el.style.boxShadow="0 0 0 2px #fff,0 0 0 4px #c8b9f0";
+      else if(a.glow!==false) el.style.boxShadow="0 0 8px rgba(127,216,232,.7)";
+      host.appendChild(el); }
+    function bgPrev(host,it){ var el=document.createElement("div"); el.style.width="100%"; el.style.height="100%"; el.style.background="linear-gradient("+(it.angle||160)+"deg,"+it.c1+","+it.c2+")"; host.appendChild(el); }
+    function layoutPrev(host,it){ var s=it.s||{}; var wrap=document.createElement("div"); wrap.style.width="90%"; wrap.style.display="flex"; wrap.style.flexDirection="column"; wrap.style.gap=Math.max(1,Math.round((s.gap||6)/4))+"px";
+      function bar(align,color,wPct){ var row=document.createElement("div"); row.style.display="flex"; row.style.justifyContent=align; var bb=document.createElement("div"); bb.style.height=Math.max(5,Math.round((s.padY||16)*0.32))+"px"; bb.style.width=wPct+"%"; bb.style.borderRadius=Math.min(10,Math.round((s.bubRadius||20)*0.4))+"px"; bb.style.background=color; row.appendChild(bb); wrap.appendChild(row); }
+      bar("flex-start","#cfd8ea",72); bar("flex-end","linear-gradient(135deg,#dff1ff,#ffe3f1)",60); bar("flex-start","#cfd8ea",50);
+      host.appendChild(wrap); }
+    // ---------- apply ----------
+    function applyBubble(it){ var c=state.ui.custom||(state.ui.custom={}); Object.assign(c,it.s); if(it.theme) state.ui.bubbleTheme=it.theme; try{save();}catch(e){} try{applyCustom();}catch(e){} try{applyChatStyle();}catch(e){} try{makeBubbles();}catch(e){} }
+    function applyAvatar(it){ try{ setAv(Object.assign({},it.a)); }catch(e){} try{ syncMkAvatar(); }catch(e){} }
+    function applyBg(it){ var c=state.ui.custom||(state.ui.custom={}); c.bgMode="gradient"; c.bgC1=it.c1; c.bgC2=it.c2; c.bgAngle=it.angle; try{save();}catch(e){} try{applyCustom();}catch(e){} try{applyLook2();}catch(e){} }
+    function applyLayout(it){ var c=state.ui.custom||(state.ui.custom={}); Object.assign(c,it.s); try{save();}catch(e){} try{applyCustom();}catch(e){} try{applyChatStyle();}catch(e){} try{makeBubbles();}catch(e){} }
+    // ---------- gallery ----------
+    function gallery(containerId, items, applyFn, previewFn){
+      var box=g(containerId); if(!box) return; box.innerHTML="";
+      items.forEach(function(it,i){ var card=document.createElement("button"); card.type="button"; card.className="pg-card";
+        var prev=document.createElement("div"); prev.className="pg-prev"; previewFn(prev,it); card.appendChild(prev);
+        var nm=document.createElement("div"); nm.className="pg-name"; nm.textContent=it.name; card.appendChild(nm);
+        card.onclick=function(){ try{ applyFn(it); }catch(e){} var all=box.querySelectorAll(".pg-card"); for(var k=0;k<all.length;k++){ all[k].classList.remove("active"); } card.classList.add("active"); };
+        box.appendChild(card); });
+    }
+    gallery("mkBubblePresets",BUB,applyBubble,bubblePrev);
+    gallery("mkAvatarPresets",AV,applyAvatar,avatarPrev);
+    gallery("mkBgPresets",BG,applyBg,bgPrev);
+    gallery("mkLayoutPresets",LAY,applyLayout,layoutPrev);
+    // ---------- avatar controls ----------
+    function syncMkAvatar(){ var a=Object.assign({size:48,radius:50,borderW:2,borderColor:"#ffffff",glow:true,frame:"none"},state.ui.avatar||{});
+      var e=g("mkAvSize"); if(e){e.value=a.size;} var ev=g("mkAvSizeV"); if(ev) ev.textContent=(a.size||48)+"px";
+      var sh=g("mkAvShape"); if(sh) sh.value=String(a.radius==null?50:a.radius);
+      var bw=g("mkAvBorderW"); if(bw) bw.value=(a.borderW==null?2:a.borderW); var bwv=g("mkAvBorderWV"); if(bwv) bwv.textContent=(a.borderW==null?2:a.borderW)+"px";
+      var bc=g("mkAvBorderColor"); if(bc) bc.value=a.borderColor||"#ffffff";
+      var gl=g("mkAvGlow"); if(gl) gl.value=(a.glow===false?"off":"on");
+      var fr=g("mkAvFrame"); if(fr) fr.value=a.frame||"none";
+    }
+    var sz=g("mkAvSize"); if(sz) sz.oninput=function(){ var v=parseInt(sz.value,10)||48; setAv({size:v}); var ev=g("mkAvSizeV"); if(ev) ev.textContent=v+"px"; };
+    var shp=g("mkAvShape"); if(shp) shp.onchange=function(){ setAv({radius:parseFloat(shp.value)}); };
+    var bw=g("mkAvBorderW"); if(bw) bw.oninput=function(){ var v=parseInt(bw.value,10)||0; setAv({borderW:v}); var bwv=g("mkAvBorderWV"); if(bwv) bwv.textContent=v+"px"; };
+    var bc=g("mkAvBorderColor"); if(bc) bc.oninput=function(){ setAv({borderColor:bc.value}); };
+    var gl=g("mkAvGlow"); if(gl) gl.onchange=function(){ setAv({glow:gl.value!=="off"}); };
+    var fr=g("mkAvFrame"); if(fr) fr.onchange=function(){ setAv({frame:fr.value}); };
+    syncMkAvatar();
+    // resync when the Avatars tab is opened
+    try{ var tabs=g("custTabs"); if(tabs){ tabs.addEventListener("click", function(e){ var b=(e.target&&e.target.closest)?e.target.closest(".cust-tab"):null; if(b && b.getAttribute("data-t")==="avatars"){ setTimeout(syncMkAvatar,0); } }); } }catch(e){}
+  })();
+
+  /* ===== Build 95: text + fizz preset previews ===== */
+  (function(){
+    function g(id){ return document.getElementById(id); }
+    var FONTMAP={"":'"Segoe UI Rounded","SF Pro Rounded",-apple-system,"Trebuchet MS",system-ui,sans-serif',
+      round:'"Segoe UI Rounded","SF Pro Rounded",-apple-system,"Trebuchet MS",system-ui,sans-serif',
+      sans:'-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
+      serif:'Georgia,"Iowan Old Style","Times New Roman",serif',
+      mono:'ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace',
+      slab:'"Rockwell","Roboto Slab","Courier New",Georgia,serif'};
+    var TEXT=[
+      {name:"Default", s:{font:"",letter:0.2,bubFont:1,bubLine:1}},
+      {name:"Clean Sans", s:{font:"sans",letter:0.2,bubFont:1,bubLine:1}},
+      {name:"Storybook", s:{font:"serif",letter:0.4,bubFont:1.05,bubLine:1.15}},
+      {name:"Typewriter", s:{font:"mono",letter:0,bubFont:0.95,bubLine:1.1}},
+      {name:"Headline", s:{font:"slab",letter:0.6,bubFont:1.15,bubLine:1}},
+      {name:"Soft Round", s:{font:"round",letter:0.35,bubFont:1,bubLine:1.05}},
+      {name:"Elegant Wide", s:{font:"serif",letter:1.2,bubFont:1,bubLine:1.2}},
+      {name:"Modern Tight", s:{font:"sans",letter:-0.3,bubFont:0.95,bubLine:0.95}},
+      {name:"Big Readable", s:{font:"sans",letter:0.3,bubFont:1.25,bubLine:1.25}},
+      {name:"Compact Mono", s:{font:"mono",letter:-0.2,bubFont:0.88,bubLine:1}},
+      {name:"Warm Slab", s:{font:"slab",letter:0.3,bubFont:1.05,bubLine:1.1}},
+      {name:"Airy Serif", s:{font:"serif",letter:0.8,bubFont:1.05,bubLine:1.3}}
+    ];
+    var FIZZ=[
+      {name:"Subtle", s:{fizzCount:10,fizzMin:6,fizzMax:26,fizzSpeed:0.7,fizzOpacity:0.3,fizzColor:"",fizzRainbow:false}},
+      {name:"Lively", s:{fizzCount:26,fizzMin:8,fizzMax:48,fizzSpeed:1.3,fizzOpacity:0.6,fizzColor:"",fizzRainbow:false}},
+      {name:"Party", s:{fizzCount:40,fizzMin:6,fizzMax:60,fizzSpeed:1.8,fizzOpacity:0.7,fizzColor:"",fizzRainbow:false}},
+      {name:"Calm", s:{fizzCount:8,fizzMin:10,fizzMax:40,fizzSpeed:0.6,fizzOpacity:0.35,fizzColor:"",fizzRainbow:false}},
+      {name:"Rainbow", s:{fizzCount:24,fizzMin:8,fizzMax:44,fizzSpeed:1,fizzOpacity:0.6,fizzColor:"",fizzRainbow:true}},
+      {name:"Big Soft", s:{fizzCount:12,fizzMin:30,fizzMax:90,fizzSpeed:0.8,fizzOpacity:0.4,fizzColor:"",fizzRainbow:false}},
+      {name:"Tiny Many", s:{fizzCount:50,fizzMin:4,fizzMax:16,fizzSpeed:1.4,fizzOpacity:0.5,fizzColor:"",fizzRainbow:false}},
+      {name:"Golden", s:{fizzCount:18,fizzMin:8,fizzMax:40,fizzSpeed:1,fizzOpacity:0.5,fizzColor:"#ffd36e",fizzRainbow:false}},
+      {name:"Rose", s:{fizzCount:18,fizzMin:8,fizzMax:40,fizzSpeed:1,fizzOpacity:0.5,fizzColor:"#ff9ec4",fizzRainbow:false}},
+      {name:"Ocean", s:{fizzCount:20,fizzMin:8,fizzMax:44,fizzSpeed:0.9,fizzOpacity:0.5,fizzColor:"#7fd8e8",fizzRainbow:false}}
+    ];
+    function hexA(hex,a){ hex=String(hex||"#ffffff").replace("#",""); if(hex.length===3){hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];} var r=parseInt(hex.slice(0,2),16),gg=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16); if(isNaN(r)){r=gg=b=255;} return "rgba("+r+","+gg+","+b+","+a+")"; }
+    function textPrev(host,it){ var s=it.s||{}; var d=document.createElement("div"); d.textContent="Aa";
+      d.style.fontFamily=FONTMAP[s.font]||FONTMAP[""]; d.style.fontSize=Math.round(20*(s.bubFont||1))+"px"; d.style.letterSpacing=((s.letter!=null?s.letter:0.2))+"px";
+      d.style.lineHeight="1"; d.style.color="#3a3a4a"; d.style.fontWeight="600"; host.appendChild(d); }
+    function fizzPrev(host,it){ var s=it.s||{}; var wrap=document.createElement("div"); wrap.style.display="flex"; wrap.style.alignItems="center"; wrap.style.justifyContent="center"; wrap.style.gap="3px"; wrap.style.flexWrap="wrap"; wrap.style.width="92%"; wrap.style.height="100%";
+      var n=6; for(var i=0;i<n;i++){ var b=document.createElement("span"); var sz=6+Math.round((s.fizzMin||8)/6 + Math.random()*((s.fizzMax||48)-(s.fizzMin||8))/9); sz=Math.max(5,Math.min(24,sz));
+        b.style.width=sz+"px"; b.style.height=sz+"px"; b.style.borderRadius="50%";
+        var mid= s.fizzRainbow?("hsla("+Math.floor(Math.random()*360)+",85%,78%,"+(s.fizzOpacity||.5)+")") : (s.fizzColor?hexA(s.fizzColor,(s.fizzOpacity||.5)):("rgba(127,180,230,"+(s.fizzOpacity||.5)+")"));
+        b.style.background="radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), "+mid+" 55%, rgba(255,255,255,.05) 72%)";
+        b.style.boxShadow="inset 0 0 4px rgba(255,255,255,.7)"; wrap.appendChild(b); }
+      host.appendChild(wrap); }
+    function applyText(it){ var c=state.ui.custom||(state.ui.custom={}); Object.assign(c,it.s); try{save();}catch(e){} try{applyCustom();}catch(e){} try{renderChat();}catch(e){} }
+    function applyFizz(it){ var c=state.ui.custom||(state.ui.custom={}); Object.assign(c,it.s); state.ui.fizz="on"; try{ var f=document.getElementById("fizzSel"); if(f) f.value="on"; }catch(e){} try{save();}catch(e){} try{applyCustom();}catch(e){} try{makeBubbles();}catch(e){} }
+    function gallery(containerId, items, applyFn, previewFn){
+      var box=g(containerId); if(!box) return; box.innerHTML="";
+      items.forEach(function(it){ var card=document.createElement("button"); card.type="button"; card.className="pg-card";
+        var prev=document.createElement("div"); prev.className="pg-prev"; previewFn(prev,it); card.appendChild(prev);
+        var nm=document.createElement("div"); nm.className="pg-name"; nm.textContent=it.name; card.appendChild(nm);
+        card.onclick=function(){ try{ applyFn(it); }catch(e){} var all=box.querySelectorAll(".pg-card"); for(var k=0;k<all.length;k++){ all[k].classList.remove("active"); } card.classList.add("active"); };
+        box.appendChild(card); });
+    }
+    gallery("mkTextPresets",TEXT,applyText,textPrev);
+    gallery("mkFizzPresets",FIZZ,applyFizz,fizzPrev);
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
