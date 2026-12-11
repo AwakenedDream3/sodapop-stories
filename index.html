@@ -935,7 +935,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v117</span>
+    <span class="ver" id="verTag">v118</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -1053,6 +1053,7 @@
     <div data-panel="settings" style="display:none;">
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
+      <div class="btn-row"><button class="btn" id="accountBtn" style="background:linear-gradient(135deg,#ffc2e0,#b18aff);">👤 Account — view your email &amp; password</button></div>
       <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
       <div class="btn-row"><button class="btn" id="customBtn3" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — all the knobs</button></div>
       <div class="btn-row"><button class="btn" id="imgStudioBtn2" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — free AI art</button></div>
@@ -1124,7 +1125,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">117</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">118</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1337,7 +1338,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">117</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">118</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1522,6 +1523,21 @@
     <div class="btn-row"><button class="btn" id="twRoll" style="width:100%;background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎲 Roll a random twist</button></div>
     <div id="twistList" style="margin-top:8px;"></div>
     <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="twistClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="accountModal">
+  <div class="sheet" style="max-width:420px;"><h3>👤 Your account</h3>
+    <div id="acctCloud" class="hint" style="margin-bottom:10px;"></div>
+    <div class="field"><label>Display name</label><input type="text" id="acctName" autocomplete="off" placeholder="Your name"></div>
+    <div class="field"><label>Email</label><input type="text" id="acctEmail" autocomplete="off" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="password" id="acctPass" autocomplete="off" placeholder="your password" style="flex:1;">
+        <button type="button" class="btn soft" id="acctEye" style="flex:0 0 auto;padding:10px 12px;" title="Show / hide password">👁️</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:8px;font-size:.78em;">🔒 Saved only on this device (not encrypted). Don’t store a password you use elsewhere for anything important. Real service passwords can’t be “viewed” anywhere — only reset.</div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="acctClose" style="flex:1;">Close</button><button class="btn-primary" id="acctSave" style="flex:1;">Save</button></div>
   </div>
 </div>
 <div class="modal" id="customModal">
@@ -1725,7 +1741,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="117"; /* Build 117 final group: scene starters #twistModal (TWISTS by category, roll+insert into composer; data-qa twists); glass-bar tint (topbar/composer use --soda-glass vars set by applyFlavor + setFlavorVisual); custom flavour creator #flavorModal (saveCustomFlavor stores state.ui.customFlavors merged into SODA_FLAVORS; applyFlavor supports f.bg); status dots applyStatusDots (green online dot on the active speaker avatar); per-chat flavour (th.flavor, normThread keeps it, flavChatSel dropdown, applyThreadFlavor + interval on activeId change). helpers sodaHexToRgba/sodaLighten hoisted. #fun4-css. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. */
+  const BUILD="118"; /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -4576,9 +4592,10 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 117: version / what's-new ===== */
+/* ===== Build 118: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:118,t:"\uD83D\uDC64 Account view \u2014 see your Cloud Sync email plus a saved name/email/password (masked, with a \uD83D\uDC41 show/hide) in Settings \u2192 \uD83D\uDC64 Account"},
       {b:117,t:"\uD83C\uDFB2 Scene starters, \uD83E\uDDF4 glass bars tinted to your flavour, \uD83C\uDFA8 custom flavour creator, \uD83D\uDC8D status dots & \uD83C\uDF79 per-chat flavours \u2014 the final batch!"},
       {b:116,t:"\uD83D\uDCF8 Polaroid wall of your art + \uD83D\uDCCA a cozy stats dashboard with writing totals, a \uD83D\uDD25 day streak and \uD83C\uDFC6 achievement badges"},
       {b:115,t:"\uD83C\uDF80 Stickers + \uD83D\uDC9E bond meter + \uD83C\uDFAD mood rings \u2014 drop cute stickers in messages, watch closeness bars grow, and avatars glow in their character\u2019s mood colour"},
@@ -5683,6 +5700,31 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     try{ applyThreadFlavor(); }catch(e){}
     setTimeout(applyStatusDots, 400);
     try{ setInterval(function(){ try{ if(state.activeId!==_lastAid){ _lastAid=state.activeId; applyThreadFlavor(); setTimeout(applyStatusDots,120); } }catch(e){} }, 1200); }catch(e){}
+  })();
+
+  /* ===== Build 118: account view ===== */
+  function openAccount(){
+    try{ if(!state.ui.account) state.ui.account={name:"",email:"",password:""}; }catch(e){}
+    var a=(state.ui&&state.ui.account)||{};
+    var cloud=document.getElementById("acctCloud");
+    if(cloud){ try{ var em=(typeof sbUserEmail!=="undefined"&&sbUserEmail)||""; if(em){ cloud.innerHTML="☁️ Cloud Sync: signed in as <b>"+esc(em)+"</b>"; } else { var cfg=null; try{ cfg=JSON.parse(localStorage.getItem("sodapop.sb.cfg")||"null"); }catch(e){} cloud.innerHTML=(cfg&&cfg.url)?("☁️ Cloud Sync: configured but not signed in"):"☁️ Cloud Sync: not set up (optional)"; } }catch(e){} }
+    var nm=document.getElementById("acctName"); if(nm) nm.value=a.name||"";
+    var em2=document.getElementById("acctEmail"); if(em2) em2.value=a.email||((typeof sbUserEmail!=="undefined"&&sbUserEmail)||"");
+    var pw=document.getElementById("acctPass"); if(pw){ pw.value=a.password||""; pw.type="password"; }
+    var m=document.getElementById("accountModal"); if(m) m.classList.add("show");
+  }
+  function saveAccount(){
+    var a={name:"",email:"",password:""};
+    var nm=document.getElementById("acctName"); if(nm) a.name=nm.value;
+    var em=document.getElementById("acctEmail"); if(em) a.email=em.value;
+    var pw=document.getElementById("acctPass"); if(pw) a.password=pw.value;
+    state.ui.account=a; try{ save(); }catch(e){} try{ toast("Account saved 👤"); }catch(e){} var m=document.getElementById("accountModal"); if(m) m.classList.remove("show");
+  }
+  (function(){
+    var ab=document.getElementById("accountBtn"); if(ab) ab.onclick=openAccount;
+    var cl=document.getElementById("acctClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("accountModal"); if(m) m.classList.remove("show"); };
+    var sv=document.getElementById("acctSave"); if(sv) sv.onclick=saveAccount;
+    var ey=document.getElementById("acctEye"); if(ey) ey.onclick=function(){ var pw=document.getElementById("acctPass"); if(pw){ pw.type=(pw.type==="password")?"text":"password"; } };
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
