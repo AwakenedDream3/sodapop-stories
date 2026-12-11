@@ -633,6 +633,135 @@
   [data-panel="tools"] .btn-row .btn:only-child,[data-panel="settings"] .btn-row .btn:only-child{grid-column:1 / -1;}
   [data-panel="tools"] details.grp,[data-panel="settings"] details.grp{border-radius:14px;}
 </style>
+<style id="bigform-css">
+  /* Build 98: big, roomy editor panel for characters / NPCs / lore */
+  #formModal{align-items:center;justify-content:center;padding:0;}
+  #formModal .sheet{width:min(960px,96vw);height:92vh;max-height:92vh;border-radius:24px;
+    display:flex;flex-direction:column;padding:0;overflow:hidden;animation:up .28s cubic-bezier(.2,1,.4,1);}
+  #formModal .sheet h3{position:sticky;top:0;z-index:3;margin:0;padding:16px 22px;background:linear-gradient(#fff,#fffaf2);
+    border-bottom:1px solid rgba(210,220,240,.7);font-size:1.05em;}
+  #formModal #formFields{flex:1 1 auto;overflow-y:auto;padding:16px 22px 6px;display:grid;grid-template-columns:1fr 1fr;
+    gap:14px 20px;align-content:start;}
+  #formModal #formFields .form-sec{grid-column:1 / -1;margin:8px 0 0;}
+  #formModal #formFields .field{margin:0;min-width:0;}
+  #formModal #formFields .field:has(textarea){grid-column:1 / -1;}
+  #formModal .sheet .row{position:sticky;bottom:0;z-index:3;margin:0;padding:12px 22px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,#fffaf2,#fffaf2e8);border-top:1px solid rgba(210,220,240,.7);}
+  #formModal textarea{min-height:88px;resize:vertical;}
+  @media(max-width:720px){
+    #formModal .sheet{width:100vw;height:94vh;max-height:94vh;border-radius:20px 20px 0 0;}
+    #formModal #formFields{grid-template-columns:1fr;padding:14px 16px 6px;}
+  }
+</style>
+<style id="focus-css">
+  #focusBtn.on{background:linear-gradient(135deg,#c8b3f0,#7fd8e8)!important;color:#fff!important;}
+  body.focusmode .fabrow, body.focusmode .people, body.focusmode #coverCard, body.focusmode #whorow{display:none!important;}
+  body.focusmode .status{display:none!important;}
+  body.focusmode .chat{padding-left:max(10px,calc((100vw - 860px)/2));padding-right:max(10px,calc((100vw - 860px)/2));}
+  body.focusmode #chatTitle{font-size:1.08em;}
+</style>
+<style id="quick-css">
+  .quickbar{display:flex;gap:6px;align-items:center;padding:6px 12px;overflow-x:auto;flex:0 0 auto;background:rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.7);}
+  .quickbar::-webkit-scrollbar{height:0;}
+  .qbtn{border:none;cursor:pointer;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 12px;font:inherit;font-size:.78em;font-weight:800;color:#5a5a72;box-shadow:0 1px 5px rgba(150,160,200,.22);display:flex;align-items:center;gap:5px;white-space:nowrap;transition:transform .1s;}
+  .qbtn:active{transform:scale(.94);}
+  .qbtn.accent{background:linear-gradient(135deg,#c8b3f0,#7fd8e8);color:#fff;}
+  body.focusmode .quickbar{display:none!important;}
+  .qmore-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0;}
+  .qmore-btn{border:2px solid rgba(210,220,240,.6);cursor:pointer;font:inherit;font-weight:800;font-size:.8em;padding:14px 8px;border-radius:14px;background:linear-gradient(160deg,#fff,#f3f6ff);color:#4a4a62;box-shadow:0 2px 8px rgba(150,160,200,.14);}
+  .qmore-btn:active{transform:scale(.96);}
+</style>
+<style id="desk-css">
+  @media(min-width:1024px){
+    body.desk .app{margin-right:420px;}
+    body.desk .drawer{left:auto;right:0;width:420px;min-width:420px;max-width:46vw;transform:none!important;border-radius:0;box-shadow:-14px 0 44px rgba(120,140,190,.24);z-index:40;}
+    body.desk #overlay{display:none!important;}
+    body.desk #menuBtn{display:none;}
+    body.desk .drawer-head h2{font-size:1em;}
+    body.desk.desk-hide .drawer{display:none!important;}
+    body.desk.desk-hide .app{margin-right:0!important;}
+    body.desk.desk-hide #menuBtn{display:grid!important;}
+    body.desk.focusmode .drawer{display:none!important;}
+    body.desk.focusmode .app{margin-right:0!important;}
+    body.desk.focusmode #menuBtn{display:grid!important;}
+  }
+</style>
+<style id="pretty-css">
+  #cuteConfirm{align-items:center;}
+  #cuteConfirm .sheet{max-width:380px;text-align:center;}
+  #cuteConfirm .row{margin:0;background:transparent;position:static;}
+  .lightbox{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;background:rgba(20,24,40,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:94%;max-height:86%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.55);}
+  .lb-x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);}
+  .lb-dl{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);border:none;background:linear-gradient(135deg,#c8b3f0,#7fd8e8);color:#fff;font:inherit;font-weight:800;padding:12px 22px;border-radius:14px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.32);}
+  img.msgimg,#isResult{cursor:zoom-in;}
+</style>
+<style id="fill-css">
+  .fill-btn{display:inline-flex;align-items:center;gap:4px;border:none;cursor:pointer;font:inherit;font-size:.68em;font-weight:800;padding:5px 9px;border-radius:9px;background:linear-gradient(135deg,#c8b3f0,#7fd8e8);color:#fff;box-shadow:0 2px 8px rgba(140,150,220,.32);margin-left:auto;}
+  .field .fill-btn{margin-top:2px;}
+  .field .lbl-row{display:flex;align-items:center;gap:8px;width:100%;}
+  .av-gallery{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(20,24,40,.6);padding:20px;}
+  .av-gallery.show{display:flex;}
+  .av-gallery .box{background:#fff;border-radius:18px;padding:16px;max-width:440px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+  .av-gallery .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:10px;}
+  .av-gallery .g button{border:2px solid #eef1fb;border-radius:12px;overflow:hidden;width:100%;aspect-ratio:1;cursor:pointer;background:#f6f7fb;display:grid;place-items:center;font-size:24px;padding:0;}
+  .av-gallery .g img{width:100%;height:100%;object-fit:cover;}
+</style>
+<style id="fizzlife-css">
+  #fizzglow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s ease;mix-blend-mode:screen;
+    background:
+      radial-gradient(40% 45% at 18% 22%, rgba(127,216,232,.6), transparent 70%),
+      radial-gradient(45% 45% at 82% 18%, rgba(255,182,213,.6), transparent 70%),
+      radial-gradient(55% 55% at 50% 92%, rgba(195,182,255,.6), transparent 70%);
+    background-size:180% 180%,180% 180%,180% 180%;
+    animation:fizzDrift 16s ease-in-out infinite alternate;}
+  @keyframes fizzDrift{0%{background-position:0% 30%,100% 20%,50% 100%;}100%{background-position:30% 0%,70% 40%,60% 70%;}}
+  body.fizzlook-subtle #fizzglow{opacity:.22;}
+  body.fizzlook-fizzy #fizzglow{opacity:.44;animation-duration:13s;}
+  body.fizzlook-max #fizzglow{opacity:.62;animation-duration:9s;}
+  body.fizzlook-off #fizzglow{opacity:0!important;animation:none;}
+  .bub::after{content:"";position:absolute;top:12%;left:16%;width:30%;height:30%;border-radius:50%;background:rgba(255,255,255,.95);filter:blur(1.5px);pointer-events:none;}
+  .topbar,.composer{backdrop-filter:blur(16px) saturate(1.55);-webkit-backdrop-filter:blur(16px) saturate(1.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 22px rgba(160,180,220,.18);}
+  .msg .bubble::before{content:"";position:absolute;left:0;right:0;top:0;height:40%;border-radius:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 72%);pointer-events:none;mix-blend-mode:screen;opacity:.85;}
+  body.fizzlook-subtle .msg .bubble::before{opacity:.4;}
+  body.fizzlook-off .msg .bubble::before{opacity:0;}
+  .btn-primary,.send-btn{position:relative;overflow:hidden;}
+  .btn-primary::after,.send-btn::after{content:"";position:absolute;top:-50%;left:-60%;width:35%;height:200%;transform:rotate(20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:fizzShimmer 3.6s ease-in-out infinite;}
+  @keyframes fizzShimmer{0%{left:-60%;}55%{left:130%;}100%{left:130%;}}
+  body.fizzlook-off .btn-primary::after,body.fizzlook-off .send-btn::after{display:none;}
+  #fizzburst{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;}
+  .fzpop{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(180,225,245,.72) 55%,rgba(255,190,220,.25) 72%);box-shadow:inset 0 0 6px rgba(255,255,255,.85);animation:fzPop 1s ease-out forwards;}
+  @keyframes fzPop{0%{transform:translateY(0) scale(.5);opacity:0;}18%{opacity:1;}100%{transform:translateY(-150px) translateX(var(--dx,0)) scale(1.15);opacity:0;}}
+</style>
+<style id="fizzlife2-css">
+  /* condensation droplets on glass bars — rendered BEHIND the text (children sit above) */
+  .topbar,.composer{position:relative;}
+  .topbar > *, .composer > *{position:relative; z-index:1;}
+  .topbar::before, .composer::before{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:
+      radial-gradient(circle at 12% 30%, rgba(255,255,255,.92) 0 1.6px, transparent 2.7px),
+      radial-gradient(circle at 34% 62%, rgba(208,236,252,.8) 0 2px, transparent 3.1px),
+      radial-gradient(circle at 58% 24%, rgba(255,255,255,.85) 0 1.4px, transparent 2.5px),
+      radial-gradient(circle at 76% 70%, rgba(208,236,252,.75) 0 2.2px, transparent 3.3px),
+      radial-gradient(circle at 90% 40%, rgba(255,255,255,.8) 0 1.5px, transparent 2.6px);
+    background-size: 120px 42px; background-repeat: repeat;
+    animation: condenseDrift 26s linear infinite;
+  }
+  .composer::before{animation-delay:-9s; background-size: 96px 40px;}
+  @keyframes condenseDrift{ from{background-position: 0 0;} to{background-position: 26px 42px;} }
+  /* carbonation fizz line along the very bottom edge */
+  #fizzline{position:fixed;left:0;right:0;bottom:0;height:14px;z-index:45;pointer-events:none;overflow:hidden;
+    background:linear-gradient(0deg, rgba(127,216,232,.26), rgba(195,182,255,.10) 55%, transparent);}
+  #fizzline .fb{position:absolute;bottom:-6px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.98), rgba(175,226,246,.6) 58%, transparent 76%);
+    box-shadow:inset 0 0 4px rgba(255,255,255,.85); animation:fizzRise var(--t,2.4s) linear infinite;}
+  @keyframes fizzRise{0%{transform:translateY(7px) scale(.55);opacity:0;}22%{opacity:1;}78%{opacity:.9;}100%{transform:translateY(-17px) scale(1);opacity:0;}}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -649,9 +778,18 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v97</span>
+    <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
+    <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
+    <span class="ver" id="verTag">v108</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
+  <div class="quickbar" id="quickbar">
+    <button class="qbtn" id="qFind" title="Find in this chat">🔍 Find</button>
+    <button class="qbtn" id="qImage" title="Image Studio">🖼️ Image</button>
+    <button class="qbtn" id="qSurprise" title="Add a random twist to your message">🎲 Surprise</button>
+    <button class="qbtn" id="qAmbient" title="Ambient background sound on/off">🔈 Sound</button>
+    <button class="qbtn accent" id="qMore" title="More quick actions">⋯ More</button>
+  </div>
 
   <div class="cover" id="coverCard" style="display:none;">
     <div class="cover-main" id="coverMain">
@@ -831,7 +969,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">97</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">108</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1044,7 +1182,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">97</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">108</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1106,6 +1244,7 @@
     <label class="cz-chk"><input type="checkbox" id="bzFizzRainbow"> 🌈 Rainbow pastel bubbles</label>
     <div class="cz-sec">🎨 Fizz presets</div>
     <div class="pg-grid" id="mkFizzPresets"></div>
+    <div class="cz-row"><label>Soda fizz glow</label><select id="czFizzLook"><option value="off">Off</option><option value="subtle">Subtle</option><option value="fizzy">Fizzy</option><option value="max">Extra fizzy</option></select></div>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
@@ -1137,6 +1276,39 @@
     <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="custClose" style="flex:1;">Close</button></div>
   </div>
 </div>
+<div class="modal" id="quickMore">
+  <div class="sheet" style="max-width:430px;">
+    <h3>⋯ Quick actions</h3>
+    <div class="qmore-grid">
+      <button class="qmore-btn" data-qa="image">🖼️ Image Studio</button>
+      <button class="qmore-btn" data-qa="customize">🎛️ Customize</button>
+      <button class="qmore-btn" data-qa="colors">🎨 Colors</button>
+      <button class="qmore-btn" data-qa="themes">✨ Themes</button>
+      <button class="qmore-btn" data-qa="tools">🧰 Tools</button>
+      <button class="qmore-btn" data-qa="settings">⚙️ Settings</button>
+      <button class="qmore-btn" data-qa="allchats">🔎 All chats</button>
+      <button class="qmore-btn" data-qa="bookmarks">🔖 Bookmarks</button>
+      <button class="qmore-btn" data-qa="duplicate">⧉ Duplicate chat</button>
+      <button class="qmore-btn" data-qa="restart">⟲ Restart chat</button>
+    </div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="qMoreClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="gsearchModal">
+  <div class="sheet" style="max-width:520px;"><h3>🔎 Search all chats</h3>
+    <input class="txt" id="gsearchInput" placeholder="Search every chat…" style="width:100%;margin-bottom:8px;">
+    <div id="gsearchResults" style="max-height:56vh;overflow:auto;"></div>
+    <div class="row" style="margin-top:10px;"><button class="btn-ghost" id="gsearchClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="cuteConfirm">
+  <div class="sheet">
+    <div style="font-size:2em;margin-bottom:6px;">🤔</div>
+    <div id="cuteConfirmMsg" style="font-weight:700;margin-bottom:16px;font-size:.95em;line-height:1.4;"></div>
+    <div class="row"><button class="btn-ghost" id="cuteNo" style="flex:1;">Cancel</button><button class="btn-primary" id="cuteYes" style="flex:1;">Yes, do it</button></div>
+  </div>
+</div>
+<div id="lightbox" class="lightbox"><button class="lb-x" id="lightboxClose">✕</button><img id="lightboxImg" alt=""><button class="lb-dl" id="lightboxDl">⬇ Save</button></div>
 <div class="modal" id="customModal">
   <div class="sheet">
     <h3>🎛️ Customization Studio</h3>
@@ -1338,7 +1510,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="97"; /* Build 97: cleaner Studio — Cast/NPCs/You merged into one Characters tab (segmented), removed the big home-card grid + big tool cards (now compact), 7 clean pills, Studio opens straight to Chats. B96: persistent nav pills. B95: text+fizz preset previews. B94: preset galleries + Avatars tab. B93: bg from gallery. B92: Customize hub. B91: 30 palettes. B90: fizz. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
+  const BUILD="108"; /* Build 108: condensation droplets on .topbar/.composer glass bars (pseudo ::before, behind text via z-index) creeping downward + carbonation fizz line at very bottom edge (#fizzline, 16 bubbles rising). Both keep text readable (droplets behind, fizz confined to bottom 14px edge). B107 Soda Fizz polish. B106 avatar picker+fill. B105 duplicate/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -2553,7 +2725,7 @@
       const ds=document.createElement("div"); ds.className="ds"; ds.textContent=(isAntag(c)?"⚠ ":"")+(c.note?String(c.note).replace(/^Role:\s*/i,"")+" · ":"")+(c.personality||"character");
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editCast(i);
-      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete "+c.name+"?")){ th.cast.splice(i,1); save(); renderCast(); renderChat(); } };
+      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ cxConfirm("Delete "+c.name+"?", function(){ th.cast.splice(i,1); save(); renderCast(); renderChat(); }); };
       const mv=document.createElement("button"); mv.className="mini"; mv.textContent="⇄"; mv.title="Move to NPCs (secondary)"; mv.onclick=()=>moveCharToNpc(i);
       card.appendChild(info); card.appendChild(mv); card.appendChild(e); card.appendChild(d);
       info.onclick=()=>editCast(i);
@@ -2572,7 +2744,7 @@
       const ds=document.createElement("div"); ds.className="ds"; ds.textContent=(n.aliases?n.aliases+" · ":"")+(n.personality||"NPC");
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editNpc(i);
-      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete "+n.name+"?")){ th.npcs.splice(i,1); save(); renderNpc(); } };
+      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ cxConfirm("Delete "+n.name+"?", function(){ th.npcs.splice(i,1); save(); renderNpc(); }); };
       const mv=document.createElement("button"); mv.className="mini"; mv.textContent="⇄"; mv.title="Move to Cast (main)"; mv.onclick=()=>moveNpcToCast(i);
       card.appendChild(info); card.appendChild(e); card.appendChild(d); card.appendChild(mv); info.onclick=()=>editNpc(i); box.appendChild(card);
     });
@@ -2648,7 +2820,7 @@
       const ds=document.createElement("div"); ds.className="ds"; ds.textContent=(l.category?"🏷 "+l.category+" · ":"")+((l.text||"").slice(0,44)||l.keywords||"lore");
       info.appendChild(nm); info.appendChild(ds);
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editLore(i);
-      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if(confirm("Delete this lore entry?")){ th.lore.splice(i,1); save(); renderLore(); } };
+      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ cxConfirm("Delete this lore entry?", function(){ th.lore.splice(i,1); save(); renderLore(); }); };
       card.appendChild(av); card.appendChild(info); card.appendChild(e); card.appendChild(d); info.onclick=()=>editLore(i); box.appendChild(card);
     });
   }
@@ -2664,7 +2836,7 @@
       info.appendChild(nm); info.appendChild(ds);
       const use=document.createElement("button"); use.className="mini"; use.textContent="✓"; use.onclick=()=>{ th.activeUserId=u.id; save(); renderYou(); renderChat(); toast("Now playing as "+(u.chatName||u.label)); };
       const e=document.createElement("button"); e.className="mini"; e.textContent="✎"; e.onclick=()=>editUser(i);
-      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if((th.userProfiles||[]).length<=1){toast("Keep at least one.");return;} if(confirm("Delete this profile?")){ th.userProfiles.splice(i,1); if(th.activeUserId===u.id) th.activeUserId=th.userProfiles[0].id; save(); renderYou(); renderChat(); } };
+      const d=document.createElement("button"); d.className="mini"; d.textContent="🗑"; d.onclick=()=>{ if((th.userProfiles||[]).length<=1){toast("Keep at least one.");return;} cxConfirm("Delete this profile?", function(){ th.userProfiles.splice(i,1); if(th.activeUserId===u.id) th.activeUserId=th.userProfiles[0].id; save(); renderYou(); renderChat(); }); };
       card.appendChild(info); card.appendChild(use); card.appendChild(e); card.appendChild(d); info.onclick=()=>editUser(i); box.appendChild(card);
     });
   }
@@ -2697,7 +2869,7 @@
         upBtn.onclick=()=>fileInp.click();
         fileInp.onchange=()=>{ const file=fileInp.files[0]; if(!file) return; const fr=new FileReader();
           fr.onload=()=>{ const img=new Image();
-            img.onload=()=>{ try{ const max=256; let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height; const sc=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*sc)); h=Math.max(1,Math.round(h*sc)); const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const cx=cv.getContext("2d"); cx.drawImage(img,0,0,w,h); inp.value=cv.toDataURL("image/jpeg",0.82); }catch(e){ inp.value=fr.result; } emojiInp.value=""; render(); };
+            img.onload=()=>{ try{ const _iw=img.naturalWidth||img.width,_ih=img.naturalHeight||img.height,_sq=Math.min(_iw,_ih),_sx=(_iw-_sq)/2,_sy=(_ih-_sq)/2; const cv=document.createElement("canvas"); cv.width=256; cv.height=256; const cx=cv.getContext("2d"); cx.drawImage(img,_sx,_sy,_sq,_sq,0,0,256,256); inp.value=cv.toDataURL("image/jpeg",0.82); }catch(e){ inp.value=fr.result; } emojiInp.value=""; render(); };
             img.onerror=()=>{ inp.value=fr.result; emojiInp.value=""; render(); };
             img.src=fr.result; };
           fr.readAsDataURL(file); };
@@ -3460,7 +3632,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     w("gallerySel","onchange",e=>{ state.ui.gallery=!!e.target.checked; save(); try{renderCast();renderNpc();}catch(e){} });
     w("bigAiry","onclick",()=>{ state.ui.scale=1.12; state.ui.reading=state.ui.reading||{}; state.ui.reading.line=1.95; state.ui.clean=true; state.ui.calm=true; state.ui.slim=true; state.ui.onestop=true; state.ui.peopletap=true; state.ui.groupsame=true; state.ui.twotone=true; state.ui.widthcap=true; state.ui.gallery=true; state.ui.showCover=false; save(); applyLook(); try{ renderChat(); renderCast(); renderNpc(); }catch(e){} try{toast("All clean & bubbly ✨");}catch(e){} });
   })();
-  $("#clearChatBtn").onclick=()=>{ const th=cur(); if(th&&confirm("Clear all messages in this chat?")){ th.messages=[]; save(); renderChat(); toast("Cleared 🧹"); } };
+  $("#clearChatBtn").onclick=()=>{ const th=cur(); if(th) cxConfirm("Clear all messages in this chat?", function(){ th.messages=[]; save(); renderChat(); toast("Cleared 🧹"); }); };
 
   function providerModelDefault(p){ return p==="deepseek"?"deepseek-chat":(p==="custom"?"your-model-name":"gpt-4o-mini"); }
   function syncSettingsFields(){
@@ -4189,9 +4361,20 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 97: version / what's-new ===== */
+/* ===== Build 108: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:108,t:"\uD83D\uDCA7 Condensation droplets creeping down the glass bars + a carbonation fizz line along the bottom edge \u2014 all kept behind/clear of text so it stays readable"},
+      {b:107,t:"\uD83E\uDDCA Soda Fizz polish \u2014 animated fizzy glow, glossy glass bars, shiny bubbles, button shimmer and a fizz pop when you send (tune it: Off/Subtle/Fizzy/Extra in Bubble Studio)"},
+      {b:106,t:"\u2728 Editor upgrades \u2014 a \uD83D\uDDBC\uFE0F Gallery to reuse avatars (with square crop on upload), and a \u2728 Fill button on text fields that drafts long descriptions from a few words"},
+      {b:105,t:"\u29C9 Duplicate a chat (make a copy to explore another path) + \u27F2 Restart a chat \u2014 both in the \u22EF More menu"},
+      {b:104,t:"\uD83D\uDCDD Cute confirm pop-ups + tap-to-zoom images \u2014 no more ugly browser dialogs for deletes, and tapping any picture opens it full-screen (with Save)"},
+      {b:103,t:"\uD83D\uDD0A Ambient background sound \u2014 a \u2018Sound\u2019 button in the quick bar plays soft procedural rain/wind (no downloads), and typing dots show while the AI thinks"},
+      {b:102,t:"\uD83D\uDD0E Search ALL chats at once \u2014 tap a result to jump straight to that message; plus bookmarks & all-chats search added to the \u22EF More menu"},
+      {b:101,t:"\uD83D\uDDA5\uFE0F Desktop layout \u2014 on wide screens your Studio/editor docks as a permanent column beside the chat so you can edit while you read (close = collapse, \u26F6 focus = full-width chat)"},
+      {b:100,t:"⚡ Quick-action bar under the header — Find in chat, Image Studio, 🎲 a Surprise twist button, and ⋯ More (jump to Customize/Colors/Themes/Tools/Settings)"},
+      {b:99,t:"\u270F\uFE0F Rename chat + \u26F6 Focus mode in the top bar \u2014 rename from the header, and focus mode hides extras & widens the chat"},
+      {b:98,t:"\uD83D\uDCDD Bigger, roomier editor \u2014 editing a character, NPC or lore entry now opens a large panel (two columns on wide screens) so it\u2019s easy to read and edit"},
       {b:97,t:"\uD83E\uDDF9 Cleaner Studio \u2014 Cast, NPCs & You are now one \u2018Characters\u2019 tab, the big button-grid home is gone, and your Studio opens straight to Chats"},
       {b:96,t:"\uD83E\uDDED Fast navigation \u2014 a sticky bar at the top of your Studio to jump straight between Home / Chats / Cast / NPCs / Lore / World / You / Look / Tools / Settings (no more going back each time)"},
       {b:95,t:"\uD83D\uDD24 Every category now has picture presets \u2014 added 12 text/font styles (live \u2018Aa\u2019 previews) and 10 background-fizz styles"},
@@ -4593,6 +4776,355 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
       var seg=b.getAttribute("data-seg");
       try{ showCharSeg(seg); }catch(err){}
     });
+  })();
+
+  /* ===== Build 99: top-bar rename + focus mode ===== */
+  (function(){
+    var rb=document.getElementById("renameBtn");
+    if(rb) rb.onclick=function(){
+      var th; try{ th=cur(); }catch(e){ th=null; }
+      if(!th){ try{ toast("Open a chat first"); }catch(e){} return; }
+      var nn=prompt("Rename this chat:", th.title||"Untitled");
+      if(nn==null) return; var t=String(nn).trim(); if(!t) return;
+      th.title=t; th.updatedAt=Date.now();
+      try{ save(); }catch(e){} try{ renderChat(); }catch(e){} try{ renderChatList(); }catch(e){} try{ toast("Renamed \u270F\uFE0F"); }catch(e){}
+    };
+    var fb=document.getElementById("focusBtn");
+    function applyFocus(on){ document.body.classList.toggle("focusmode",on); if(fb) fb.classList.toggle("on",on); try{ localStorage.setItem("sodapop.focus", on?"1":"0"); }catch(e){} }
+    if(fb) fb.onclick=function(){ applyFocus(!document.body.classList.contains("focusmode")); };
+    try{ if(localStorage.getItem("sodapop.focus")==="1") applyFocus(true); }catch(e){}
+  })();
+
+  /* ===== Build 100: quick-action bar ===== */
+  (function(){
+    var twists=[
+      "A sudden storm rolls in and the lights flicker out.",
+      "Someone knocks at the door — hard, three times.",
+      "A phone buzzes with a message from an unknown number.",
+      "The scent in the room shifts, sharp and familiar.",
+      "A crash from the next room breaks the moment.",
+      "Rain starts, drumming hard against the window.",
+      "A notification flashes: a name you didn't expect.",
+      "The power cuts out, leaving only moonlight.",
+      "A stranger is watching from across the street.",
+      "A dropped glass shatters between you."
+    ];
+    function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+    var qf=document.getElementById("qFind");
+    if(qf) qf.onclick=function(){ try{ if(typeof openSearch==="function"){ openSearch(); } else { toast("Search not available"); } }catch(e){} };
+    var qi=document.getElementById("qImage");
+    if(qi) qi.onclick=function(){ try{ var b=document.getElementById("imgStudioBtn2"); if(b){ b.click(); } else { toast("Open Studio → Tools → Image Studio"); } }catch(e){} };
+    var qs=document.getElementById("qSurprise");
+    if(qs) qs.onclick=function(){ try{ var inp=document.getElementById("input"); var t=pick(twists); if(inp){ inp.value=(inp.value?inp.value+" ":"")+t; inp.focus(); } try{ toast("Twist added 🎲"); }catch(e){} }catch(e){} };
+    var qm=document.getElementById("qMore");
+    function closeMore(){ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }
+    if(qm) qm.onclick=function(){ var m=document.getElementById("quickMore"); if(m) m.classList.add("show"); };
+    var qmc=document.getElementById("qMoreClose"); if(qmc) qmc.onclick=closeMore;
+    var qmm=document.getElementById("quickMore"); if(qmm) qmm.addEventListener("click",function(e){ if(e.target===qmm) closeMore(); });
+    var mg=document.querySelector("#quickMore");
+    if(mg) mg.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest("[data-qa]"):null; if(!b) return;
+      var a=b.getAttribute("data-qa"); closeMore();
+      try{
+        if(a==="image"){ var bi=document.getElementById("imgStudioBtn2"); if(bi) bi.click(); }
+        else if(a==="customize"){ if(typeof openCustHub==="function") openCustHub("general"); }
+        else if(a==="colors"){ if(typeof openCustHub==="function") openCustHub("colors"); }
+        else if(a==="themes"){ if(typeof openCustHub==="function") openCustHub("themes"); }
+        else if(a==="tools"){ if(typeof switchTab==="function") switchTab("tools"); if(typeof openDrawer==="function") openDrawer(); }
+        else if(a==="settings"){ if(typeof switchTab==="function") switchTab("settings"); if(typeof openDrawer==="function") openDrawer(); }
+      }catch(err){}
+    });
+  })();
+
+  /* ===== Build 101: desktop docked Studio (editor beside chat) ===== */
+  (function(){
+    function wide(){ return window.innerWidth>=1024; }
+    function activeNav(){ var t=document.querySelector(".navpill.active"); return t?t.getAttribute("data-nav"):"chats"; }
+    function applyDesk(){
+      var b=document.body; var was=b.classList.contains("desk"); var now=wide();
+      b.classList.toggle("desk", now);
+      if(!now){ b.classList.remove("desk-hide"); return; }
+      if(!was){ try{ switchTab(activeNav()||"chats"); }catch(e){} }
+    }
+    applyDesk();
+    try{ window.addEventListener("resize", applyDesk); }catch(e){}
+    var mb=document.getElementById("menuBtn");
+    if(mb) mb.onclick=function(){
+      if(document.body.classList.contains("desk")){ document.body.classList.remove("desk-hide"); try{ switchTab(activeNav()||"chats"); }catch(e){} }
+      else { try{ renderChatList(); }catch(e){} try{ openDrawer(); }catch(e){} }
+    };
+    var cd=document.getElementById("closeDrawer");
+    if(cd) cd.onclick=function(){
+      if(document.body.classList.contains("desk")){ document.body.classList.add("desk-hide"); }
+      else { try{ closeDrawer(); }catch(e){} }
+    };
+  })();
+
+  /* ===== Build 102: search all chats + bookmarks jump ===== */
+  function openThreadById(id){
+    try{ var th=state.threads.find(function(t){return t.id===id;}); if(!th) return; state.activeId=id; save(); renderChat(); renderChatList(); try{ renderWhoRow(); }catch(e){} }catch(e){}
+  }
+  function openGlobalSearch(){
+    var i=document.getElementById("gsearchInput"); if(i){ i.value=""; }
+    renderGlobalResults(""); var m=document.getElementById("gsearchModal"); if(m) m.classList.add("show"); if(i) setTimeout(function(){ i.focus(); },60);
+  }
+  function renderGlobalResults(q){
+    var box=document.getElementById("gsearchResults"); if(!box) return; box.innerHTML="";
+    var ql=String(q||"").toLowerCase().trim();
+    if(!ql){ box.innerHTML='<div class="hint" style="padding:8px;">Type to search across every chat\u2026</div>'; return; }
+    var total=0;
+    (state.threads||[]).forEach(function(t){
+      var hits=[]; (t.messages||[]).forEach(function(m){ if(m.warn) return; var txt=String(m.text||""); if(txt && txt.toLowerCase().indexOf(ql)>=0) hits.push(m); });
+      if(!hits.length) return;
+      var head=document.createElement("div"); head.className="form-sec"; head.textContent=(t.title||"Untitled")+"  ("+hits.length+")"; box.appendChild(head);
+      hits.slice(0,40).forEach(function(m){
+        total++;
+        var who=(m.role==="user")?(((t.userProfiles||[]).filter(function(u){return u.id===t.activeUserId;})[0]||{}).chatName||"Me"):(m.speaker||"Narrator");
+        var txt=String(m.text||""); var k=Math.max(0,txt.toLowerCase().indexOf(ql)-24); var snip=(k>0?"\u2026":"")+txt.slice(k,k+Math.max(60,ql.length+50))+"\u2026";
+        var row=document.createElement("div"); row.className="search-row"; row.style.cssText="cursor:pointer;";
+        row.innerHTML="<b>"+esc(who)+"</b><br>"+esc(snip);
+        row.onclick=function(){ var mm=document.getElementById("gsearchModal"); if(mm) mm.classList.remove("show"); openThreadById(t.id); setTimeout(function(){ try{ jumpToMsg(m); }catch(e){} },90); };
+        box.appendChild(row);
+      });
+    });
+    if(!total){ box.innerHTML='<div class="hint" style="padding:8px;">No matches in any chat.</div>'; }
+  }
+  (function(){
+    var inp=document.getElementById("gsearchInput"); if(inp) inp.oninput=function(){ renderGlobalResults(inp.value); };
+    var cl=document.getElementById("gsearchClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("gsearchModal"); if(m) m.classList.remove("show"); };
+    var gm=document.getElementById("gsearchModal"); if(gm) gm.addEventListener("click",function(e){ if(e.target===gm) gm.classList.remove("show"); });
+    var ac=document.querySelector('[data-qa="allchats"]'); if(ac) ac.onclick=function(){ try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(e){} openGlobalSearch(); };
+    var bk=document.querySelector('[data-qa="bookmarks"]'); if(bk) bk.onclick=function(){ try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(e){} try{ openBookmarks(); }catch(e){ try{ toast("Open a chat first"); }catch(_){} } };
+  })();
+
+  /* ===== Build 103: ambient background sound ===== */
+  (function(){
+    var ambOn=false;
+    function ac(){ try{ var a=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); if(a.state==="suspended"){ a.resume(); } return a; }catch(e){ return null; } }
+    function makeAmbient(){
+      var a=ac(); if(!a) return null;
+      var buf=a.createBuffer(1, Math.floor(a.sampleRate*2), a.sampleRate); var d=buf.getChannelData(0);
+      var last=0;
+      for(var i=0;i<d.length;i++){ var white=Math.random()*2-1; last=(last+0.02*white)/1.02; d[i]=last*3.2; } /* brown-ish noise = soft rain/wind */
+      var src=a.createBufferSource(); src.buffer=buf; src.loop=true;
+      var f1=a.createBiquadFilter(); f1.type="lowpass"; f1.frequency.value=900; f1.Q.value=0.5;
+      var f2=a.createBiquadFilter(); f2.type="lowpass"; f2.frequency.value=1600;
+      var g=a.createGain(); g.gain.value=0.0001;
+      // gentle swell (waves)
+      var lfo=a.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.12;
+      var lfoG=a.createGain(); lfoG.gain.value=0.015;
+      lfo.connect(lfoG); lfoG.connect(g.gain);
+      src.connect(f1); f1.connect(f2); f2.connect(g); g.connect(a.destination);
+      src.start(); lfo.start();
+      g.gain.setValueAtTime(0.0001, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.06, a.currentTime+1.8);
+      return {src:src, lfo:lfo, gain:g, ac:a};
+    }
+    function stopAmbient(){ var x=window._amb; if(!x) return; try{ x.gain.gain.cancelScheduledValues(x.ac.currentTime); x.gain.gain.setValueAtTime(0.0001, x.ac.currentTime+0.5); x.gain.gain.exponentialRampToValueAtTime(0.0001, x.ac.currentTime+0.6); x.src.stop(x.ac.currentTime+0.7); x.lfo.stop(x.ac.currentTime+0.7); }catch(e){} window._amb=null; }
+    function refresh(){ var b=document.getElementById("qAmbient"); if(!b) return; b.classList.toggle("accent", ambOn); b.innerHTML=ambOn?"\uD83D\uDD0A Sound on":"\uD83D\uDD08 Sound"; b.title=ambOn?"Ambient sound is ON \u2014 tap to stop":"Play soft ambient background sound"; }
+    function setAmbient(on){ ambOn=!!on; try{ state.ui.ambient=ambOn; save(); }catch(e){} if(ambOn){ try{ if(!window._amb) window._amb=makeAmbient(); }catch(e){} } else { stopAmbient(); } refresh(); }
+    var b=document.getElementById("qAmbient"); if(b) b.onclick=function(){ setAmbient(!ambOn); };
+    ambOn=!!(state.ui&&state.ui.ambient); refresh();
+    if(ambOn){ try{ var once=function(){ try{ if(ambOn && !window._amb) window._amb=makeAmbient(); }catch(e){} document.removeEventListener("pointerdown",once); }; document.addEventListener("pointerdown", once); }catch(e){} }
+  })();
+
+  /* ===== Build 104: cute confirm + image lightbox ===== */
+  function cxConfirm(msg, onOk){
+    var m=document.getElementById("cuteConfirm");
+    if(!m){ try{ if(window.confirm(msg) && onOk){ onOk(); } }catch(e){} return; }
+    var t=document.getElementById("cuteConfirmMsg"); if(t) t.textContent=String(msg==null?"":msg);
+    var ok=document.getElementById("cuteYes"), no=document.getElementById("cuteNo");
+    function cleanup(){ m.classList.remove("show"); if(ok) ok.onclick=null; if(no) no.onclick=null; m._esc=null; }
+    if(ok) ok.onclick=function(){ cleanup(); if(onOk) onOk(); };
+    if(no) no.onclick=function(){ cleanup(); };
+    m._esc=function(){ cleanup(); };
+    m.classList.add("show");
+  }
+  (function(){
+    var lb=document.getElementById("lightbox");
+    function openLB(src){ var im=document.getElementById("lightboxImg"); if(!im) return; im.src=src; if(lb) lb.classList.add("show"); }
+    function closeLB(){ if(lb) lb.classList.remove("show"); }
+    document.addEventListener("click", function(e){
+      var t=e.target; if(!t||t.tagName!=="IMG") return;
+      if(t.classList && t.classList.contains("msgimg")){ openLB(t.src); }
+      else if(t.id==="isResult" && t.style.display!=="none"){ openLB(t.src); }
+      else if(t.classList && t.classList.contains("msgimg")){ openLB(t.src); }
+    });
+    var lx=document.getElementById("lightboxClose"); if(lx) lx.onclick=closeLB;
+    if(lb) lb.addEventListener("click", function(e){ if(e.target===lb) closeLB(); });
+    var dl=document.getElementById("lightboxDl");
+    if(dl) dl.onclick=function(){ var im=document.getElementById("lightboxImg"); if(!im||!im.src) return;
+      try{ fetch(im.src,{mode:"cors"}).then(function(r){ if(!r.ok) throw new Error("x"); return r.blob(); }).then(function(b){ var u=URL.createObjectURL(b); var a=document.createElement("a"); a.href=u; a.download="sodapop-image-"+Date.now()+".jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} },4000); }).catch(function(){ window.open(im.src,"_blank"); }); }
+      catch(e){ try{ window.open(im.src,"_blank"); }catch(_){} } };
+    var cc=document.getElementById("cuteConfirm");
+    if(cc) cc.addEventListener("click", function(e){ if(e.target===cc){ if(cc._esc) cc._esc(); } });
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape"||e.keyCode===27){ closeLB(); if(cc&&cc.classList.contains("show")&&cc._esc) cc._esc(); } });
+  })();
+
+  /* ===== Build 105: duplicate + restart chat ===== */
+  function duplicateChat(){
+    var th; try{ th=cur(); }catch(e){ th=null; }
+    if(!th){ try{ toast("Open a chat first"); }catch(e){} return; }
+    var nt; try{ nt=JSON.parse(JSON.stringify(th)); }catch(e){ try{ toast("Couldn't copy this chat"); }catch(_){} return; }
+    nt.id=uid("t"); nt.title=(th.title||"Untitled")+" (copy)"; nt.createdAt=Date.now(); nt.updatedAt=Date.now();
+    try{ state.threads.unshift(normThread(nt)); }catch(e){ if(!Array.isArray(state.threads)) state.threads=[]; state.threads.unshift(nt); }
+    state.activeId=nt.id;
+    try{ save(); }catch(e){}
+    try{ renderChat(); }catch(e){}
+    try{ renderChatList(); }catch(e){}
+    try{ renderWhoRow(); }catch(e){}
+    try{ toast("Chat duplicated \u29C9"); }catch(e){}
+  }
+  (function(){
+    document.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest("[data-qa]"):null; if(!b) return;
+      var a=b.getAttribute("data-qa"); if(a!=="duplicate" && a!=="restart") return;
+      try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(x){}
+      if(a==="duplicate"){ duplicateChat(); }
+      else if(a==="restart"){ try{ openRestart(); }catch(x){ try{ toast("Open a chat first"); }catch(_){} } }
+    });
+  })();
+
+  /* ===== Build 106: per-field Fill helper + avatar gallery ===== */
+  (function(){
+    var doneFill=new WeakSet(), doneGal=new WeakSet();
+    function addFillButtons(){
+      var box=document.getElementById("formFields"); if(!box) return;
+      box.querySelectorAll("textarea").forEach(function(ta){
+        if(doneFill.has(ta)) return; doneFill.add(ta);
+        var field=ta.closest(".field"); if(!field) return;
+        var lbl=field.querySelector("label"); var labelTxt=lbl?lbl.textContent:"";
+        var btn=document.createElement("button"); btn.type="button"; btn.className="fill-btn"; btn.textContent="✨ Fill"; btn.title="Draft this field with AI";
+        if(lbl){ var lr=document.createElement("div"); lr.className="lbl-row"; try{ lbl.parentNode.insertBefore(lr, lbl); }catch(e){} lr.appendChild(lbl); lr.appendChild(btn); }
+        else { try{ field.insertBefore(btn, field.firstChild); }catch(e){} }
+        btn.onclick=async function(){
+          var seed=String(ta.value||"").trim();
+          if(!seed){ seed=prompt("A few words to expand into “"+labelTxt+"”:")||""; seed=String(seed).trim(); }
+          if(!seed){ return; }
+          if(!state.ui.key || state.ui.provider==="demo"){ try{ toast("Add your API key in ⚙️ Settings to use the Fill helper"); }catch(e){} return; }
+          var nm=""; try{ var t=document.getElementById("formTitle"); nm=(t?t.textContent:"")||""; }catch(e){}
+          var orig=btn.textContent; btn.disabled=true; btn.textContent="⏳…";
+          try{
+            var sys="You are a creative writing assistant helping author a character/profile field. Write vivid, specific, concise prose (2–3 sentences) for the requested field. Third person. No quotes, no labels, no preamble — output ONLY the field text.";
+            var usr="Field: “"+labelTxt+"”"+(nm?(" for: "+nm):"")+".\nSeed notes: "+seed+"\nExpand into a polished 2–3 sentence description.";
+            var out=await apiChat([{role:"system",content:sys},{role:"user",content:usr}],0.8);
+            if(out){ ta.value=out; try{ ta.dispatchEvent(new Event("input",{bubbles:true})); }catch(e){} try{ toast("Filled ✨"); }catch(e){} }
+          }catch(e){ try{ toast("Fill failed: "+(e&&e.message?e.message:"no API key?")); }catch(x){} }
+          btn.disabled=false; btn.textContent=orig;
+        };
+      });
+    }
+    function addGalleryButtons(){
+      var box=document.getElementById("formFields"); if(!box) return;
+      box.querySelectorAll(".av-edit").forEach(function(av){
+        if(doneGal.has(av)) return; doneGal.add(av);
+        var btns=av.querySelector(".av-btns"); if(!btns) return;
+        var gb=document.createElement("button"); gb.type="button"; gb.className="avbtn"; gb.textContent="🖼️ Gallery";
+        gb.onclick=function(){ openAvatarGallery(av); };
+        btns.appendChild(gb);
+      });
+    }
+    function existingAvatars(){
+      var out=[]; var th; try{ th=cur(); }catch(e){ th=null; }
+      if(!th) return out;
+      function push(v){ if(v&&v.avatar) out.push(v.avatar); }
+      (th.cast||[]).forEach(push); (th.npcs||[]).forEach(push); (th.userProfiles||[]).forEach(push);
+      // de-dupe
+      var seen={}, res=[]; out.forEach(function(a){ if(!seen[a]){ seen[a]=1; res.push(a); } });
+      return res;
+    }
+    function ensureGalleryEl(){
+      var el=document.getElementById("avGallery");
+      if(el) return el;
+      el=document.createElement("div"); el.id="avGallery"; el.className="av-gallery";
+      el.innerHTML='<div class="box"><div style="display:flex;align-items:center;gap:8px;"><b style="flex:1;">\uD83D\uDDBC\uFE0F Pick an avatar</b><button class="btn-ghost" id="avGalleryX" style="padding:4px 9px;">\u2715</button></div><div class="g" id="avGalleryGrid"></div><div class="hint" style="margin-top:8px;">Avatars already used in this story \u2014 tap one to reuse.</div></div>';
+      document.body.appendChild(el);
+      el.addEventListener("click", function(e){ if(e.target===el){ el.classList.remove("show"); } });
+      var x=el.querySelector("#avGalleryX"); if(x) x.onclick=function(){ el.classList.remove("show"); };
+      return el;
+    }
+    var _avTarget=null;
+    function openAvatarGallery(avEdit){
+      _avTarget=avEdit;
+      var el=ensureGalleryEl(); var grid=el.querySelector("#avGalleryGrid"); grid.innerHTML="";
+      var list=existingAvatars();
+      if(!list.length){ grid.innerHTML='<div class="hint">No avatars in this story yet — upload one below.</div>'; }
+      list.forEach(function(src){
+        var b=document.createElement("button"); b.type="button";
+        if(/^(https?:|data:)/i.test(src)){ var im=document.createElement("img"); im.src=src; b.appendChild(im); }
+        else { b.textContent=src; }
+        b.onclick=function(){ applyAvatarPick(src); el.classList.remove("show"); };
+        grid.appendChild(b);
+      });
+      el.classList.add("show");
+    }
+    function applyAvatarPick(src){
+      if(!_avTarget) return;
+      var inp=_avTarget.querySelector('input[data-type="avatar"]');
+      var prev=_avTarget.querySelector(".av-prev");
+      var emoji=_avTarget.querySelector(".av-emoji");
+      if(inp){ inp.value=src; }
+      if(emoji){ emoji.value = /^(https?:|data:)/i.test(src) ? "" : src; }
+      if(prev){ prev.innerHTML = /^(https?:|data:)/i.test(src) ? '<img src="'+esc(src)+'">' : '<span>'+esc(src||"🙂")+'</span>'; }
+      try{ toast("Avatar set 🖼️"); }catch(e){}
+    }
+    function scan(){ try{ addFillButtons(); addGalleryButtons(); }catch(e){} }
+    try{
+      var ff=document.getElementById("formFields");
+      if(ff){ var mo=new MutationObserver(function(){ setTimeout(scan,0); }); mo.observe(ff,{childList:true}); }
+    }catch(e){}
+    document.addEventListener("click", function(){ setTimeout(scan,60); });
+    try{ scan(); }catch(e){}
+  })();
+
+  /* ===== Build 107: Soda Fizz polish ===== */
+  function applyFizzLook(){
+    try{
+      if(!document.getElementById("fizzglow")){ var g=document.createElement("div"); g.id="fizzglow"; document.body.appendChild(g); }
+      if(!document.getElementById("fizzburst")){ var b=document.createElement("div"); b.id="fizzburst"; document.body.appendChild(b); }
+    }catch(e){}
+    var look=(state.ui&&state.ui.fizzLook)||"fizzy";
+    try{
+      document.body.classList.remove("fizzlook-off","fizzlook-subtle","fizzlook-fizzy","fizzlook-max");
+      document.body.classList.add("fizzlook-"+look);
+    }catch(e){}
+    var sel=document.getElementById("czFizzLook"); if(sel) sel.value=look;
+  }
+  function fizzBurst(x,y){
+    try{
+      var layer=document.getElementById("fizzburst"); if(!layer){ applyFizzLook(); layer=document.getElementById("fizzburst"); }
+      if(!layer) return;
+      if(x==null) x=window.innerWidth/2; if(y==null) y=window.innerHeight-90;
+      for(var i=0;i<14;i++){ var d=document.createElement("div"); d.className="fzpop";
+        var s=6+Math.random()*14; d.style.width=s+"px"; d.style.height=s+"px";
+        d.style.left=(x+(Math.random()*150-75))+"px"; d.style.top=(y+(Math.random()*22-11))+"px";
+        d.style.setProperty("--dx",(Math.random()*60-30|0)+"px");
+        d.style.animationDelay=(Math.random()*0.15)+"s"; d.style.animationDuration=(0.8+Math.random()*0.6)+"s";
+        layer.appendChild(d); (function(el){ setTimeout(function(){ try{ el.remove(); }catch(e){} }, 1900); })(d);
+      }
+    }catch(e){}
+  }
+  (function(){
+    applyFizzLook();
+    var sel=document.getElementById("czFizzLook");
+    if(sel) sel.onchange=function(){ state.ui.fizzLook=sel.value; try{ save(); }catch(e){} applyFizzLook(); };
+    var sb=document.getElementById("sendBtn");
+    if(sb) sb.addEventListener("click", function(){ try{ var r=sb.getBoundingClientRect(); fizzBurst(r.left+r.width/2, r.top+r.height/2); }catch(e){} }, true);
+  })();
+
+  /* ===== Build 108: condensation + bottom fizz line ===== */
+  (function(){
+    var l=document.getElementById("fizzline");
+    if(!l){ l=document.createElement("div"); l.id="fizzline"; document.body.appendChild(l); }
+    if(l.getAttribute("data-built")==="1") return; l.setAttribute("data-built","1");
+    for(var i=0;i<16;i++){
+      var b=document.createElement("span"); b.className="fb";
+      b.style.left=(Math.random()*100)+"%";
+      var s=4+Math.random()*4; b.style.width=s+"px"; b.style.height=s+"px";
+      b.style.setProperty("--t",(2+Math.random()*2.6).toFixed(2)+"s");
+      b.style.animationDelay=(-Math.random()*3).toFixed(2)+"s";
+      l.appendChild(b);
+    }
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
