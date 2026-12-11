@@ -855,6 +855,68 @@
   .flav-dot{width:100%;height:22px;border-radius:8px;}
   .flav-name{font-size:.62em;font-weight:800;color:#5a5a72;}
 </style>
+<style id="soda-tune-css">
+  body{background:linear-gradient(160deg,var(--soda-bg1,#d9fbef) 0%,var(--soda-bg2,#dff1ff) 30%,var(--soda-bg3,#ece2ff) 62%,var(--soda-bg4,#ffe3f1) 100%)!important;background-attachment:fixed!important;}
+  #sodacarbon{opacity:var(--soda-motion,.9);}
+  #sodaglare{opacity:calc(var(--soda-motion,.9)*.9);}
+  .soda-ice{opacity:calc(var(--soda-motion,.9)*.85);}
+  #fizzline{opacity:calc(var(--fizzline,.6) * var(--soda-motion,1));}
+  #sodacarbon .cb{animation-duration:calc(var(--dur,9s) / var(--soda-speed,1));}
+  #sodaglare::before{animation-duration:calc(12s / var(--soda-speed,1));}
+  .soda-ice{animation-duration:calc(7.5s / var(--soda-speed,1));}
+  #fizzline::before{animation-duration:calc(4.5s / var(--soda-speed,1));}
+</style>
+<style id="soda-fun-css">
+  #ptrail{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .cursbub{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(180,225,245,.5) 60%,transparent 75%);box-shadow:inset 0 0 3px rgba(255,255,255,.8);animation:cursPop .9s ease-out forwards;}
+  @keyframes cursPop{0%{transform:translate(0,0) scale(.4);opacity:.9;}100%{transform:translate(var(--dx,0),-30px) scale(1);opacity:0;}}
+  #fizzline::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:26px;background:radial-gradient(60% 100% at 50% 100%, rgba(127,216,232,.28), transparent 72%);animation:fountainPulse 3.4s ease-in-out infinite;pointer-events:none;}
+  @keyframes fountainPulse{0%,100%{opacity:.45;transform:scaleY(1);}50%{opacity:.9;transform:scaleY(1.25);}}
+  .soda-ice.clink{animation:iceClink .55s ease;}
+  @keyframes iceClink{0%{transform:rotate(-7deg) translateY(0);}25%{transform:rotate(9deg) translateY(-4px);}55%{transform:rotate(-5deg) translateY(1px);}100%{transform:rotate(-7deg) translateY(0);}}
+  body[data-flavor="rainbow"] #fizzglow{animation:fizzDrift 16s ease-in-out infinite alternate, rbow 9s linear infinite;}
+  @keyframes rbow{to{filter:hue-rotate(360deg);}}
+</style>
+<style id="fun2-css">
+  .stk-sec{font-weight:800;font-size:.82em;color:#7a5c9e;margin:12px 0 4px;}
+  .stk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+  .stk{border:2px solid rgba(210,220,240,.6);background:#fff;border-radius:14px;font-size:26px;line-height:1;padding:12px 0;cursor:pointer;box-shadow:0 2px 6px rgba(150,160,200,.14);}
+  .stk:active{transform:scale(.9);}
+  .bond-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+  .bond-name{flex:0 0 32%;font-weight:800;font-size:.84em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bond-track{flex:1;height:14px;border-radius:9px;background:#eef1fb;overflow:hidden;box-shadow:inset 0 1px 3px rgba(120,130,180,.2);}
+  .bond-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#ff9ec4,#ff5a7a,#ffd93b);transition:width .3s;}
+  .bond-step{border:none;cursor:pointer;width:28px;height:28px;border-radius:9px;background:#eef1fb;font-weight:900;color:#5a5a72;font-size:14px;}
+  .bond-val{flex:0 0 26px;text-align:center;font-size:.8em;font-weight:800;color:#7a5c9e;}
+</style>
+<style id="fun3-css">
+  #polaroidGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;}
+  .lomo{background:#fff;padding:7px 7px 22px;border-radius:6px;box-shadow:0 6px 16px rgba(120,130,180,.24);transform:rotate(var(--rot,0deg));cursor:zoom-in;transition:transform .15s;}
+  .lomo:hover{transform:rotate(0deg) scale(1.03);}
+  .lomo img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;display:block;}
+  .lomo .cap{font-size:.62em;color:#6b6b7d;text-align:center;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Segoe Print","Bradley Hand",cursive;}
+  .stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+  .stat-card{background:linear-gradient(160deg,#f4f7ff,#fff);border:1px solid rgba(210,220,240,.7);border-radius:14px;padding:10px 12px;text-align:center;box-shadow:0 2px 8px rgba(150,160,200,.12);}
+  .stat-num{font-size:1.5em;font-weight:900;color:#7a5c9e;line-height:1.1;}
+  .stat-lbl{font-size:.66em;font-weight:800;color:#8a8aa6;text-transform:uppercase;letter-spacing:.04em;}
+  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .badge{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 10px;border:1px solid rgba(210,220,240,.6);background:#f4f6fb;opacity:.5;font-size:.76em;font-weight:800;color:#5a5a72;}
+  .badge.on{opacity:1;background:linear-gradient(135deg,#fff7d1,#ffe3f1);border-color:#ffd36e;box-shadow:0 2px 10px rgba(255,180,90,.28);color:#6a4a1a;}
+  .badge .bi{font-size:1.4em;}
+</style>
+<style id="fun4-css">
+  .topbar,.composer{background:linear-gradient(180deg,var(--soda-glass,rgba(255,255,255,.62)),var(--soda-glass2,rgba(255,255,255,.50)))!important;}
+  .sideAv{position:relative;}
+  .statusdot{position:absolute;right:-3px;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#37c26a;z-index:3;animation:statusPulse 1.8s infinite;}
+  @keyframes statusPulse{0%{box-shadow:0 0 0 0 rgba(60,200,120,.6);}70%{box-shadow:0 0 0 6px rgba(60,200,120,0);}100%{box-shadow:0 0 0 0 rgba(60,200,120,0);}}
+  .cf-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+  .cf-row label{flex:0 0 34%;font-size:.82em;font-weight:600;color:#555;}
+  .cf-row input[type=text]{flex:1;font:inherit;font-size:.82em;padding:8px 10px;border-radius:10px;border:2px solid rgba(200,210,235,.9);}
+  .cf-row input[type=color]{width:44px;height:32px;border:none;background:none;cursor:pointer;}
+  .tw-cat{font-weight:800;font-size:.8em;color:#7a5c9e;margin:10px 0 4px;}
+  .tw-btn{display:block;width:100%;text-align:left;border:2px solid rgba(210,220,240,.6);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font:inherit;font-size:.84em;color:#4a4a62;box-shadow:0 2px 6px rgba(150,160,200,.12);}
+  .tw-btn:hover{border-color:#c8b3f0;}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -873,7 +935,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v112</span>
+    <span class="ver" id="verTag">v119</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -991,6 +1053,7 @@
     <div data-panel="settings" style="display:none;">
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
+      <div class="btn-row"><button class="btn" id="accountBtn" style="background:linear-gradient(135deg,#ffc2e0,#b18aff);">👤 Account — view your email &amp; password</button></div>
       <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
       <div class="btn-row"><button class="btn" id="customBtn3" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — all the knobs</button></div>
       <div class="btn-row"><button class="btn" id="imgStudioBtn2" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — free AI art</button></div>
@@ -1062,7 +1125,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">112</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">119</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1275,7 +1338,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">112</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">119</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1342,6 +1405,9 @@
     <div class="cz-row"><label>Fizz line</label><input type="range" id="czFizzLine" min="0" max="100" step="5"><span class="cz-val" id="czFizzLineV">50%</span></div>
     <div class="cz-sec">🍒 Soda flavour</div>
     <div class="pg-grid" id="sodaFlavorChips" style="grid-template-columns:repeat(4,1fr);"></div>
+    <div class="btn-row"><button class="btn soft" id="flavorAddBtn" style="width:100%;">＋ Custom flavour</button></div>
+    <div class="cz-row"><label>This chat’s flavour</label><select id="flavChatSel"></select></div>
+    <div class="cz-row"><label>Soda intensity</label><input type="range" id="czSodaIntensity" min="0" max="100" step="5"><span class="cz-val" id="czSodaIntensityV">80%</span></div>
 <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="bzReset" style="flex:1;">↺ Reset bubbles</button><button class="btn-ghost" id="bzClose" style="flex:1;">Close</button></div>
   </div>
 </div>
@@ -1387,6 +1453,11 @@
       <button class="qmore-btn" data-qa="bookmarks">🔖 Bookmarks</button>
       <button class="qmore-btn" data-qa="duplicate">⧉ Duplicate chat</button>
       <button class="qmore-btn" data-qa="restart">⟲ Restart chat</button>
+      <button class="qmore-btn" data-qa="stickers">🎀 Stickers</button>
+      <button class="qmore-btn" data-qa="bondmeter">💞 Bond meter</button>
+      <button class="qmore-btn" data-qa="polaroid">📸 Gallery</button>
+      <button class="qmore-btn" data-qa="stats">📊 Stats &amp; badges</button>
+      <button class="qmore-btn" data-qa="twists">🎲 Scene starters</button>
     </div>
     <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="qMoreClose" style="flex:1;">Close</button></div>
   </div>
@@ -1406,6 +1477,69 @@
   </div>
 </div>
 <div id="lightbox" class="lightbox"><button class="lb-x" id="lightboxClose">✕</button><img id="lightboxImg" alt=""><button class="lb-dl" id="lightboxDl">⬇ Save</button></div>
+<div class="modal" id="stickerModal">
+  <div class="sheet" style="max-width:440px;"><h3>🎀 Sticker pack</h3>
+    <div class="hint" style="margin-bottom:6px;">Tap a sticker to drop it into your message.</div>
+    <div id="stickerGrid"></div>
+    <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="stickerClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="bondModal">
+  <div class="sheet" style="max-width:460px;"><h3>💞 Bond meter</h3>
+    <div class="hint" style="margin-bottom:6px;">How close you are to each character. Tap − / ＋ to nudge it as the story grows.</div>
+    <div id="bondList"></div>
+    <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="bondClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="polaroidModal">
+  <div class="sheet" style="max-width:540px;"><h3>📸 Polaroid wall</h3>
+    <div class="hint" style="margin-bottom:8px;">Your pictures from this chat and Image Studio — tap one to view it big.</div>
+    <div id="polaroidGrid"></div>
+    <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="polaroidClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="statsModal">
+  <div class="sheet" style="max-width:460px;"><h3>📊 Stats &amp; badges</h3>
+    <div id="statsCards" class="stat-cards"></div>
+    <div id="statsStreak" style="text-align:center;font-weight:800;color:#7a5c9e;margin:6px 0 12px;font-size:.9em;"></div>
+    <div class="cz-sec" style="margin-top:4px;">🏆 Achievements</div>
+    <div id="statsBadges" class="badge-grid"></div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="statsClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="flavorModal">
+  <div class="sheet" style="max-width:420px;"><h3>🎨 Custom flavour</h3>
+    <div class="hint" style="margin-bottom:8px;">Pick three colours — the flavour tints accents, buttons, glow and page.</div>
+    <div class="cf-row"><label>Name</label><input type="text" id="cfName" placeholder="e.g. Mango Fizz" maxlength="20"></div>
+    <div class="cf-row"><label>Colour 1</label><input type="color" id="cfA" value="#ff5a7a"></div>
+    <div class="cf-row"><label>Colour 2</label><input type="color" id="cfA2" value="#7fd8e8"></div>
+    <div class="cf-row"><label>Colour 3</label><input type="color" id="cfA3" value="#b18aff"></div>
+    <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="cfCancel" style="flex:1;">Cancel</button><button class="btn-primary" id="cfSave" style="flex:1;">Save flavour</button></div>
+  </div>
+</div>
+<div class="modal" id="twistModal">
+  <div class="sheet" style="max-width:480px;"><h3>🎲 Scene starters</h3>
+    <div class="hint" style="margin-bottom:6px;">Stuck? Tap a beat to drop it into your message, or roll a random one.</div>
+    <div class="btn-row"><button class="btn" id="twRoll" style="width:100%;background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎲 Roll a random twist</button></div>
+    <div id="twistList" style="margin-top:8px;"></div>
+    <div class="row" style="margin-top:12px;"><button class="btn-ghost" id="twistClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="accountModal">
+  <div class="sheet" style="max-width:420px;"><h3>👤 Your account</h3>
+    <div id="acctCloud" class="hint" style="margin-bottom:10px;"></div>
+    <div class="field"><label>Display name</label><input type="text" id="acctName" autocomplete="off" placeholder="Your name"></div>
+    <div class="field"><label>Email</label><input type="text" id="acctEmail" autocomplete="off" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="password" id="acctPass" autocomplete="off" placeholder="your password" style="flex:1;">
+        <button type="button" class="btn soft" id="acctEye" style="flex:0 0 auto;padding:10px 12px;" title="Show / hide password">👁️</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:8px;font-size:.78em;">🔒 Saved only on this device (not encrypted). Don’t store a password you use elsewhere for anything important. Real service passwords can’t be “viewed” anywhere — only reset.</div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="acctClose" style="flex:1;">Close</button><button class="btn-primary" id="acctSave" style="flex:1;">Save</button></div>
+  </div>
+</div>
 <div class="modal" id="customModal">
   <div class="sheet">
     <h3>🎛️ Customization Studio</h3>
@@ -1607,7 +1741,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="112"; /* Build 112: soda world. Cherry/Cola/Lemon-Lime/Blue-Rasp/Cream/Orange/Grape flavour picker recolors accent + soda-glow vars (state.ui.flavor, chips sodaFlavorChips). Plus rising carbonation sodacarbon, liquid wave on fizzline pseudo, ice cubes, glass glare sodaglare, slosh-parallax on chat scroll, fizz-in messages, fizzing typing dots, shimmering chatTitle, can-top rim, straw. Gated by fizzlook-off. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar picker+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
+  const BUILD="119"; /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1646,11 +1780,11 @@
   function normBubble(b){ if(!b) return null; return {mode:b.mode||"custom",c1:b.c1||"#ffffff",c2:b.c2||b.c1||"#ffffff",angle:(b.angle!=null?b.angle:135),text:b.text||"#3a3a4a",dlg:b.dlg||"",rp:b.rp||"",border:b.border||"transparent",borderW:(b.borderW!=null?b.borderW:0),glow:b.glow||"",glowBlur:(b.glowBlur!=null?b.glowBlur:0)}; }
   function normChar(c){ c=c||{}; return {id:c.id||uid("c"),name:c.name||"Unnamed",color:c.color||"#ffb3d9",avatar:c.avatar||"",
     appearance:c.appearance||"",personality:c.personality||"",greeting:c.greeting||"",example:c.example||"",note:c.note||"",age:c.age||"",gender:c.gender||"",voice:c.voice||"",mood:c.mood||"",relationships:c.relationships||"",closeness:(c.closeness!=null?Math.max(0,Math.min(10,Number(c.closeness)||0)):0),bondStage:c.bondStage||"",
-    enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), presence:presenceLabel(c), bubble:normBubble(c.bubble)}; }
+    enabled:c.enabled!==false, importance:(c.importance||"main"), scene:(c.scene!==undefined?!!c.scene:(c.enabled!==false && !isAntag(c))), presence:presenceLabel(c), weight:(c.weight!=null?String(c.weight):""), bubble:normBubble(c.bubble)}; }
   function normUser(u){ u=u||{}; return {id:u.id||uid("u"),label:u.label||u.chatName||"Me",chatName:u.chatName||u.label||"Me",avatar:u.avatar||"",context:u.context||"",gender:u.gender||"",hair:u.hair||"",eyes:u.eyes||"",outfit:u.outfit||"",appearance:u.appearance||"",features:u.features||"",personality:u.personality||"",example:u.example||"",background:u.background||"",scenario:u.scenario||"",bubble:normBubble(u.bubble)}; }
   function normNpc(n){ n=n||{}; return {id:n.id||uid("n"),name:n.name||"NPC",avatar:n.avatar||"",aliases:n.aliases||"",age:n.age||"",gender:n.gender||"",
     appearance:n.appearance||"",personality:n.personality||"",voice:n.voice||"",description:n.description||"",relationships:n.relationships||"",priority:n.priority!=null?n.priority:"50",
-    enabled:n.enabled!==false,always:n.always===true, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), bubble:normBubble(n.bubble)}; }
+    enabled:n.enabled!==false,always:n.always===true, importance:(n.importance||"main"), scene:(n.scene!==undefined?!!n.scene:(n.enabled!==false && !isAntag(n))), weight:(n.weight!=null?String(n.weight):""), bubble:normBubble(n.bubble)}; }
   function normLore(l){ l=l||{}; return {id:l.id||uid("l"),title:l.title||"Lore",category:l.category||"",keywords:l.keywords||"",text:l.text||"",priority:l.priority!=null?l.priority:"50",
     scanDepth:l.scanDepth!=null?l.scanDepth:"4",enabled:l.enabled!==false,always:l.always!==false,semantic:!!l.semantic,noChain:!!l.noChain}; }
   function normThread(t){
@@ -1677,7 +1811,7 @@
     th.openThreads=Array.isArray(t.openThreads)?t.openThreads:[];
     th.director=t.director||""; th.autoTimeline=(t.autoTimeline!==false); th.timelineUpto=Number(t.timelineUpto)||0;
     th.chapters=Array.isArray(t.chapters)?t.chapters:[];
-    th.parentId=t.parentId||""; th.branchFrom=t.branchFrom||"";
+    th.parentId=t.parentId||""; th.branchFrom=t.branchFrom||""; th.flavor=t.flavor||"";
     return th;
   }
   function activeUser(th){ return (th.userProfiles||[]).find(u=>u.id===th.activeUserId)||th.userProfiles[0]||null; }
@@ -2214,6 +2348,17 @@
   
   function findAny(th,name){ const c=(th.cast||[]).find(x=>x.name===name); if(c) return {name:c.name,kind:"cast",ref:c}; const n=(th.npcs||[]).find(x=>x.name===name); if(n) return {name:n.name,kind:"npc",ref:n}; return null; }
     function impWeight(x){ return x==="mute"?0:(x==="secondary"?2:7); }
+  /* Build 119 — real priority / air-time weighting for speaker selection (used by pickTargets) */
+  function speakW(s){
+    if(!s) return 1; const ref=s.ref||{}; const isNpc=(s.kind==="npc");
+    const imp=String(ref.importance||"main").toLowerCase();
+    const base=isNpc?2:7;
+    const impF=(imp==="mute")?0:((imp==="secondary")?0.4:1);
+    let priF=1; if(isNpc){ const p=parseFloat(ref.priority); if(isFinite(p)) priF=0.6+Math.max(0,Math.min(100,p))/100*0.9; }
+    let w=base*impF*priF;
+    const uw=parseFloat(ref.weight); if(isFinite(uw)) w*=Math.max(0,Math.min(10,uw))/5;
+    return w;
+  }
   function impBadge(x){ return x==="secondary"?"\u2b50":(x==="mute"?"\ud83d\udd07":"\u2b50\u2b50"); }
   function cycleImp(x){ return x==="main"?"secondary":(x==="secondary"?"mute":"main"); }
   function pickTargets(th){
@@ -2235,7 +2380,7 @@
     const lastBy={}; th.messages.forEach((m,i)=>{ lastBy[m.speaker]=i; });
     const N=th.messages.length;
     // weight by importance (main 7, secondary 2, mute 0) + small recency boost so mains rotate fairly
-    let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=((s.kind==="cast")?7:2)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
+    let cand=speakers.map(s=>{ const last=lastBy[s.name]!=null?lastBy[s.name]:-1; const since=N-1-last; const w=speakW(s)*(1+Math.min(Math.max(since,0),15)*0.05); return {s,w}; }).filter(x=>x.w>0);
     // SAFETY: NPCs only get to reply if they were actually mentioned recently (or there is no cast present)
     try{ const _hasCast=speakers.some(s=>s.kind==="cast"); if(_hasCast && cand.length){ const _f=cand.filter(x=> x.s.kind==="cast" || npcActive(th, x.s.ref)); if(_f.length) cand=_f; } }catch(e){}
     if(!cand.length) cand=speakers.map(s=>({s,w:1}));
@@ -3048,6 +3193,8 @@
     {key:"bubble.border",label:"Bubble border color",type:"color"},
     {type:"section",label:"⚙️ Scene & toggles"},
     {key:"presence",label:"Scene presence — Auto = the AI decides when they appear",type:"select",options:["Auto","Always here","Off-screen"]},
+    {key:"importance",label:"Importance — Main leads scenes · Secondary supports · Mute never speaks",type:"select",options:["Main","Secondary","Mute"]},
+    {key:"weight",label:"Air-time weight (0–10; blank = auto · 5 = normal · 0 = silent · 10 = double)",type:"number"},
     {key:"enabled",label:"Enabled",type:"checkbox"}
   ];
   function moveCharToNpc(i){ const th=cur(); if(!th) return; const c=th.cast[i]; if(!c) return;
@@ -3075,6 +3222,8 @@
     {key:"relationships",label:"Relationships (to other characters)",type:"textarea"},
     {type:"section",label:"⚙️ Settings"},
     {key:"priority",label:"Priority (higher = more important)",type:"number"},
+    {key:"importance",label:"Importance — Main / Secondary / Mute (how much they speak)",type:"select",options:["Main","Secondary","Mute"]},
+    {key:"weight",label:"Air-time weight override (0–10; blank = auto)",type:"number"},
     {key:"always",label:"Always present in scene",type:"checkbox"},
     {key:"scene",label:"In the scene (can reply)",type:"checkbox"},
     {key:"enabled",label:"Enabled",type:"checkbox"}
@@ -4458,9 +4607,16 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 112: version / what's-new ===== */
+/* ===== Build 118: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:119,t:"⚖️ Character priority & air time — Importance (Main/Secondary/Mute) and NPC priority now actually drive who speaks, plus a per-character Air-time weight field (blank = auto · 0 = silent · 10 = double). More accurate casting."},
+      {b:118,t:"\uD83D\uDC64 Account view \u2014 see your Cloud Sync email plus a saved name/email/password (masked, with a \uD83D\uDC41 show/hide) in Settings \u2192 \uD83D\uDC64 Account"},
+      {b:117,t:"\uD83C\uDFB2 Scene starters, \uD83E\uDDF4 glass bars tinted to your flavour, \uD83C\uDFA8 custom flavour creator, \uD83D\uDC8D status dots & \uD83C\uDF79 per-chat flavours \u2014 the final batch!"},
+      {b:116,t:"\uD83D\uDCF8 Polaroid wall of your art + \uD83D\uDCCA a cozy stats dashboard with writing totals, a \uD83D\uDD25 day streak and \uD83C\uDFC6 achievement badges"},
+      {b:115,t:"\uD83C\uDF80 Stickers + \uD83D\uDC9E bond meter + \uD83C\uDFAD mood rings \u2014 drop cute stickers in messages, watch closeness bars grow, and avatars glow in their character\u2019s mood colour"},
+      {b:114,t:"\uD83E\uDDCA Soda visual fun \u2014 \uD83C\uDF08 Rainbow flavour, bubble cursor trail, \uD83E\uDDCA clinking ice when you tap, a pulsing fountain ripple, and a can-open splash on launch"},
+      {b:113,t:"\uD83C\uDFA8 Flavour now tints the whole page background, plus a \u2018Soda intensity\u2019 master slider to scale all the motion (bubbles/glare/ice) up or down"},
       {b:112,t:"\uD83E\uDD64 Full soda world \u2014 \uD83C\uDF52 Soda flavour picker (8 flavors), rising carbonation, wavy liquid surface, floating ice, glass glare, slosh-on-scroll, fizz-in messages, fizzing typing dots, shimmering title & a can-top rim"},
       {b:111,t:"\uD83C\uDF27 Rain-like condensation \u2014 lots of varied-size droplets (some drip-shaped) that slowly slide down the glass, much more random and less repetitive"},
       {b:110,t:"\uD83D\uDCA7 Realistic condensation \u2014 droplets now have a shine, a watery body and a soft shadow instead of flat dots (still behind the text)"},
@@ -5248,14 +5404,26 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     blueberry:{name:"Blue-Rasp",a:"#3aa0ff",a2:"#7fd8e8",a3:"#b18aff",glowA:"rgba(58,160,255,.6)",glowB:"rgba(127,216,232,.6)",glowC:"rgba(177,138,255,.55)"},
     cream:{name:"Cream Soda",a:"#ffd08a",a2:"#ffb3c8",a3:"#c9b6ff",glowA:"rgba(255,208,138,.55)",glowB:"rgba(255,179,200,.5)",glowC:"rgba(201,182,255,.5)"},
     orange:{name:"Orange",a:"#ff9a3c",a2:"#ffc078",a3:"#ffd93b",glowA:"rgba(255,154,60,.55)",glowB:"rgba(255,192,120,.5)",glowC:"rgba(255,217,59,.45)"},
-    grape:{name:"Grape",a:"#8a5cf5",a2:"#b18aff",a3:"#d6b8ff",glowA:"rgba(138,92,245,.55)",glowB:"rgba(177,138,255,.5)",glowC:"rgba(214,184,255,.45)"}
+    grape:{name:"Grape",a:"#8a5cf5",a2:"#b18aff",a3:"#d6b8ff",glowA:"rgba(138,92,245,.55)",glowB:"rgba(177,138,255,.5)",glowC:"rgba(214,184,255,.45)"},
+    rainbow:{name:"Rainbow",a:"#ff5a7a",a2:"#4bd6ff",a3:"#a0ff6b",glowA:"rgba(255,90,122,.6)",glowB:"rgba(75,214,255,.6)",glowC:"rgba(160,255,107,.5)"}
+  };
+  var SODA_BG={
+    soda:["#d9fbef","#dff1ff","#ece2ff","#ffe3f1"],
+    cherry:["#ffe3ea","#ffd6e2","#ffc9da","#fff0f5"],
+    cola:["#f6ead9","#efdcc0","#e6cfa6","#f8f0e4"],
+    lemonlime:["#f0fbdf","#e8f7c9","#dff2b0","#f7ffe8"],
+    blueberry:["#dcecff","#cfe4ff","#e0d9ff","#ecf6ff"],
+    cream:["#fff4df","#ffe8ee","#f2e8ff","#fff7f0"],
+    orange:["#fff0dc","#ffe4c6","#ffe9b8","#fff6e6"],
+    grape:["#efe3ff","#e6d6ff","#efe0ff","#f7eeff"],
+    rainbow:["#ffe3ea","#dcf2ff","#e4ffe0","#f4e8ff"]
   };
   function renderFlavorChips(){
     var box=document.getElementById("sodaFlavorChips"); if(!box) return; box.innerHTML="";
     var curF=(state.ui&&state.ui.flavor)||"soda";
     Object.keys(SODA_FLAVORS).forEach(function(k){ var f=SODA_FLAVORS[k];
       var b=document.createElement("button"); b.type="button"; b.className="flav-chip"+(k===curF?" active":"");
-      var dot=document.createElement("div"); dot.className="flav-dot"; dot.style.background="linear-gradient(135deg,"+f.a+","+f.a2+")";
+      var dot=document.createElement("div"); dot.className="flav-dot"; if(k==="rainbow"){ dot.style.background="conic-gradient(from 0deg,#ff5a7a,#ffd93b,#7bd94b,#3aa6ff,#b18aff,#ff5a7a)"; } else { dot.style.background="linear-gradient(135deg,"+f.a+","+f.a2+")"; }
       var nm=document.createElement("div"); nm.className="flav-name"; nm.textContent=f.name;
       b.appendChild(dot); b.appendChild(nm); b.onclick=function(){ applyFlavor(k); };
       box.appendChild(b);
@@ -5267,6 +5435,8 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var r=document.documentElement.style;
     r.setProperty("--soda-glowA",f.glowA); r.setProperty("--soda-glowB",f.glowB); r.setProperty("--soda-glowC",f.glowC);
     r.setProperty("--accent",f.a); r.setProperty("--accent2",f.a2); r.setProperty("--accent3",f.a3);
+    var _bgm=(typeof SODA_BG!=="undefined"&&SODA_BG[key])||((f&&f.bg)||null); if(_bgm){ r.setProperty("--soda-bg1",_bgm[0]); r.setProperty("--soda-bg2",_bgm[1]); r.setProperty("--soda-bg3",_bgm[2]); r.setProperty("--soda-bg4",_bgm[3]); }
+    try{ r.setProperty("--soda-glass",sodaHexToRgba(f.a2,.42)); r.setProperty("--soda-glass2",sodaHexToRgba(f.a,.26)); }catch(e){}
     try{ document.body.setAttribute("data-flavor",key); }catch(e){}
     try{ save(); }catch(e){}
     renderFlavorChips();
@@ -5275,7 +5445,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
   (function(){
     try{
       if(!document.getElementById("sodacarbon")){ var c=document.createElement("div"); c.id="sodacarbon"; document.body.appendChild(c);
-        for(var i=0;i<16;i++){ var b=document.createElement("span"); b.className="cb"; var s=3+Math.random()*7; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(Math.random()*100)+"%"; b.style.animationDuration=(7+Math.random()*9).toFixed(1)+"s"; b.style.animationDelay=(-Math.random()*10).toFixed(1)+"s"; c.appendChild(b); } }
+        for(var i=0;i<16;i++){ var b=document.createElement("span"); b.className="cb"; var s=3+Math.random()*7; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(Math.random()*100)+"%"; b.style.setProperty("--dur",(7+Math.random()*9).toFixed(1)+"s"); b.style.animationDelay=(-Math.random()*10).toFixed(1)+"s"; c.appendChild(b); } }
       if(!document.getElementById("sodaglare")){ var g=document.createElement("div"); g.id="sodaglare"; document.body.appendChild(g); }
       if(!document.getElementById("sodastraw")){ var st=document.createElement("div"); st.id="sodastraw"; document.body.appendChild(st); }
       if(!document.querySelector(".soda-ice")){
@@ -5290,6 +5460,287 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     }catch(e){}
     applyFlavor(state.ui.flavor||"soda");
     renderFlavorChips();
+  })();
+
+  /* ===== Build 113: soda tint + intensity ===== */
+  function applySodaIntensity(){
+    var v=(state.ui&&state.ui.sodaIntensity!=null)?+state.ui.sodaIntensity:80;
+    var m=Math.max(0,Math.min(1,v/100));
+    var r=document.documentElement.style;
+    r.setProperty("--soda-motion", m);
+    r.setProperty("--soda-speed", (0.35+m*1.65).toFixed(2));
+    var e=document.getElementById("czSodaIntensity"); if(e) e.value=v;
+    var l=document.getElementById("czSodaIntensityV"); if(l) l.textContent=Math.round(v)+"%";
+  }
+  (function(){
+    applySodaIntensity();
+    var s=document.getElementById("czSodaIntensity");
+    if(s) s.oninput=function(){ state.ui.sodaIntensity=parseFloat(s.value); try{ save(); }catch(e){} applySodaIntensity(); };
+  })();
+
+  /* ===== Build 114: soda visual fun ===== */
+  (function(){
+    var pt; try{ pt=document.getElementById("ptrail"); if(!pt){ pt=document.createElement("div"); pt.id="ptrail"; document.body.appendChild(pt); } }catch(e){}
+    var lastT=0;
+    try{ document.addEventListener("pointermove", function(e){
+      if(document.body.classList.contains("fizzlook-off")) return;
+      var now=Date.now(); if(now-lastT<55) return; lastT=now;
+      try{ var b=document.createElement("span"); b.className="cursbub"; var s=4+Math.random()*6; b.style.width=s+"px"; b.style.height=s+"px"; b.style.left=(e.clientX-2)+"px"; b.style.top=(e.clientY-2)+"px"; b.style.setProperty("--dx",(Math.random()*24-12).toFixed(0)+"px"); pt.appendChild(b); (function(el){ setTimeout(function(){ try{ el.remove(); }catch(_){} },900); })(b); }catch(x){}
+    }, {passive:true}); }catch(e){}
+    // clinking ice on tap
+    try{ document.addEventListener("pointerdown", function(){
+      try{ document.querySelectorAll(".soda-ice").forEach(function(ic){ ic.classList.remove("clink"); void ic.offsetWidth; ic.classList.add("clink"); setTimeout(function(){ try{ ic.classList.remove("clink"); }catch(_){} },600); }); }catch(e){}
+    }); }catch(e){}
+    // can-open splash (once)
+    try{ setTimeout(function(){ try{ if(!document.body.classList.contains("fizzlook-off") && typeof fizzBurst==="function"){ fizzBurst(window.innerWidth/2, window.innerHeight-40); } }catch(e){} }, 800); }catch(e){}
+  })();
+
+  /* ===== Build 115: stickers + bond meter + mood rings ===== */
+  var STICKER_SETS={
+    "\u2764\uFE0F Hearts":["\uD83D\uDC95","\uD83D\uDC96","\uD83D\uDC97","\uD83D\uDC93","\uD83D\uDC9E","\uD83D\uDC98","\u2764\uFE0F","\uD83E\uDE77","\uD83D\uDC9D"],
+    "\uD83D\uDC30 Cute":["\uD83D\uDC30","\uD83D\uDC31","\uD83D\uDC25","\uD83E\uDD8B","\uD83C\uDF38","\uD83C\uDF70","\uD83C\uDF53","\uD83E\uDDF8","\uD83D\uDC3B"],
+    "\uD83D\uDE2D Reactions":["\uD83D\uDE2D","\uD83E\uDD79","\uD83D\uDE33","\uD83D\uDE24","\uD83D\uDE0C","\uD83D\uDE48","\uD83D\uDE0F","\uD83E\uDD7A","\uD83D\uDE29"],
+    "\u2728 Sparkle":["\u2728","\uD83C\uDF1F","\uD83D\uDCAB","\u2B50","\uD83E\uDEE7","\uD83C\uDF08","\u2601\uFE0F","\uD83E\uDE84","\uD83C\uDF80"],
+    "\uD83E\uDD64 Soda":["\uD83E\uDEE7","\uD83E\uDD64","\uD83C\uDF79","\uD83E\uDDCA","\uD83C\uDF52","\uD83C\uDF4B","\uD83C\uDF47","\uD83C\uDF4A","\uD83E\uDD5D"]
+  };
+  function openStickers(){
+    var box=document.getElementById("stickerGrid"); if(box){ box.innerHTML="";
+      Object.keys(STICKER_SETS).forEach(function(sec){ var h=document.createElement("div"); h.className="stk-sec"; h.textContent=sec; box.appendChild(h);
+        var g=document.createElement("div"); g.className="stk-grid";
+        STICKER_SETS[sec].forEach(function(ch){ var b=document.createElement("button"); b.type="button"; b.className="stk"; b.textContent=ch; b.onclick=function(){ insertSticker(ch); }; g.appendChild(b); });
+        box.appendChild(g); });
+    }
+    var m=document.getElementById("stickerModal"); if(m) m.classList.add("show");
+  }
+  function insertSticker(ch){ try{ var inp=document.getElementById("input"); if(inp){ inp.value=(inp.value?inp.value+" ":"")+ch; inp.focus(); } }catch(e){} }
+  function moodColor(m){
+    m=String(m||"").toLowerCase(); if(!m) return "";
+    if(/happy|joy|smil|laugh|cheer|excit|glad|content/.test(m)) return "#ffd93b";
+    if(/love|flirt|sweet|affection|crush|adore|tender|romantic/.test(m)) return "#ff6fae";
+    if(/sad|cry|upset|hurt|lonely|gloom|down/.test(m)) return "#5aa6ff";
+    if(/angry|mad|annoy|jealous|furious|irrit|rage/.test(m)) return "#ff5a5a";
+    if(/calm|peace|serene|relax|chill|contented/.test(m)) return "#7bd94b";
+    if(/tired|sleep|drowsy|exhaust|weary/.test(m)) return "#a99bd6";
+    if(/nervous|anxious|shy|worr|scared|afraid|awkward/.test(m)) return "#ffb36b";
+    if(/smug|play|tease|mischief|sly/.test(m)) return "#b18aff";
+    return "#9fb3d1";
+  }
+  function applyMoodRings(){
+    try{ var th=cur(); if(!th) return;
+      var msgs=document.querySelectorAll("#chat .msg");
+      for(var i=0;i<msgs.length;i++){ var msg=msgs[i];
+        var who=msg.querySelector(".who"); if(!who) continue;
+        var nm=(who.textContent||"").trim();
+        var r=(typeof resolve==="function")?resolve(th,nm):null; var v=r&&r.v; if(!v) continue;
+        var color=v.mood?moodColor(v.mood):"";
+        var av=msg.querySelector(".sideAv .avatar")||msg.querySelector(".avatar");
+        if(av){ if(color){ av.style.outline="2px solid "+color; av.style.outlineOffset="1px"; } else { av.style.outline=""; av.style.outlineOffset=""; } }
+      }
+    }catch(e){}
+  }
+  function openBondMeter(){ renderBondMeter(); var m=document.getElementById("bondModal"); if(m) m.classList.add("show"); }
+  function renderBondMeter(){
+    var box=document.getElementById("bondList"); if(!box) return; box.innerHTML="";
+    var th; try{ th=cur(); }catch(e){ th=null; }
+    if(!th){ box.innerHTML='<div class="hint">Open a chat first.</div>'; return; }
+    var list=(th.cast||[]).concat(th.npcs||[]);
+    if(!list.length){ box.innerHTML='<div class="hint">No characters yet.</div>'; return; }
+    list.forEach(function(c){
+      var row=document.createElement("div"); row.className="bond-row";
+      var nm=document.createElement("div"); nm.className="bond-name"; nm.textContent=c.name||"?"; row.appendChild(nm);
+      var minus=document.createElement("button"); minus.className="bond-step"; minus.textContent="\u2212"; minus.onclick=function(){ c.closeness=Math.max(0,(Number(c.closeness)||0)-1); try{save();}catch(e){} renderBondMeter(); }; row.appendChild(minus);
+      var tr=document.createElement("div"); tr.className="bond-track"; var fill=document.createElement("div"); fill.className="bond-fill"; var pct=Math.round((Math.min(10,Number(c.closeness)||0))/10*100); fill.style.width=pct+"%"; tr.appendChild(fill); row.appendChild(tr);
+      var plus=document.createElement("button"); plus.className="bond-step"; plus.textContent="\uFF0B"; plus.onclick=function(){ c.closeness=Math.min(10,(Number(c.closeness)||0)+1); try{save();}catch(e){} renderBondMeter(); }; row.appendChild(plus);
+      var val=document.createElement("div"); val.className="bond-val"; val.textContent=(Number(c.closeness)||0); row.appendChild(val);
+      box.appendChild(row);
+    });
+  }
+  (function(){
+    var sc=document.getElementById("stickerClose"); if(sc) sc.onclick=function(){ var m=document.getElementById("stickerModal"); if(m) m.classList.remove("show"); };
+    var bc=document.getElementById("bondClose"); if(bc) bc.onclick=function(){ var m=document.getElementById("bondModal"); if(m) m.classList.remove("show"); };
+    document.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest("[data-qa]"):null; if(!b) return;
+      var a=b.getAttribute("data-qa"); if(a!=="stickers" && a!=="bondmeter") return;
+      try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(x){}
+      if(a==="stickers") openStickers(); else openBondMeter();
+    });
+    // mood rings: observe chat re-renders
+    try{ var chat=document.getElementById("chat");
+      if(chat){ var mo=new MutationObserver(function(){ setTimeout(applyMoodRings,0); }); mo.observe(chat,{childList:true,subtree:true}); }
+    }catch(e){}
+    setTimeout(applyMoodRings, 300);
+  })();
+
+  /* ===== Build 116: polaroid wall + stats & badges ===== */
+  function renderPolaroid(){
+    var box=document.getElementById("polaroidGrid"); if(!box) return; box.innerHTML="";
+    var th; try{ th=cur(); }catch(e){ th=null; }
+    var imgs=[]; var seen={};
+    function add(src,cap){ if(!src||seen[src])return; seen[src]=1; imgs.push({src:src,cap:cap||""}); }
+    if(th){ (th.messages||[]).forEach(function(m){ if(m.image) add(m.image, m.speaker||"You"); }); }
+    (state.ui.imgHistory||[]).forEach(function(it){ if(it&&it.url) add(it.url,"Studio art"); });
+    if(!imgs.length){ box.innerHTML='<div class="hint">No pictures yet — generate some in Image Studio or send a photo in chat!</div>'; return; }
+    imgs.forEach(function(im,i){
+      var card=document.createElement("div"); card.className="lomo"; card.style.setProperty("--rot",((i%2?1:-1)*(1+Math.random()*2)).toFixed(1)+"deg");
+      var el=document.createElement("img"); el.src=im.src; el.className="msgimg"; el.alt=""; card.appendChild(el);
+      var cap=document.createElement("div"); cap.className="cap"; cap.textContent=im.cap||"memory"; card.appendChild(cap);
+      box.appendChild(card);
+    });
+  }
+  function getStreak(){
+    try{ var raw=localStorage.getItem("sodapop.streak"); if(raw){ var o=JSON.parse(raw); return {d:o.d||"",n:Number(o.n)||0}; } }catch(e){}
+    return {d:"",n:0};
+  }
+  function bumpStreak(){
+    try{ var today=new Date(); var key=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+      var s=getStreak(); if(s.d===key) return s;
+      var y=new Date(today.getTime()-86400000); var ykey=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+      var n=(s.d===ykey)?(s.n+1):1;
+      localStorage.setItem("sodapop.streak", JSON.stringify({d:key,n:n})); return {d:key,n:n};
+    }catch(e){ return {d:"",n:1}; }
+  }
+  function computeStats(){
+    var all=state.threads||[]; var th; try{ th=cur(); }catch(e){ th=null; }
+    var totalMsgs=0, userWords=0;
+    all.forEach(function(t){ (t.messages||[]).forEach(function(m){ totalMsgs++; if(m.role==="user"&&m.text) userWords+=String(m.text).trim().split(/\s+/).filter(Boolean).length; }); });
+    var st=bumpStreak();
+    return { totalMsgs:totalMsgs, userWords:userWords, chats:all.length, cast:(th&&th.cast?th.cast.length:0), npcs:(th&&th.npcs?th.npcs.length:0), lore:(th&&th.lore?th.lore.length:0), streak:st.n };
+  }
+  var BADGES=[
+    {i:"✍️",n:"First Words",ok:function(s){return s.userWords>=1;}},
+    {i:"💬",n:"Chatterbox",ok:function(s){return s.totalMsgs>=100;}},
+    {i:"📖",n:"Novelist",ok:function(s){return s.userWords>=1000;}},
+    {i:"🎭",n:"Cast Party",ok:function(s){return s.cast>=3;}},
+    {i:"🌍",n:"World Builder",ok:function(s){return s.lore>=10;}},
+    {i:"📚",n:"Bookworm",ok:function(s){return s.chats>=5;}},
+    {i:"🔥",n:"On a Roll",ok:function(s){return s.streak>=3;}},
+    {i:"🥤",n:"Fizz Fanatic",ok:function(s){return true;}}
+  ];
+  function renderStats(){
+    var s=computeStats();
+    var cards=document.getElementById("statsCards");
+    if(cards){ cards.innerHTML="";
+      [["💬",s.totalMsgs,"Messages"],["✍️",s.userWords,"Words written"],["📖",s.chats,"Chats"],["🎭",s.cast,"Cast (this chat)"]].forEach(function(x){
+        var c=document.createElement("div"); c.className="stat-card";
+        c.innerHTML='<div class="stat-num">'+x[1]+'</div><div class="stat-lbl">'+x[0]+" "+x[2]+'</div>'; cards.appendChild(c);
+      });
+    }
+    var st=document.getElementById("statsStreak"); if(st) st.textContent="🔥 "+s.streak+"-day streak — keep the fizz going!";
+    var bg=document.getElementById("statsBadges");
+    if(bg){ bg.innerHTML=""; BADGES.forEach(function(b){ var on=false; try{on=!!b.ok(s);}catch(e){} var d=document.createElement("div"); d.className="badge"+(on?" on":""); d.innerHTML='<span class="bi">'+b.i+'</span><span>'+b.n+'</span>'; bg.appendChild(d); }); }
+  }
+  (function(){
+    try{ bumpStreak(); }catch(e){}
+    var pc=document.getElementById("polaroidClose"); if(pc) pc.onclick=function(){ var m=document.getElementById("polaroidModal"); if(m) m.classList.remove("show"); };
+    var sc2=document.getElementById("statsClose"); if(sc2) sc2.onclick=function(){ var m=document.getElementById("statsModal"); if(m) m.classList.remove("show"); };
+    document.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest("[data-qa]"):null; if(!b) return;
+      var a=b.getAttribute("data-qa"); if(a!=="polaroid" && a!=="stats") return;
+      try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(x){}
+      if(a==="polaroid"){ renderPolaroid(); var pm=document.getElementById("polaroidModal"); if(pm) pm.classList.add("show"); }
+      else { renderStats(); var sm=document.getElementById("statsModal"); if(sm) sm.classList.add("show"); }
+    });
+  })();
+
+  /* ===== Build 117: scene starters + glass tint + custom flavors + status dots + per-chat flavor ===== */
+  function sodaHexToRgba(hex,a){ try{ hex=String(hex||"#ffffff").replace("#",""); if(hex.length===3){hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];} var r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16); if(isNaN(r)){r=g=b=255;} return "rgba("+r+","+g+","+b+","+(a==null?1:a)+")"; }catch(e){ return "rgba(255,255,255,"+(a==null?1:a)+")"; } }
+  function sodaLighten(hex,amt){ try{ hex=String(hex||"#ffffff").replace("#",""); if(hex.length===3){hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];} var r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16); if(isNaN(r)){r=g=b=255;} var a=(amt==null?0.7:amt); function m(x){ return Math.round(x+(255-x)*a); } function hh(x){ var s=m(x).toString(16); return s.length<2?"0"+s:s; } return "#"+hh(r)+hh(g)+hh(b); }catch(e){ return "#ffffff"; } }
+  var TWISTS={
+    "\uD83D\uDC98 Romance":["A hand brushes yours and neither of you pulls away.","They lean in, close enough that you can feel the warmth of their breath.","A quiet moment alone together — someone finally says the thing they've been holding back.","Laughter at something stupid, and for a second the rest of the world disappears."],
+    "\uD83D\uDC94 Angst":["A name from the past appears on a screen, and the room goes cold.","An overheard conversation makes you realise you've been protected from a hard truth.","The argument you've been avoiding finally lands — and it's messier than you feared.","They pull away right when you were finally going to trust them."],
+    "\uD83D\uDE02 Funny":["A wildly ill-timed stomach growl breaks the tension.","Someone walks in wearing completely the wrong thing.","You trip, and a full cup sails in beautifully slow motion toward them.","A pet does something so absurd the whole scene derails."],
+    "\uD83D\uDD0D Mystery":["A letter slides under the door with no one on the other side.","That scent again — familiar, and definitely not a coincidence.","Your phone lights up with a message from an account that shouldn't exist.","A voice in the crowd says your real name."],
+    "\u2615 Slice of life":["Rain starts, and you're both stranded under the same small awning.","A late-night convenience-store run turns into something unexpectedly tender.","You agree to cook together and immediately regret it.","A shared umbrella, and neither of you minds the closeness."]
+  };
+  var _lastAid=null;
+  (function(){
+    try{ state.ui.customFlavors=state.ui.customFlavors||{}; Object.keys(state.ui.customFlavors).forEach(function(k){ if(!SODA_FLAVORS[k]) SODA_FLAVORS[k]=state.ui.customFlavors[k]; }); }catch(e){}
+    function setFlavorVisual(key){ var f=SODA_FLAVORS[key]||SODA_FLAVORS.soda; if(!f) return; var r=document.documentElement.style;
+      try{ r.setProperty("--soda-glowA",f.glowA); r.setProperty("--soda-glowB",f.glowB); r.setProperty("--soda-glowC",f.glowC); r.setProperty("--accent",f.a); r.setProperty("--accent2",f.a2); r.setProperty("--accent3",f.a3); r.setProperty("--soda-glass",sodaHexToRgba(f.a2,.42)); r.setProperty("--soda-glass2",sodaHexToRgba(f.a,.26)); }catch(e){}
+      var bg=(typeof SODA_BG!=="undefined"&&SODA_BG[key])||f.bg||null; if(bg){ try{ r.setProperty("--soda-bg1",bg[0]); r.setProperty("--soda-bg2",bg[1]); r.setProperty("--soda-bg3",bg[2]); r.setProperty("--soda-bg4",bg[3]); }catch(e){} }
+      try{ document.body.setAttribute("data-flavor",key); }catch(e){}
+    }
+    function applyThreadFlavor(){ var th=null; try{ th=cur(); }catch(e){}
+      var key=(th&&th.flavor)||(state.ui.flavor||"soda"); setFlavorVisual(key);
+      var sel=document.getElementById("flavChatSel"); if(sel){ try{ sel.value=(th&&th.flavor)?th.flavor:"_global"; }catch(e){} }
+    }
+    function refreshFlavChatSel(){ var sel=document.getElementById("flavChatSel"); if(!sel) return; sel.innerHTML="";
+      var og=document.createElement("option"); og.value="_global"; og.textContent="Use global flavour"; sel.appendChild(og);
+      Object.keys(SODA_FLAVORS).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=(SODA_FLAVORS[k]&&SODA_FLAVORS[k].name)||k; sel.appendChild(o); });
+    }
+    // scene starters
+    function renderTwists(){ var box=document.getElementById("twistList"); if(!box) return; box.innerHTML="";
+      Object.keys(TWISTS).forEach(function(cat){ var h=document.createElement("div"); h.className="tw-cat"; h.textContent=cat; box.appendChild(h);
+        TWISTS[cat].forEach(function(t){ var b=document.createElement("button"); b.type="button"; b.className="tw-btn"; b.textContent=t; b.onclick=function(){ insertTwist(t); }; box.appendChild(b); }); });
+    }
+    function insertTwist(t){ try{ var inp=document.getElementById("input"); if(inp){ inp.value=(inp.value?inp.value+" ":"")+t; inp.focus(); } }catch(e){} try{ var m=document.getElementById("twistModal"); if(m) m.classList.remove("show"); }catch(e){} }
+    function rollTwist(){ var cats=Object.keys(TWISTS); var cat=cats[Math.floor(Math.random()*cats.length)]; var arr=TWISTS[cat]; insertTwist(arr[Math.floor(Math.random()*arr.length)]); }
+    // custom flavors
+    function openFlavorBuilder(){ var m=document.getElementById("flavorModal"); if(m) m.classList.add("show"); }
+    function saveCustomFlavor(){ var nm=(document.getElementById("cfName")&&document.getElementById("cfName").value||"").trim()||"My flavour";
+      var a=(document.getElementById("cfA")&&document.getElementById("cfA").value)||"#ff5a7a";
+      var a2=(document.getElementById("cfA2")&&document.getElementById("cfA2").value)||"#7fd8e8";
+      var a3=(document.getElementById("cfA3")&&document.getElementById("cfA3").value)||"#b18aff";
+      var id="cf_"+Date.now(); var obj={name:nm,a:a,a2:a2,a3:a3,glowA:sodaHexToRgba(a,.6),glowB:sodaHexToRgba(a2,.6),glowC:sodaHexToRgba(a3,.5),bg:[sodaLighten(a,.8),sodaLighten(a2,.8),sodaLighten(a3,.8),sodaLighten(a2,.9)]};
+      state.ui.customFlavors=state.ui.customFlavors||{}; state.ui.customFlavors[id]=obj; SODA_FLAVORS[id]=obj;
+      try{ save(); }catch(e){} try{ renderFlavorChips(); }catch(e){} refreshFlavChatSel(); try{ applyFlavor(id); }catch(e){}
+      var m=document.getElementById("flavorModal"); if(m) m.classList.remove("show"); try{ toast("Flavour saved 🎨"); }catch(e){}
+    }
+    // status dots
+    function applyStatusDots(){ try{ var th=cur(); if(!th) return; var msgs=th.messages||[]; var active=""; for(var i=msgs.length-1;i>=0;i--){ if(msgs[i].role!=="user"){ active=msgs[i].speaker||""; break; } }
+      var nodes=document.querySelectorAll("#chat .msg.char");
+      for(var j=0;j<nodes.length;j++){ var nd=nodes[j]; var who=nd.querySelector(".who"); var av=nd.querySelector(".sideAv"); if(!av||!who) continue; var nm=(who.textContent||"").trim(); var on=(nm&&active&&nm===active);
+        var dot=av.querySelector(".statusdot");
+        if(on){ if(!dot){ dot=document.createElement("span"); dot.className="statusdot"; av.appendChild(dot); } } else { if(dot){ try{dot.remove();}catch(e){} } }
+      }
+    }catch(e){}
+    }
+    // wiring
+    document.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest("[data-qa]"):null; if(!b) return;
+      if(b.getAttribute("data-qa")!=="twists") return;
+      try{ var m=document.getElementById("quickMore"); if(m) m.classList.remove("show"); }catch(x){}
+      renderTwists(); var tm=document.getElementById("twistModal"); if(tm) tm.classList.add("show");
+    });
+    var addBtn=document.getElementById("flavorAddBtn"); if(addBtn) addBtn.onclick=openFlavorBuilder;
+    var cfSave=document.getElementById("cfSave"); if(cfSave) cfSave.onclick=saveCustomFlavor;
+    var cfCancel=document.getElementById("cfCancel"); if(cfCancel) cfCancel.onclick=function(){ var m=document.getElementById("flavorModal"); if(m) m.classList.remove("show"); };
+    var twc=document.getElementById("twistClose"); if(twc) twc.onclick=function(){ var m=document.getElementById("twistModal"); if(m) m.classList.remove("show"); };
+    var twr=document.getElementById("twRoll"); if(twr) twr.onclick=rollTwist;
+    var fcs=document.getElementById("flavChatSel"); if(fcs) fcs.onchange=function(){ try{ var th=cur(); if(th){ th.flavor=(fcs.value==="_global")?"":fcs.value; save(); } }catch(e){} applyThreadFlavor(); };
+    // observe chat for status dots
+    try{ var chat=document.getElementById("chat"); if(chat){ var mo=new MutationObserver(function(){ setTimeout(applyStatusDots,0); }); mo.observe(chat,{childList:true,subtree:true}); } }catch(e){}
+    // init
+    try{ refreshFlavChatSel(); }catch(e){}
+    try{ renderFlavorChips(); }catch(e){}
+    try{ applyThreadFlavor(); }catch(e){}
+    setTimeout(applyStatusDots, 400);
+    try{ setInterval(function(){ try{ if(state.activeId!==_lastAid){ _lastAid=state.activeId; applyThreadFlavor(); setTimeout(applyStatusDots,120); } }catch(e){} }, 1200); }catch(e){}
+  })();
+
+  /* ===== Build 118: account view ===== */
+  function openAccount(){
+    try{ if(!state.ui.account) state.ui.account={name:"",email:"",password:""}; }catch(e){}
+    var a=(state.ui&&state.ui.account)||{};
+    var cloud=document.getElementById("acctCloud");
+    if(cloud){ try{ var em=(typeof sbUserEmail!=="undefined"&&sbUserEmail)||""; if(em){ cloud.innerHTML="☁️ Cloud Sync: signed in as <b>"+esc(em)+"</b>"; } else { var cfg=null; try{ cfg=JSON.parse(localStorage.getItem("sodapop.sb.cfg")||"null"); }catch(e){} cloud.innerHTML=(cfg&&cfg.url)?("☁️ Cloud Sync: configured but not signed in"):"☁️ Cloud Sync: not set up (optional)"; } }catch(e){} }
+    var nm=document.getElementById("acctName"); if(nm) nm.value=a.name||"";
+    var em2=document.getElementById("acctEmail"); if(em2) em2.value=a.email||((typeof sbUserEmail!=="undefined"&&sbUserEmail)||"");
+    var pw=document.getElementById("acctPass"); if(pw){ pw.value=a.password||""; pw.type="password"; }
+    var m=document.getElementById("accountModal"); if(m) m.classList.add("show");
+  }
+  function saveAccount(){
+    var a={name:"",email:"",password:""};
+    var nm=document.getElementById("acctName"); if(nm) a.name=nm.value;
+    var em=document.getElementById("acctEmail"); if(em) a.email=em.value;
+    var pw=document.getElementById("acctPass"); if(pw) a.password=pw.value;
+    state.ui.account=a; try{ save(); }catch(e){} try{ toast("Account saved 👤"); }catch(e){} var m=document.getElementById("accountModal"); if(m) m.classList.remove("show");
+  }
+  (function(){
+    var ab=document.getElementById("accountBtn"); if(ab) ab.onclick=openAccount;
+    var cl=document.getElementById("acctClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("accountModal"); if(m) m.classList.remove("show"); };
+    var sv=document.getElementById("acctSave"); if(sv) sv.onclick=saveAccount;
+    var ey=document.getElementById("acctEye"); if(ey) ey.onclick=function(){ var pw=document.getElementById("acctPass"); if(pw){ pw.type=(pw.type==="password")?"text":"password"; } };
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
