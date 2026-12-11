@@ -526,6 +526,46 @@
   .bubble.moondlg .dlg{color:#7d6bd6;font-weight:700;text-shadow:0 0 8px rgba(255,221,120,.95),0 0 3px rgba(255,221,120,.7),0 0 1px rgba(130,100,200,.5);}
   .bubble.moondlg em.rp{color:#8f7ad0;}
 </style>
+<style id="cz-css">
+  /* ===== Build 86: Customization Studio ===== */
+  body{letter-spacing:var(--letter-space,.2px);}
+  .chat{gap:var(--bub-gap,6px);}
+  .bubble{padding:var(--bub-pad-y,16px) var(--bub-pad-x,22px);opacity:var(--bub-opacity,1);}
+  .msg.char{max-width:var(--bubble-maxw,97%);}
+  .msg.user{max-width:var(--bubble-maxw,95%);}
+  .time,.msect-time{color:var(--time-color,#a9a9bd);}
+  body.hideav .sideAv{display:none!important;}
+  body.hidetime .time,body.hidetime .msect-time{display:none!important;}
+  .cz-sec{font-weight:800;font-size:.82em;color:#7a5c9e;margin:18px 0 6px;border-left:4px solid #c3b6ff;padding-left:8px;}
+  .cz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+  .cz-vibe{border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.8em;padding:14px 8px;border-radius:14px;color:#f4f4ff;box-shadow:0 4px 12px rgba(140,150,190,.22);}
+  .cz-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+  .cz-row label{flex:0 0 40%;font-size:.82em;font-weight:600;color:#555;}
+  .cz-row input[type=range]{flex:1;min-width:0;}
+  .cz-row input[type=color]{width:46px;height:34px;border:none;background:none;cursor:pointer;flex:0 0 auto;padding:0;}
+  .cz-row select,.cz-row input[type=text]{flex:1;min-width:0;font:inherit;font-size:.82em;padding:8px 10px;border-radius:10px;border:2px solid rgba(200,210,235,.9);background:#fff;}
+  .cz-val{font-size:.72em;opacity:.6;width:52px;text-align:right;flex:0 0 auto;}
+  .cz-chk{display:flex;align-items:center;gap:8px;font-size:.86em;font-weight:700;color:#555;margin:10px 0;cursor:pointer;}
+  .cz-chk input{width:18px;height:18px;}
+</style>
+<style id="is-css">
+  /* ===== Build 87: Image Studio ===== */
+  #imgStudioModal .sheet{max-width:560px;}
+  .is-prompt{width:100%;min-height:74px;font:inherit;font-size:.9em;padding:12px;border-radius:14px;border:2px solid rgba(200,210,235,.9);background:#fff;resize:vertical;}
+  .is-row{display:flex;gap:8px;align-items:center;margin:8px 0;}
+  .is-row label{flex:0 0 30%;font-size:.82em;font-weight:600;color:#555;}
+  .is-row select,.is-row input{flex:1;min-width:0;font:inherit;font-size:.82em;padding:8px 10px;border-radius:10px;border:2px solid rgba(200,210,235,.9);background:#fff;}
+  .is-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .is-actions button{flex:1 1 auto;}
+  #isResultBox{display:flex;align-items:center;justify-content:center;min-height:130px;border-radius:16px;background:linear-gradient(160deg,#f3f0ff,#fff);border:1px dashed rgba(180,170,230,.7);margin-top:10px;overflow:hidden;position:relative;padding:6px;}
+  #isResult{max-width:100%;max-height:58vh;border-radius:14px;display:none;}
+  .is-spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(160,150,220,.3);border-top-color:#8f7fc9;animation:isspin 1s linear infinite;}
+  @keyframes isspin{to{transform:rotate(360deg);}}
+  #isStatus{font-size:.8em;color:#6b6b7d;margin-top:6px;min-height:1.2em;}
+  .is-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .is-thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(150,160,200,.25);cursor:pointer;transition:transform .12s;}
+  .is-thumbs img:hover{transform:scale(1.06);}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -613,6 +653,8 @@
         <button class="home-card accent" data-tab="tools"><span class="hc-em">🧰</span><span class="hc-lbl">Tools</span><span class="hc-sub">writing helpers</span></button>
         <button class="home-card accent" data-tab="settings"><span class="hc-em">⚙️</span><span class="hc-lbl">Settings</span><span class="hc-sub">brain · sync · look</span></button>
         <button class="home-card accent" id="colorsHome"><span class="hc-em">🎨</span><span class="hc-lbl">Colors</span><span class="hc-sub">bubbles &amp; text</span></button>
+        <button class="home-card accent" id="customHome"><span class="hc-em">🎛️</span><span class="hc-lbl">Customize</span><span class="hc-sub">fonts · bubbles · bg</span></button>
+        <button class="home-card accent" id="imgStudioHome"><span class="hc-em">🖼️</span><span class="hc-lbl">Image Studio</span><span class="hc-sub">make &amp; save art</span></button>
       </div>
     </div>
     <div data-panel="world" style="display:none;"><div id="worldBible"></div></div>
@@ -628,6 +670,8 @@
     <div data-panel="tools" style="display:none;">
       <div class="btn-row"><button class="btn" id="sidekickBtn" style="background:linear-gradient(135deg,#7fd8e8,#ffb6d5);">🧚 Soda Sprite — your little helper</button></div>
       <div class="btn-row"><button class="btn" id="colorsBtn2" style="background:linear-gradient(135deg,#c8b3f0,#ffe6a0);">🎨 Colors &amp; bubbles</button></div>
+      <div class="btn-row"><button class="btn" id="customBtn2" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio</button></div>
+      <div class="btn-row"><button class="btn" id="imgStudioBtn" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — make &amp; save art</button></div>
       <details class="grp" open>
         <summary>🧠 Memory &amp; continuity</summary>
         <div class="grp-body">
@@ -667,6 +711,8 @@
       <div class="btn-row"><button class="btn" id="brainBtn" style="background:linear-gradient(135deg,#c3b6ff,#7fd8e8);">⚙️ AI brain &amp; API key</button></div>
       <div class="btn-row"><button class="btn" id="syncBtn" style="background:linear-gradient(135deg,#7fd8e8,#a5c8ff);">☁️ Cloud sync — save to an account</button></div>
       <div class="btn-row"><button class="btn" id="looksBtn" style="background:linear-gradient(135deg,#ffb6d5,#c3b6ff);">🎨 Looks &amp; vibes — colors, bubbles &amp; fun</button></div>
+      <div class="btn-row"><button class="btn" id="customBtn3" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — all the knobs</button></div>
+      <div class="btn-row"><button class="btn" id="imgStudioBtn2" style="background:linear-gradient(135deg,#ffc2e0,#7fd8e8);">🖼️ Image Studio — free AI art</button></div>
       <div class="hint" style="margin:10px 4px;">Your AI key, cloud account, and visual looks live here. All optional — the app works offline without them.</div>
     </div>
     <div data-panel="cast" style="display:none;">
@@ -688,6 +734,7 @@
       <div id="userList"></div>
     </div>
     <div data-panel="look" style="display:none;">
+      <div class="btn-row"><button class="btn" id="customBtn" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — fonts · bubbles · background</button></div>
       <div class="field"><label>Text size — bigger is easier to read</label><input type="range" id="fontRange" min="0.9" max="1.35" step="0.05" value="1"></div>
       <div class="field"><label>Reading font (dyslexia-friendly)</label><select id="readFont"><option value="">App font</option><option value="lexend">Lexend</option><option value="atkinson">Atkinson Hyperlegible</option><option value="comic">Comic Neue</option></select></div>
       <div class="field"><label>Line spacing <span class="av-size-val" id="lineSpV">1.75</span></label><input type="range" id="lineSpace" min="1.4" max="2.5" step="0.05" value="1.75"></div>
@@ -886,6 +933,98 @@
     <input type="file" id="lookFile" accept=".json,application/json" style="display:none;">
   </div>
 </div>
+<div class="modal" id="imgStudioModal">
+  <div class="sheet">
+    <h3>🖼️ Image Studio — free AI art</h3>
+    <div class="hint" style="margin-bottom:8px;">Type what you want, tap <b>Generate</b>, then <b>Save</b> the picture. Runs free in your browser — no account, no key. <span style="opacity:.7;">(This is the browser-friendly cousin of Bing Image Creator; a real Bing/DALL·E button needs a signed-in Microsoft server a saved page isn't allowed to call.)</span></div>
+    <textarea id="isPrompt" class="is-prompt" placeholder="Describe the picture — e.g. a moonlit rabbit spirit in a cherry-blossom garden, soft pastel, glowing, cinematic"></textarea>
+    <div class="is-row"><label>Style</label><select id="isStyle">
+      <option value="">None</option>
+      <option value="photorealistic, 8k, highly detailed, cinematic lighting, sharp focus">Photorealistic</option>
+      <option value="digital illustration, soft pastel colors, clean lines, pixar style">Illustration</option>
+      <option value="anime, manga style, vibrant, detailed eyes, studio quality">Anime</option>
+      <option value="watercolor painting, soft washes, paper texture, dreamy">Watercolor</option>
+      <option value="3d render, octane, soft lighting, cute, cozy">3D cute</option>
+      <option value="cinematic film still, dramatic lighting, film grain, depth of field">Cinematic</option>
+    </select></div>
+    <div class="is-row"><label>Size</label><select id="isSize">
+      <option value="1024x1024">Square 1:1</option>
+      <option value="832x1216">Portrait 3:4</option>
+      <option value="1216x832">Landscape 4:3</option>
+      <option value="768x1344">Tall 9:16 (phone)</option>
+      <option value="1344x768">Wide 16:9</option>
+    </select></div>
+    <details style="margin:6px 0;">
+      <summary style="cursor:pointer;font-size:.82em;font-weight:700;color:#7a5c9e;">⚙️ Advanced</summary>
+      <div class="is-row"><label>Model</label><select id="isModel"><option value="flux">Flux (best)</option><option value="turbo">Turbo (fast)</option></select></div>
+      <div class="is-row"><label>Seed</label><input id="isSeed" type="text" placeholder="blank = random"></div>
+      <label class="cz-chk"><input type="checkbox" id="isNologo" checked> Remove watermark (nologo)</label>
+      <label class="cz-chk"><input type="checkbox" id="isEnhance"> Auto-enhance prompt</label>
+      <div class="is-row"><label>Custom URL</label><input id="isEndpoint" type="text" placeholder="optional: https://…/prompt/{prompt}?width={width}"></div>
+    </details>
+    <div class="is-actions"><button class="btn" id="isGo" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">✨ Generate</button><button class="btn soft" id="isRandom" style="flex:0 0 auto;">🎲 Surprise me</button></div>
+    <div id="isStatus"></div>
+    <div id="isResultBox"><div class="is-spin" id="isSpin" style="display:none;"></div><img id="isResult" alt=""></div>
+    <div class="is-actions" id="isResultActions" style="display:none;">
+      <button class="btn soft" id="isSave">⬇ Save image</button>
+      <button class="btn soft" id="isOpen">↗ Open full size</button>
+      <button class="btn soft" id="isCopy">🔗 Copy URL</button>
+    </div>
+    <div class="is-actions" id="isResultActions2" style="display:none;">
+      <button class="btn soft" id="isBg">🖼️ Use as chat background</button>
+      <button class="btn soft" id="isSend">📤 Send to chat</button>
+    </div>
+    <div class="is-thumbs" id="isThumbs"></div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="isClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="customModal">
+  <div class="sheet">
+    <h3>🎛️ Customization Studio</h3>
+    <div class="hint" style="margin-bottom:6px;">Every knob here changes the look live on this device and saves automatically. Grouped: vibes · fonts · bubbles · colors · background · layout.</div>
+    <div class="cz-sec">✨ One-tap vibes</div>
+    <div class="cz-grid" id="czVibes"></div>
+    <div class="cz-sec">🔤 Typography</div>
+    <div class="cz-row"><label>Font family</label><select id="czFont">
+      <option value="">App default (round)</option>
+      <option value="sans">Clean sans</option>
+      <option value="serif">Serif (storybook)</option>
+      <option value="mono">Monospace</option>
+      <option value="slab">Slab / typewriter</option>
+    </select></div>
+    <div class="cz-row"><label>Letter spacing</label><input type="range" id="czLetter" min="-0.5" max="2" step="0.1"><span class="cz-val" id="czLetterV">0.2px</span></div>
+    <div class="cz-sec">🫧 Bubbles &amp; spacing</div>
+    <div class="cz-row"><label>Corner radius</label><input type="range" id="czRadius" min="0" max="30" step="1"><span class="cz-val" id="czRadiusV">20px</span></div>
+    <div class="cz-row"><label>Padding ↕</label><input type="range" id="czPadY" min="6" max="30" step="1"><span class="cz-val" id="czPadYV">16px</span></div>
+    <div class="cz-row"><label>Padding ↔</label><input type="range" id="czPadX" min="8" max="40" step="1"><span class="cz-val" id="czPadXV">22px</span></div>
+    <div class="cz-row"><label>Max width</label><input type="range" id="czMaxw" min="60" max="100" step="1"><span class="cz-val" id="czMaxwV">95%</span></div>
+    <div class="cz-row"><label>Message gap</label><input type="range" id="czGap" min="0" max="24" step="1"><span class="cz-val" id="czGapV">6px</span></div>
+    <div class="cz-row"><label>Bubble opacity</label><input type="range" id="czOpacity" min="0.5" max="1" step="0.02"><span class="cz-val" id="czOpacityV">100%</span></div>
+    <label class="cz-chk"><input type="checkbox" id="czHideAv"> Hide avatars</label>
+    <label class="cz-chk"><input type="checkbox" id="czHideTime"> Hide timestamps</label>
+    <div class="cz-sec">💬 Global text colors <span style="font-weight:400;font-size:.85em;opacity:.6;">(per-character colors still win)</span></div>
+    <div class="cz-row"><label>Dialogue “…”</label><input type="color" id="czDlg"><button class="btn soft" id="czDlgClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <div class="cz-row"><label>Action *…*</label><input type="color" id="czRp"><button class="btn soft" id="czRpClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <div class="cz-row"><label>Time / meta</label><input type="color" id="czTime"><button class="btn soft" id="czTimeClear" style="flex:0 0 auto;padding:6px 10px;font-size:.72em;">Auto</button></div>
+    <div class="cz-sec">🖼️ Chat background</div>
+    <div class="cz-row"><label>Mode</label><select id="czBgMode">
+      <option value="default">Default (theme)</option>
+      <option value="solid">Solid color</option>
+      <option value="gradient">Gradient</option>
+      <option value="image">Image URL</option>
+    </select></div>
+    <div class="cz-row" id="czBgSolidRow"><label>Color</label><input type="color" id="czBgColor"></div>
+    <div class="cz-row" id="czBgGradRow"><label>Gradient</label><input type="color" id="czBgC1"><input type="color" id="czBgC2"><input type="range" id="czBgAngle" min="0" max="360" step="5"><span class="cz-val" id="czBgAngleV">160°</span></div>
+    <div class="cz-row" id="czBgImgRow"><label>Image URL</label><input type="text" id="czBgImage" placeholder="https://… .jpg / .png"></div>
+    <div class="cz-row" id="czBgImgRow2"><label>Image blur</label><input type="range" id="czBgBlur" min="0" max="20" step="1"><span class="cz-val" id="czBgBlurV">0px</span></div>
+    <div class="cz-row" id="czBgImgRow3"><label>Image dim</label><input type="range" id="czBgDim" min="0" max="80" step="5"><span class="cz-val" id="czBgDimV">25%</span></div>
+    <div class="cz-sec">⚡ Layout presets</div>
+    <div class="cz-grid"><button class="btn soft" id="czCompact">Compact 🧱</button><button class="btn soft" id="czCozy">Cozy 🛋️</button></div>
+    <div class="row" style="margin-top:16px;"><button class="btn-ghost" id="czReset" style="flex:1;">↺ Reset all</button><button class="btn-ghost" id="czClose" style="flex:1;">Close</button></div>
+    <div class="row"><button class="btn soft" id="czExport" style="flex:1;">⬇ Export file</button><button class="btn soft" id="czImport" style="flex:1;">⬆ Import file</button></div>
+    <input type="file" id="czFile" accept=".json,application/json" style="display:none;">
+  </div>
+</div>
 <div class="modal" id="syncModal">
   <div class="sheet">
     <h3>☁️ Cloud sync</h3>
@@ -1033,7 +1172,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="82"; /* Build 82: cleaned up Studio drawer layout - split into clear categories: "Your story" (Chats/Cast/NPCs/Lore/You/Look) + "Tools & setup". Chats panel now just chats (+ new/import/chat-settings); all tool accordions moved to a dedicated 🧰 Tools panel; AI brain/Cloud sync/Looks moved to a ⚙️ Settings panel. switchTab SEC/TITLE extended with tools+settings. B81: URL auto-clean. B80: cloud sync. */
+  const BUILD="87"; /* Build 82: cleaned up Studio drawer layout - split into clear categories: "Your story" (Chats/Cast/NPCs/Lore/You/Look) + "Tools & setup". Chats panel now just chats (+ new/import/chat-settings); all tool accordions moved to a dedicated 🧰 Tools panel; AI brain/Cloud sync/Looks moved to a ⚙️ Settings panel. switchTab SEC/TITLE extended with tools+settings. B81: URL auto-clean. B80: cloud sync. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1052,6 +1191,8 @@
     if(state.ui.bubbleShape===undefined) state.ui.bubbleShape="22";
     if(state.ui.bubbleTheme===undefined) state.ui.bubbleTheme="soda";
     if(state.ui.sound===undefined) state.ui.sound=true;
+    if(state.ui.custom===undefined) state.ui.custom={};
+    if(!Array.isArray(state.ui.imgHistory)) state.ui.imgHistory=[];
     if(state.ui.colorPalettes===undefined){
       state.ui.colorPalettes=[
         {name:"🌙 Yutu — Moon", colors:{mode:"custom",c1:"#ece5ff",c2:"#fff7dc",angle:"135",text:"#3a3a4a",dlg:"#7d6bd6",rp:"#8f7ad0",border:"#c8b9f0",borderW:"1",glow:"#ffdd78",glowBlur:"14"}},
@@ -1627,10 +1768,10 @@
     let loc=""; for(let i=(th.messages||[]).length-1;i>=0;i--){ const mm=th.messages[i]; if(mm&&mm.loc){ loc=mm.loc; break; } } if(!loc && g.location) loc=g.location;
     const last=(th.messages||[]).slice(-6).map(m=>((m.role==="user")?"You":(m.speaker||"Narrator"))+": "+String((m&&m.text)||"").slice(0,220)).join("\n");
     const list=cand.map(c=>"- "+c.name+(c.note?(" — "+String(c.note).replace(/\s+/g," ").slice(0,70)):(c.personality?(" — "+String(c.personality).replace(/\s+/g," ").slice(0,70)):""))).join("\n");
-    const cap=Math.max(1,Math.min(8,parseInt(g.castSpeakCount,10)||4));
-    const sys="You are a casting director for an interactive roleplay. Decide which characters are PHYSICALLY PRESENT in the current scene and would plausibly act or speak right now. Be strict: include a character ONLY if they are actually in this location. Anyone elsewhere (home, work, asleep, another city) must be excluded. Reply with ONLY a JSON array of names copied EXACTLY from the candidate list, e.g. [\"Name One\",\"Name Two\"]. Include at most "+cap+" names. When unsure, prefer characters already in the scene or just mentioned.";
+    const cap=Math.max(1,Math.min(9,cand.length));
+    const sys="You are a casting director for an interactive roleplay. Decide which characters are PHYSICALLY PRESENT in the current scene and would plausibly act or speak right now. Be strict: include a character ONLY if they are actually in this location. Anyone elsewhere (home, work, asleep, another city) must be excluded. Reply with ONLY a JSON array of names copied EXACTLY from the candidate list, e.g. [\"Name One\",\"Name Two\"]. Include EVERY character who is genuinely in this location right now (up to "+cap+"). Do not shrink the list to make room for speakers - presence is about who is physically there, not how many talk. When unsure, prefer characters already in the scene or just mentioned.";
     const usr="STORY: "+String(g.description||"").slice(0,500)+"\nCURRENT LOCATION: "+(loc||"unknown")+(sum.length?("\nTHE PLAYER IS DIRECTLY ADDRESSING: "+sum.join(", ")+" (include them)"):"")+"\nCANDIDATES:\n"+list+"\nLAST MESSAGES:\n"+last+"\n\nReturn the JSON array of who is present now:";
-    try{ const out=await apiChat([{role:"system",content:sys},{role:"user",content:usr}],0.2); return parseNameArray(out,cand); }catch(e){ return null; } }
+    try{ const out=await apiChat([{role:"system",content:sys},{role:"user",content:usr}],0.2); const picked=parseNameArray(out,cand)||[]; (th.cast||[]).forEach(function(c){ if(c.enabled!==false && presenceOf(c)==="here" && !picked.some(function(p){return String(p).toLowerCase()===String(c.name).toLowerCase();})) picked.push(c.name); }); return picked; }catch(e){ return null; } }
   function buildSpeakers(th){ const smart=!!(th.general&&th.general.smartCast); const out=[];
     (th.cast||[]).forEach(c=>{ if(c.enabled===false) return; const _sm=(th._summon||[]).some(n=>_nmEq(n,c.name)); if(presenceOf(c)==="off" && !_sm) return; if(!smart && c.scene===false && !_sm) return; out.push({name:c.name,kind:"cast",ref:c,importance:(c.importance||"main")}); });
     (th.npcs||[]).forEach(n=>{ if(n.enabled!==false && npcActive(th,n)) out.push({name:n.name,kind:"npc",ref:n,importance:(n.importance||"main")}); });
@@ -2031,6 +2172,11 @@
     if(g.reminder)p+="\n\nIMPORTANT STORY RULES: "+g.reminder;
     if(g.narrativeStyle==="Custom"&&g.narrativeCustom)p+="\nNarration style: "+g.narrativeCustom;
     p+=contentRules(g);
+    try{ let _loc=""; for(let _i=(th.messages||[]).length-1;_i>=0;_i--){ const _mm=th.messages[_i]; if(_mm&&_mm.loc){ _loc=_mm.loc; break; } } if(!_loc&&g.location) _loc=g.location;
+      const _present=(th.cast||[]).filter(function(c){ return c.enabled!==false && isHere(th,c); }).map(function(c){ return c.name; });
+      if(_present.length){ p+="\n\nSCENE CASTING - WHO IS PHYSICALLY PRESENT: "+(_loc?("["+_loc+"] "):"")+uname+" is here with "+_present.join(", ")+". Only these characters may speak or act in this scene. Everyone else is elsewhere right now - do NOT write them into this scene or have them appear/speak until the story moves to them (they may only reach "+uname+" remotely, e.g. by phone/message)."; }
+      else { p+="\n\nSCENE CASTING - WHO IS PHYSICALLY PRESENT: "+(_loc?("["+_loc+"] "):"")+"Only "+uname+" is physically here. No other character is in this scene - do NOT have any other character appear or speak until the story moves to them; others may only contact "+uname+" remotely (phone/message/account)."; }
+    }catch(e){}
     const roles=[];
     (th.cast||[]).forEach(c=>{ if(c.name===whoName) return; const role=String(c.note||c.personality||"").replace(/^Role:\s*/i,"").replace(/\s+/g," ").slice(0,110); const _ant=isAntag(c); roles.push(c.name+(role?" — "+role:"")+(_ant?" [NOT in the current scene — antagonist/threat, acts from a distance, do not have them chat casually with "+uname+"]":(!isHere(th,c)?" [OFF-SCREEN right now — not physically in this scene; do NOT have them appear, speak, act or wander in until the story moves to them]":""))); });
     if(roles.length)p+="\n\nOTHER CHARACTERS & THEIR ROLES:\n- "+roles.join("\n- ");
@@ -2899,13 +3045,95 @@
   function applyChatStyle(){
     const root=document.documentElement;
     const wp=state.ui.wallpaper||"none"; root.style.setProperty("--wallpaper", wp!=="none"&&WALLS[wp]?WALLS[wp]():"none"); root.style.setProperty("--wallpaper-size", wp==="grid"?"16px 16px":"auto");
-    root.style.setProperty("--msg-radius",(state.ui.bubbleShape||"22")+"px");
+    root.style.setProperty("--msg-radius",((state.ui.custom&&state.ui.custom.bubRadius!=null&&state.ui.custom.bubRadius!=="")?state.ui.custom.bubRadius:(state.ui.bubbleShape||"22"))+"px");
     const th=BUB_THEMES[state.ui.bubbleTheme||"soda"]||BUB_THEMES.soda;
     root.style.setProperty("--bubble-char-bg",th.char); root.style.setProperty("--bubble-user-bg",th.user);
     const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
     set("wallSel",wp); set("bubShapeSel",state.ui.bubbleShape||"22"); set("bubThemeSel",state.ui.bubbleTheme||"soda"); set("soundSel",state.ui.sound===false?"off":"on");
   }
-  function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); applyDeclutter(); }
+    /* ===== Build 86: Customization Studio (core) ===== */
+  const CUSTOM_DEF={
+    font:"", letter:0.2, dlgColor:"", rpColor:"", timeColor:"",
+    bubRadius:null, padY:16, padX:22, maxw:null, gap:6, opacity:1, blur:0,
+    hideAv:false, hideTime:false,
+    bgMode:"default", bgColor:"#fdf6ee", bgC1:"#e9f7ff", bgC2:"#ffe9f5", bgAngle:160,
+    bgImage:"", bgBlur:0, bgDim:25
+  };
+  function applyCustomBG(c){
+    var tb=document.getElementById("themebg"); if(!tb) return;
+    var mode=(c&&c.bgMode)||"default";
+    tb.style.filter=""; tb.style.transform="";
+    if(mode==="default"){
+      tb.style.opacity="";
+      if(state.ui.lookP && state.ui.lookP.bg){ tb.style.display="block"; tb.style.background=state.ui.lookP.bg; tb.style.backgroundSize="cover"; }
+      else { tb.style.display="none"; tb.style.background=""; }
+      return;
+    }
+    tb.style.display="block"; tb.style.opacity="1";
+    if(mode==="solid"){ tb.style.background=(c.bgColor||"#fdf6ee"); tb.style.backgroundSize="cover"; }
+    else if(mode==="gradient"){ tb.style.background="linear-gradient("+(c.bgAngle!=null?c.bgAngle:160)+"deg,"+(c.bgC1||"#e9f7ff")+","+(c.bgC2||"#ffe9f5")+")"; }
+    else if(mode==="image"){
+      var dim=Math.max(0,Math.min(0.9,((c.bgDim!=null?c.bgDim:0))/100));
+      var img=String(c.bgImage||"").replace(/'/g,"%27");
+      tb.style.background="linear-gradient(rgba(0,0,0,"+dim+"),rgba(0,0,0,"+dim+")), url('"+img+"') center/cover no-repeat";
+      if(c.bgBlur){ tb.style.filter="blur("+c.bgBlur+"px)"; tb.style.transform="scale(1.1)"; }
+    }
+  }
+  function applyCustom(){
+    var root=document.documentElement;
+    var c=Object.assign({},CUSTOM_DEF,(state.ui&&state.ui.custom)||{});
+    var FONTS={ "":"", round:'"Segoe UI Rounded","SF Pro Rounded",-apple-system,"Trebuchet MS",system-ui,sans-serif',
+      sans:'-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
+      serif:'Georgia,"Iowan Old Style","Times New Roman",serif',
+      mono:'ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace',
+      slab:'"Rockwell","Roboto Slab","Courier New",Georgia,serif' };
+    var fam=FONTS[c.font]||"";
+    var _r=(state.ui.reading||{});
+    if(!_r.font){ try{ document.body.style.fontFamily=fam||""; }catch(e){} }
+    root.style.setProperty("--letter-space",(c.letter!=null?c.letter:0.2)+"px");
+    if(c.dlgColor){ root.style.setProperty("--dlg-color",c.dlgColor); } else { root.style.removeProperty("--dlg-color"); }
+    if(c.rpColor){ root.style.setProperty("--rp-color",c.rpColor); } else { root.style.removeProperty("--rp-color"); }
+    if(c.timeColor){ root.style.setProperty("--time-color",c.timeColor); } else { root.style.removeProperty("--time-color"); }
+    if(c.bubRadius!=null && c.bubRadius!==""){ root.style.setProperty("--msg-radius",c.bubRadius+"px"); }
+    root.style.setProperty("--bub-pad-y",(c.padY!=null?c.padY:16)+"px");
+    root.style.setProperty("--bub-pad-x",(c.padX!=null?c.padX:22)+"px");
+    if(c.maxw!=null && c.maxw!==""){ root.style.setProperty("--bubble-maxw",c.maxw+"%"); } else { root.style.removeProperty("--bubble-maxw"); }
+    root.style.setProperty("--bub-gap",(c.gap!=null?c.gap:6)+"px");
+    root.style.setProperty("--bub-opacity",(c.opacity!=null?c.opacity:1));
+    root.style.setProperty("--bub-blur",(c.blur||0)+"px");
+    try{ document.body.classList.toggle("hideav",!!c.hideAv); document.body.classList.toggle("hidetime",!!c.hideTime); }catch(e){}
+    applyCustomBG(c);
+  }
+  function updateCzBgRows(){
+    var mEl=document.getElementById("czBgMode"); var m=mEl?mEl.value:"default";
+    function sh(id,on){ var el=document.getElementById(id); if(el) el.style.display=on?"flex":"none"; }
+    sh("czBgSolidRow",m==="solid"); sh("czBgGradRow",m==="gradient");
+    sh("czBgImgRow",m==="image"); sh("czBgImgRow2",m==="image"); sh("czBgImgRow3",m==="image");
+  }
+  function syncCustomUI(){
+    var c=Object.assign({},CUSTOM_DEF,(state.ui&&state.ui.custom)||{});
+    function S(id,v){ var el=document.getElementById(id); if(el) el.value=v; }
+    function T(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+    function Ck(id,v){ var el=document.getElementById(id); if(el) el.checked=!!v; }
+    S("czFont",c.font||"");
+    S("czLetter",c.letter!=null?c.letter:0.2); T("czLetterV",(c.letter!=null?c.letter:0.2)+"px");
+    S("czRadius",c.bubRadius!=null?c.bubRadius:20); T("czRadiusV",(c.bubRadius!=null?c.bubRadius:20)+"px");
+    S("czPadY",c.padY!=null?c.padY:16); T("czPadYV",(c.padY!=null?c.padY:16)+"px");
+    S("czPadX",c.padX!=null?c.padX:22); T("czPadXV",(c.padX!=null?c.padX:22)+"px");
+    S("czMaxw",c.maxw!=null?c.maxw:95); T("czMaxwV",(c.maxw!=null?c.maxw:95)+"%");
+    S("czGap",c.gap!=null?c.gap:6); T("czGapV",(c.gap!=null?c.gap:6)+"px");
+    S("czOpacity",c.opacity!=null?c.opacity:1); T("czOpacityV",Math.round((c.opacity!=null?c.opacity:1)*100)+"%");
+    S("czBlur",c.blur||0); T("czBlurV",(c.blur||0)+"px");
+    Ck("czHideAv",c.hideAv); Ck("czHideTime",c.hideTime);
+    S("czDlg",c.dlgColor||"#1f6e8c"); S("czRp",c.rpColor||"#8a5cb0"); S("czTime",c.timeColor||"#a9a9bd");
+    S("czBgMode",c.bgMode||"default"); S("czBgColor",c.bgColor||"#fdf6ee");
+    S("czBgC1",c.bgC1||"#e9f7ff"); S("czBgC2",c.bgC2||"#ffe9f5");
+    S("czBgAngle",c.bgAngle!=null?c.bgAngle:160); T("czBgAngleV",(c.bgAngle!=null?c.bgAngle:160)+"°");
+    S("czBgImage",c.bgImage||""); S("czBgBlur",c.bgBlur||0); T("czBgBlurV",(c.bgBlur||0)+"px");
+    S("czBgDim",c.bgDim!=null?c.bgDim:25); T("czBgDimV",(c.bgDim!=null?c.bgDim:25)+"%");
+    try{ updateCzBgRows(); }catch(e){}
+  }
+function applyLook(){ document.documentElement.style.setProperty("--font-scale",state.ui.scale); $("#fontRange").value=state.ui.scale; $("#fizzSel").value=state.ui.fizz; const _sc=document.getElementById("showCoverSel"); if(_sc) _sc.value=(state.ui.showCover===false?"off":"on"); applyReading(); makeBubbles(); applyAvatarStyle(); applyChatStyle(); applyClean(); applyDeclutter(); try{ applyCustom(); }catch(e){} }
   function applyClean(){ try{ document.body.classList.toggle("reading", !!state.ui.clean); const cs=document.getElementById("cleanSel"); if(cs) cs.checked=!!state.ui.clean; }catch(e){} }
   function applyDeclutter(){ try{ var u=state.ui; document.body.classList.toggle("calm", !!u.calm); document.body.classList.toggle("paper", !!u.paper); document.body.classList.toggle("slim", !!u.slim); document.body.classList.toggle("onestop", !!u.onestop); document.body.classList.toggle("peopletap", !!u.peopletap); document.body.classList.toggle("groupsame", !!u.groupsame); document.body.classList.toggle("twotone", !!u.twotone); document.body.classList.toggle("widthcap", !!u.widthcap); if(!u.peopletap) document.body.classList.remove("peopleOpen"); var map={calmSel:"calm",paperSel:"paper",slimSel:"slim",onestopSel:"onestop",peopletapSel:"peopletap",groupsameSel:"groupsame",twotoneSel:"twotone",widthcapSel:"widthcap",gallerySel:"gallery"}; Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el) el.checked=!!u[map[id]]; }); }catch(e){} }
   function applyReading(){ try{ const r=state.ui.reading||{}; const rf=r.font||""; const fam= rf==="lexend"?'"Lexend",system-ui,sans-serif': rf==="atkinson"?'"Atkinson Hyperlegible",system-ui,sans-serif': rf==="comic"?'"Comic Neue",system-ui,sans-serif':''; document.body.style.fontFamily=fam||""; const ls=parseFloat(r.line)||1.75; document.documentElement.style.setProperty("--msg-leading",ls); const sel=document.getElementById("readFont"); if(sel) sel.value=rf; const lr=document.getElementById("lineSpace"); if(lr) lr.value=ls; const lv=document.getElementById("lineSpV"); if(lv) lv.textContent=ls.toFixed(2); }catch(e){} }
@@ -3375,11 +3603,13 @@
   ];
   function applyLook2(){
     const root=document.documentElement; const p=state.ui.lookP; const tb=document.getElementById("themebg");
-    if(p&&p.bg){ if(tb){ tb.style.display="block"; tb.style.background=p.bg; tb.style.backgroundSize="cover"; }
+    const _cgb=(state.ui.custom&&state.ui.custom.bgMode&&state.ui.custom.bgMode!=="default");
+    if(_cgb){ try{ applyCustomBG(state.ui.custom); }catch(e){} }
+    if(p&&p.bg){ if(tb&&!_cgb){ tb.style.display="block"; tb.style.background=p.bg; tb.style.backgroundSize="cover"; }
       root.style.setProperty("--accent",p.accent||"#7fd8e8"); root.style.setProperty("--accent2",p.accent2||"#ffb6d5");
       if(p.bchar) root.style.setProperty("--bubble-char-bg",p.bchar); if(p.buser) root.style.setProperty("--bubble-user-bg",p.buser);
-      if(p.radius!=null) root.style.setProperty("--msg-radius",p.radius+"px");
-    } else { if(tb){ tb.style.display="none"; tb.style.background=""; tb.classList.remove("drift"); }
+      if(p.radius!=null&&!_cgb) root.style.setProperty("--msg-radius",p.radius+"px");
+    } else { if(tb&&!_cgb){ tb.style.display="none"; tb.style.background=""; tb.classList.remove("drift"); }
       root.style.removeProperty("--accent"); root.style.removeProperty("--accent2"); try{ applyChatStyle(); }catch(e){} }
     try{ makeBubbles(); }catch(e){}
   }
@@ -3573,6 +3803,133 @@
     try{ var c=sbCfg(); if(c.url&&c.key){ sbClient().then(function(cl){ return sbGetUser(cl); }).then(function(u){ if(u&&u.email){ sbUserEmail=u.email; renderSync(); } }).catch(function(){}); } }catch(e){} }
   (function(){ var b=document.getElementById("syncBtn"); if(b) b.onclick=sbOpen; var cl=document.getElementById("syncClose"); if(cl) cl.onclick=function(){ var m=document.getElementById("syncModal"); if(m) m.classList.remove("show"); }; var sm=document.getElementById("syncModal"); if(sm) sm.addEventListener("click",function(e){ if(e.target===sm) sm.classList.remove("show"); }); })();
   try{ setInterval(function(){ try{ var c=sbCfg(); if(!c.url||!c.key||c.autosync===false||!sbUserEmail) return; var payload=JSON.stringify(sbExportState()); if(payload===_sbLastPush) return; sbPush(true).catch(function(){}); }catch(e){} }, 4500); }catch(e){}
+  /* ===== Build 86: Customization Studio wiring ===== */
+  (function(){
+    function CS(){ if(!state.ui.custom) state.ui.custom={}; return state.ui.custom; }
+    function gid(id){ return document.getElementById(id); }
+    function after(){ try{ save(); }catch(e){} try{ applyCustom(); }catch(e){} }
+    function bindRange(id, key, valId, unit, fmt){
+      var el=gid(id); if(!el) return;
+      el.oninput=function(){ var v=parseFloat(el.value); if(!isFinite(v)) return; CS()[key]=v; if(valId){ var vv=gid(valId); if(vv) vv.textContent=(fmt?fmt(v):v)+(unit||""); } after(); };
+    }
+    function bindColor(id, key){ var el=gid(id); if(!el) return; el.oninput=function(){ CS()[key]=el.value; after(); }; }
+    function bindChk(id, key){ var el=gid(id); if(!el) return; el.onchange=function(){ CS()[key]=el.checked; after(); }; }
+    function bindSelect(id, key, cb){ var el=gid(id); if(!el) return; el.onchange=function(){ CS()[key]=el.value; if(cb) cb(); after(); }; }
+    function bindText(id, key){ var el=gid(id); if(!el) return; el.oninput=function(){ CS()[key]=el.value; after(); }; }
+    bindSelect("czFont","font");
+    bindRange("czLetter","letter","czLetterV","px");
+    bindRange("czRadius","bubRadius","czRadiusV","px");
+    bindRange("czPadY","padY","czPadYV","px");
+    bindRange("czPadX","padX","czPadXV","px");
+    bindRange("czMaxw","maxw","czMaxwV","%");
+    bindRange("czGap","gap","czGapV","px");
+    bindRange("czOpacity","opacity","czOpacityV","",function(v){return Math.round(v*100)+"%";});
+    bindRange("czBlur","blur","czBlurV","px");
+    bindChk("czHideAv","hideAv");
+    bindChk("czHideTime","hideTime");
+    bindColor("czDlg","dlgColor"); bindColor("czRp","rpColor"); bindColor("czTime","timeColor");
+    bindSelect("czBgMode","bgMode",function(){ try{ updateCzBgRows(); }catch(e){} });
+    bindColor("czBgColor","bgColor");
+    bindColor("czBgC1","bgC1"); bindColor("czBgC2","bgC2");
+    bindRange("czBgAngle","bgAngle","czBgAngleV","°");
+    bindText("czBgImage","bgImage");
+    bindRange("czBgBlur","bgBlur","czBgBlurV","px");
+    bindRange("czBgDim","bgDim","czBgDimV","%");
+    function clearKey(key, colorId){ CS()[key]=""; var el=gid(colorId); if(el) el.value="#cccccc"; after(); try{ toast("Set to auto — follows each character 🎨"); }catch(e){} }
+    var d1=gid("czDlgClear"); if(d1) d1.onclick=function(){ clearKey("dlgColor","czDlg"); };
+    var d2=gid("czRpClear"); if(d2) d2.onclick=function(){ clearKey("rpColor","czRp"); };
+    var d3=gid("czTimeClear"); if(d3) d3.onclick=function(){ clearKey("timeColor","czTime"); };
+    var VIBES=[
+      {name:"🌙 Midnight", bg:["#1b2233","#2b2140"], set:{font:"sans",bgMode:"gradient",bgAngle:160,dlgColor:"#9fd0ff",rpColor:"#c9b3ff",timeColor:"#8b93b5",bubRadius:18,padY:16,padX:22,maxw:90,gap:8,opacity:1,blur:0}},
+      {name:"📜 Parchment", bg:["#f6efdf","#efe4cc"], set:{font:"serif",bgMode:"solid",bgColor:"#f6efdf",dlgColor:"#8a5a2b",rpColor:"#7a6a4a",timeColor:"#a99a78",bubRadius:10,padY:16,padX:22,maxw:90,gap:8,opacity:1,blur:0}},
+      {name:"💜 Neon", bg:["#160a2b","#2a0f3a"], set:{font:"sans",bgMode:"gradient",bgAngle:150,dlgColor:"#7dffd0",rpColor:"#ff8fd0",timeColor:"#9a86c9",bubRadius:20,padY:16,padX:22,maxw:92,gap:8,opacity:0.96,blur:6}},
+      {name:"🌸 Pastel", bg:["#e9f7ff","#ffe9f5"], set:{font:"round",bgMode:"gradient",bgAngle:160,dlgColor:"#c2568f",rpColor:"#7a5bd0",timeColor:"#b0a9c9",bubRadius:22,padY:16,padX:22,maxw:92,gap:8,opacity:1,blur:0}},
+      {name:"🖥️ Terminal", bg:["#0d1117","#0d1117"], set:{font:"mono",bgMode:"solid",bgColor:"#0d1117",dlgColor:"#7ee787",rpColor:"#79c0ff",timeColor:"#8b949e",bubRadius:4,padY:14,padX:20,maxw:94,gap:4,opacity:1,blur:0}}
+    ];
+    function renderVibes(){ var box=gid("czVibes"); if(!box) return; box.innerHTML="";
+      VIBES.forEach(function(v){ var b=document.createElement("button"); b.type="button"; b.className="cz-vibe"; b.textContent=v.name;
+        b.style.background="linear-gradient(135deg,"+v.bg[0]+","+v.bg[1]+")"; b.style.color=(v.name.indexOf("Parchment")>=0||v.name.indexOf("Pastel")>=0)?"#4a3a2a":"#f4f4ff";
+        b.onclick=function(){ var c=CS(); Object.assign(c, v.set); after(); syncCustomUI(); try{ toast("Vibe: "+v.name); }catch(e){} };
+        box.appendChild(b); }); }
+    var compact=gid("czCompact"); if(compact) compact.onclick=function(){ Object.assign(CS(),{padY:10,padX:16,gap:3,maxw:80,bubRadius:14}); after(); syncCustomUI(); };
+    var cozy=gid("czCozy"); if(cozy) cozy.onclick=function(){ Object.assign(CS(),{padY:20,padX:26,gap:12,maxw:92,bubRadius:24}); after(); syncCustomUI(); };
+    var rst=gid("czReset"); if(rst) rst.onclick=function(){ if(!confirm("Reset all customization to defaults?")) return; state.ui.custom={}; after(); syncCustomUI(); try{ toast("Customization reset ↺"); }catch(e){} };
+    function openCustom(){ syncCustomUI(); renderVibes(); try{ applyCustom(); }catch(e){} var m=gid("customModal"); if(m) m.classList.add("show"); }
+    ["customBtn","customBtn2","customBtn3","customHome"].forEach(function(id){ var el=gid(id); if(el) el.onclick=openCustom; });
+    var clz=gid("czClose"); if(clz) clz.onclick=function(){ var m=gid("customModal"); if(m) m.classList.remove("show"); };
+    var cm=gid("customModal"); if(cm) cm.addEventListener("click",function(e){ if(e.target===cm) cm.classList.remove("show"); });
+    var ex=gid("czExport"); if(ex) ex.onclick=function(){ try{ download(JSON.stringify({custom:state.ui.custom||{}},null,2),"sodapop-customization.json"); toast("Exported ⬇"); }catch(e){ toast("Export failed"); } };
+    var im=gid("czImport"); if(im) im.onclick=function(){ var f=gid("czFile"); if(f) f.click(); };
+    var cf=gid("czFile"); if(cf) cf.onchange=async function(e){ var file=e.target.files[0]; if(!file) return; try{ var o=JSON.parse(await file.text()); if(o&&o.custom){ state.ui.custom=Object.assign({},CUSTOM_DEF,o.custom); after(); syncCustomUI(); toast("Imported ✨"); } else { toast("No customization found in file"); } }catch(err){ toast("Couldn't read that file"); } e.target.value=""; };
+    try{ syncCustomUI(); }catch(e){}
+  })();
+
+  /* ===== Build 87: Image Studio wiring ===== */
+  (function(){
+    function g(id){ return document.getElementById(id); }
+    var curUrl="";
+    function buildUrl(){
+      var prompt=(g("isPrompt")&&g("isPrompt").value||"").trim();
+      if(!prompt) return "";
+      var style=(g("isStyle")&&g("isStyle").value)||"";
+      var full=style?(prompt+", "+style):prompt;
+      var size=((g("isSize")&&g("isSize").value)||"1024x1024").split("x"); var wd=size[0], ht=size[1];
+      var model=(g("isModel")&&g("isModel").value)||"flux";
+      var seed=(g("isSeed")&&g("isSeed").value||"").trim(); if(!/^[0-9]+$/.test(seed)) seed=String(Math.floor(Math.random()*1e9));
+      var nologo=(g("isNologo")&&g("isNologo").checked)?"true":"false";
+      var enhance=(g("isEnhance")&&g("isEnhance").checked)?"true":"false";
+      var ep=(g("isEndpoint")&&g("isEndpoint").value||"").trim();
+      if(ep){ return ep.replace("{prompt}",encodeURIComponent(full)).replace("{width}",wd).replace("{height}",ht).replace("{seed}",seed).replace("{model}",model); }
+      return "https://image.pollinations.ai/prompt/"+encodeURIComponent(full)+"?width="+wd+"&height="+ht+"&model="+model+"&seed="+seed+"&nologo="+nologo+"&enhance="+enhance+"&referrer=sodapopstories";
+    }
+    function setStatus(t){ var s=g("isStatus"); if(s) s.textContent=t||""; }
+    function showSpin(b){ var sp=g("isSpin"); if(sp) sp.style.display=b?"block":"none"; }
+    function showActions(b){ var a=g("isResultActions"), c=g("isResultActions2"); if(a) a.style.display=b?"flex":"none"; if(c) c.style.display=b?"flex":"none"; }
+    function gen(){
+      var url=buildUrl();
+      if(!url){ setStatus("Type a prompt first \u270D\uFE0F"); try{ toast("Type a prompt first \u270D\uFE0F"); }catch(e){} return; }
+      curUrl=url; var img=g("isResult");
+      if(img) img.style.display="none"; showSpin(true); showActions(false);
+      setStatus("Painting your picture\u2026 a few seconds \u23F3");
+      if(img){
+        img.onload=function(){ showSpin(false); img.style.display="block"; setStatus("Done! Save it below \u2B07"); showActions(true); pushHist(url); };
+        img.onerror=function(){ showSpin(false); img.style.display="none"; setStatus("That one failed or timed out \u2014 tap Generate again."); };
+        img.src=url;
+      }
+    }
+    function pushHist(url){ try{ state.ui.imgHistory=state.ui.imgHistory||[]; state.ui.imgHistory.unshift({url:url,ts:Date.now()}); state.ui.imgHistory=state.ui.imgHistory.slice(0,12); save(); renderThumbs(); }catch(e){} }
+    function loadUrl(url){
+      curUrl=url; var img=g("isResult"); if(!img) return;
+      img.style.display="none"; showSpin(true); showActions(false); setStatus("Loading\u2026");
+      img.onload=function(){ showSpin(false); img.style.display="block"; setStatus("Loaded"); showActions(true); };
+      img.onerror=function(){ showSpin(false); setStatus("Couldn't load that image."); };
+      img.src=url;
+    }
+    function renderThumbs(){ var box=g("isThumbs"); if(!box) return; box.innerHTML=""; (state.ui&&state.ui.imgHistory||[]).forEach(function(it){ var im=document.createElement("img"); im.src=it.url; im.title="click to view"; im.onclick=function(){ loadUrl(it.url); }; box.appendChild(im); }); }
+    function saveImg(){
+      if(!curUrl) return; setStatus("Saving\u2026");
+      try{
+        fetch(curUrl,{mode:"cors"}).then(function(r){ if(!r.ok) throw new Error("x"); return r.blob(); }).then(function(blob){
+          var a=document.createElement("a"); var u=URL.createObjectURL(blob);
+          a.href=u; a.download="sodapop-art-"+Date.now()+".jpg"; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} },5000);
+          setStatus("Saved to your device \u2B07"); try{ toast("Image saved \u2B07"); }catch(e){}
+        }).catch(function(){ window.open(curUrl,"_blank"); setStatus("Opened in a new tab \u2014 long-press / right-click to save \uD83D\uDE42"); });
+      }catch(e){ try{ window.open(curUrl,"_blank"); }catch(_){} }
+    }
+    var go=g("isGo"); if(go) go.onclick=gen;
+    var rnd=g("isRandom"); if(rnd) rnd.onclick=function(){ var ideas=["a moon rabbit spirit in a cherry-blossom garden, soft pastel, glowing, cinematic","a cozy rainy-night bedroom with fairy lights, warm, 3d cute","a golden phoenix soaring over a neon city, cinematic","a tiny pastel fox curled in a teacup, watercolor","an ethereal wolf under a full moon, misty forest, cinematic","pastel sky with floating islands and whales, dreamy"]; var p=g("isPrompt"); if(p) p.value=ideas[Math.floor(Math.random()*ideas.length)]; gen(); };
+    var sv=g("isSave"); if(sv) sv.onclick=saveImg;
+    var op=g("isOpen"); if(op) op.onclick=function(){ if(curUrl) window.open(curUrl,"_blank"); };
+    var cp=g("isCopy"); if(cp) cp.onclick=function(){ if(!curUrl) return; try{ navigator.clipboard.writeText(curUrl); toast("URL copied \uD83D\uDD17"); }catch(e){ setStatus(curUrl); } };
+    var bg=g("isBg"); if(bg) bg.onclick=function(){ if(!curUrl) return; try{ state.ui.custom=Object.assign({},(state.ui.custom||{})); state.ui.custom.bgMode="image"; state.ui.custom.bgImage=curUrl; if(state.ui.custom.bgDim==null) state.ui.custom.bgDim=25; save(); try{ applyCustom(); }catch(e){} try{ applyLook2(); }catch(e){} toast("Chat background set \uD83D\uDDBC\uFE0F"); }catch(e){} };
+    var sd=g("isSend"); if(sd) sd.onclick=function(){ if(!curUrl) return; try{ var t=cur(); if(!t){ toast("Open a chat first"); return; } var u=(typeof activeUser==="function")?activeUser(t):null; t.messages.push({role:"user",text:"",image:curUrl,speaker:(u?u.chatName:"You"),id:uid("msg"),ts:Date.now()}); t.updatedAt=Date.now(); save(); renderChat(); toast("Sent to chat \uD83D\uDCE4"); }catch(e){ toast("Couldn't send to chat"); } };
+    function openImg(){ try{ renderThumbs(); }catch(e){} var m=g("imgStudioModal"); if(m) m.classList.add("show"); }
+    ["imgStudioBtn","imgStudioBtn2","imgStudioHome"].forEach(function(id){ var el=g(id); if(el) el.onclick=openImg; });
+    var cl=g("isClose"); if(cl) cl.onclick=function(){ var m=g("imgStudioModal"); if(m) m.classList.remove("show"); };
+    var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
+  })();
+
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
   // if a thread is active, make sure reply target valid
   { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
