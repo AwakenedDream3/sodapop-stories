@@ -251,7 +251,8 @@
   body[data-frame="neon"] .msg .avatar,body[data-frame="neon"] .pface .pf-av{box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 16px rgba(127,216,232,.85),0 0 26px rgba(195,182,255,.5);}
   body[data-frame="double"] .msg .avatar,body[data-frame="double"] .pface .pf-av{outline:2px solid var(--av-border,#fff);outline-offset:3px;}
   .av-size-val{font-size:.66em;color:var(--ink-soft);font-weight:800;margin-left:8px;}
-  .ver{font-size:.52em;font-weight:800;background:rgba(255,255,255,.9);color:#8f8fa6;padding:2px 7px;border-radius:9px;align-self:flex-start;margin-top:3px;box-shadow:var(--shadow-soft);letter-spacing:.3px;}
+  .ver{font-size:.58em;font-weight:800;background:rgba(255,255,255,.92);color:#7a5c9e;padding:3px 8px;border-radius:10px;align-self:flex-start;margin-top:3px;box-shadow:var(--shadow-soft);letter-spacing:.4px;cursor:pointer;border:1px solid rgba(200,185,240,.6);}
+  .ver:active{transform:scale(.94);}
   .fab.i4{background:linear-gradient(135deg,#8de0b6,#7fd8e8);}
   .brand-txt .title{cursor:pointer;}
   .brand-txt .title::after{content:" ▾";opacity:.5;font-size:.8em;}
@@ -565,6 +566,10 @@
   .is-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
   .is-thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(150,160,200,.25);cursor:pointer;transition:transform .12s;}
   .is-thumbs img:hover{transform:scale(1.06);}
+<style id="ver-css">
+  #verChangelog .vc{display:flex;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(200,190,240,.4);margin-bottom:6px;font-size:.84em;line-height:1.45;}
+  #verChangelog .vc b{flex:0 0 auto;color:#7a5c9e;}
+  #verChangelog .vc.latest{background:linear-gradient(135deg,#eef7ff,#f3ecff);border-color:#c8b3f0;box-shadow:0 3px 10px rgba(160,150,220,.18);}
 </style>
 </head>
 <body data-frame="none">
@@ -582,7 +587,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v?</span>
+    <span class="ver" id="verTag">v87</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -772,7 +777,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">?</span> · tap to confirm updates</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">87</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -978,6 +983,16 @@
     <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="isClose" style="flex:1;">Close</button></div>
   </div>
 </div>
+<div class="modal" id="verModal">
+  <div class="sheet" style="max-width:470px;">
+    <h3>🫧 SodaPop Stories</h3>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">87</span></div>
+    <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
+    <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
+    <div id="verChangelog"></div>
+    <div class="row" style="margin-top:14px;"><button class="btn-ghost" id="verClose" style="flex:1;">Close</button></div>
+  </div>
+</div>
 <div class="modal" id="customModal">
   <div class="sheet">
     <h3>🎛️ Customization Studio</h3>
@@ -1172,7 +1187,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="87"; /* Build 82: cleaned up Studio drawer layout - split into clear categories: "Your story" (Chats/Cast/NPCs/Lore/You/Look) + "Tools & setup". Chats panel now just chats (+ new/import/chat-settings); all tool accordions moved to a dedicated 🧰 Tools panel; AI brain/Cloud sync/Looks moved to a ⚙️ Settings panel. switchTab SEC/TITLE extended with tools+settings. B81: URL auto-clean. B80: cloud sync. */
+  const BUILD="87"; /* Build 87: + 🖼️ Image Studio (free Pollinations/Flux art: prompt→save, send-to-chat, use-as-background) and clearer versioning (visible v87 badge + What's-new popup). B86: 🎛️ Customization Studio (fonts, bubbles, global colors, chat bg, vibes). B83: 📜 World Bible panel. B82: drawer split Your story / Tools & setup. B81: SB URL auto-clean. B80: cloud sync. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3930,10 +3945,33 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
+  /* ===== Build 87: version / what's-new ===== */
+  (function(){
+    var CHANGES=[
+      {b:87,t:"🖼️ Image Studio — type a prompt, make & save free AI art; send to a chat or use it as your chat background"},
+      {b:86,t:"🎛️ Customization Studio — fonts, letter-spacing, bubble shape/padding, global colors, chat backgrounds, one-tap vibes"},
+      {b:83,t:"📜 World Bible — see the whole cast, lore & profiles at a glance"},
+      {b:82,t:"🍹 Cleaner Studio drawer — 'Your story' vs 'Tools & setup', plus a Colors card"}
+    ];
+    function openVersion(){
+      var latest=CHANGES.length?CHANGES[0].b:BUILD;
+      var numEl=document.getElementById("verModalNum"); if(numEl) numEl.textContent=BUILD;
+      var st=document.getElementById("verModalState");
+      if(st){ st.innerHTML=(String(BUILD)===String(latest))?"✅ You're on the latest build — this is the newest version.":"⚠️ A newer build may be available."; }
+      var box=document.getElementById("verChangelog");
+      if(box){ box.innerHTML=""; CHANGES.forEach(function(c){ var d=document.createElement("div"); d.className="vc"+(String(c.b)===String(BUILD)?" latest":""); d.innerHTML="<b>B"+c.b+"</b><span>"+esc(c.t)+"</span>"; box.appendChild(d); }); }
+      var m=document.getElementById("verModal"); if(m) m.classList.add("show");
+    }
+    var vt=document.getElementById("verTag"); if(vt){ vt.onclick=openVersion; vt.title="SodaPop Stories — build "+BUILD+". Tap for what's new"; }
+    var bnm=document.getElementById("buildNum"); if(bnm){ bnm.style.cursor="pointer"; bnm.onclick=openVersion; }
+    var c=document.getElementById("verClose"); if(c) c.onclick=function(){ var m=document.getElementById("verModal"); if(m) m.classList.remove("show"); };
+    var mm=document.getElementById("verModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
+  })();
+
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
   // if a thread is active, make sure reply target valid
-  { const vt=document.getElementById("verTag"); if(vt) vt.textContent="v"+BUILD; const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; }
-  setTimeout(()=>{ try{ toast("✅ SodaPop updated · Build "+BUILD); }catch(e){} }, 500);
+  { const vt=document.getElementById("verTag"); if(vt){ vt.textContent="v"+BUILD; vt.title="SodaPop Stories — build "+BUILD+". Tap for what's new"; } const bn=document.getElementById("buildNum"); if(bn) bn.textContent=BUILD; try{ document.body.setAttribute("data-build",BUILD); document.title="SodaPop Stories — v"+BUILD; }catch(e){} }
+  setTimeout(function(){ try{ if(String(state.ui.lastBuild)!==String(BUILD)){ toast("✅ Updated to Build "+BUILD+" — tap v"+BUILD+" for what's new"); state.ui.lastBuild=BUILD; try{ save(); }catch(e){} } }catch(e){} }, 500);
   if(cur()) renderWhoRow();
   function _w(id,fn){ const el=document.getElementById(id); if(el) el.onclick=fn; }
   try{ updateBackupBadge(); }catch(e){}
