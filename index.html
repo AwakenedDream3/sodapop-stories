@@ -614,6 +614,25 @@
   #custTabs{background:linear-gradient(#fff,var(--cream,#fffaf2));}
   .cust-tab{box-shadow:0 1px 4px rgba(150,160,200,.22);}
 </style>
+<style id="nav-css">
+  .stdnav{position:sticky;top:0;z-index:7;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px 0 10px;margin:0 -2px 4px;background:linear-gradient(#fff,var(--cream,#fffaf2));border-bottom:1px solid rgba(210,220,240,.55);scrollbar-width:thin;}
+  .stdnav::-webkit-scrollbar{height:5px;}
+  .stdnav::-webkit-scrollbar-thumb{background:rgba(180,200,230,.6);border-radius:9px;}
+  .navpill{flex:0 0 auto;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.72em;padding:9px 12px;border-radius:12px;background:#eef1fb;color:#5a5a72;white-space:nowrap;box-shadow:0 1px 3px rgba(150,160,200,.18);display:flex;align-items:center;gap:4px;transition:transform .1s,box-shadow .15s;border:1px solid rgba(210,220,240,.5);}
+  .navpill:active{transform:scale(.95);}
+  .navpill.active{background:linear-gradient(135deg,#c8b3f0,#7fd8e8);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(140,150,220,.38);}
+  #drawerBack{display:none!important;}
+</style>
+<style id="nav2-css">
+  .char-segs{display:flex;gap:6px;margin:6px 0 12px;background:#eef1fb;padding:4px;border-radius:14px;}
+  .char-seg{flex:1;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:.82em;padding:10px 6px;border-radius:11px;background:transparent;color:#5a5a72;white-space:nowrap;letter-spacing:.01em;}
+  .char-seg.active{background:#fff;color:#7a5c9e;box-shadow:0 2px 8px rgba(150,160,200,.28);}
+  .char-group{animation:none;}
+  [data-panel="tools"] .btn-row,[data-panel="settings"] .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  [data-panel="tools"] .btn,[data-panel="settings"] .btn{font-size:.78em !important;padding:12px 10px !important;border-radius:14px !important;line-height:1.22;white-space:normal;}
+  [data-panel="tools"] .btn-row .btn:only-child,[data-panel="settings"] .btn-row .btn:only-child{grid-column:1 / -1;}
+  [data-panel="tools"] details.grp,[data-panel="settings"] details.grp{border-radius:14px;}
+</style>
 </head>
 <body data-frame="none">
 <div id="themebg"></div>
@@ -630,7 +649,7 @@
         <div class="status" id="chatStatus">import a backup or start a new chat</div>
       </div>
     </div>
-    <span class="ver" id="verTag">v95</span>
+    <span class="ver" id="verTag">v97</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
 
@@ -685,27 +704,8 @@
   <div class="drawer-head"><button class="icon-btn" id="drawerBack" style="display:none;width:38px;height:38px;font-size:17px;">‹</button><h2 id="drawerTitle">Your Studio</h2>
     <button class="icon-btn" id="closeDrawer" style="width:38px;height:38px;font-size:17px;">✕</button></div>
   <div class="drawer-body">
-    <div id="drawerHome" class="home-wrap">
-      <div class="home-sec">📚 Your story</div>
-      <div class="home-grid">
-        <button class="home-card" data-tab="chats"><span class="hc-em">💬</span><span class="hc-lbl">Chats</span><span class="hc-sub">stories &amp; messages</span></button>
-        <button class="home-card" data-tab="cast"><span class="hc-em">🎭</span><span class="hc-lbl">Cast</span><span class="hc-sub">main characters</span></button>
-        <button class="home-card" data-tab="npcs"><span class="hc-em">👥</span><span class="hc-lbl">NPCs</span><span class="hc-sub">side characters</span></button>
-        <button class="home-card" data-tab="lore"><span class="hc-em">📖</span><span class="hc-lbl">Lore</span><span class="hc-sub">world &amp; rules</span></button>
-        <button class="home-card" data-tab="world"><span class="hc-em">📜</span><span class="hc-lbl">World Bible</span><span class="hc-sub">cast · lore · at a glance</span></button>
-        <button class="home-card" data-tab="you"><span class="hc-em">🙋</span><span class="hc-lbl">You</span><span class="hc-sub">your profile</span></button>
-        <button class="home-card" data-tab="look"><span class="hc-em">🌷</span><span class="hc-lbl">Look</span><span class="hc-sub">theme &amp; layout</span></button>
-      </div>
-      <div class="home-sec">🧰 Tools &amp; setup</div>
-      <div class="home-grid">
-        <button class="home-card accent" data-tab="tools"><span class="hc-em">🧰</span><span class="hc-lbl">Tools</span><span class="hc-sub">writing helpers</span></button>
-        <button class="home-card accent" data-tab="settings"><span class="hc-em">⚙️</span><span class="hc-lbl">Settings</span><span class="hc-sub">brain · sync · look</span></button>
-        <button class="home-card accent" id="colorsHome"><span class="hc-em">🎨</span><span class="hc-lbl">Colors</span><span class="hc-sub">bubbles &amp; text</span></button>
-        <button class="home-card accent" id="customHome"><span class="hc-em">🎛️</span><span class="hc-lbl">Customize</span><span class="hc-sub">fonts · bubbles · bg</span></button>
-        <button class="home-card accent" id="imgStudioHome"><span class="hc-em">🖼️</span><span class="hc-lbl">Image Studio</span><span class="hc-sub">make &amp; save art</span></button>
-        <button class="home-card accent" id="bubbleHome"><span class="hc-em">🫧</span><span class="hc-lbl">Bubbles</span><span class="hc-sub">shape · size · colour</span></button>
-      </div>
-    </div>
+    <div class="stdnav" id="stdnav"><button class="navpill active" data-nav="chats">💬 Chats</button><button class="navpill" data-nav="characters">👥 Characters</button><button class="navpill" data-nav="lore">📖 Lore</button><button class="navpill" data-nav="world">📜 World</button><button class="navpill" data-nav="look">🌷 Look</button><button class="navpill" data-nav="tools">🧰 Tools</button><button class="navpill" data-nav="settings">⚙️ Settings</button></div>
+    <div id="drawerHome" class="home-wrap" style="display:none;"></div>
     <div data-panel="world" style="display:none;"><div id="worldBible"></div></div>
     <div data-panel="chats" style="display:none;">
       <div class="studio-quick">
@@ -766,23 +766,30 @@
       <div class="btn-row"><button class="btn" id="bubbleBtn2" style="background:linear-gradient(135deg,#a5c8ff,#ffb6d5);">🫧 Bubble Studio — bubbles &amp; colours</button></div>
       <div class="hint" style="margin:10px 4px;">Your AI key, cloud account, and visual looks live here. All optional — the app works offline without them.</div>
     </div>
-    <div data-panel="cast" style="display:none;">
-      <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button><button class="btn soft" id="galleryBtn">🖼️ Gallery</button></div>
-      <div class="hint" style="margin:2px 4px 8px;">⭐ <b>Cast = MAIN characters</b> — they reply most. Use ⇄ to move someone to NPCs.</div>
-      <div id="castList"></div>
-    </div>
-    <div data-panel="npcs" style="display:none;">
-      <div class="btn-row"><button class="btn alt" id="newNpcBtn">＋ New NPC</button><button class="btn soft" id="enableNpcsBtn" title="NPCs appear only when their name comes up — tap to switch them all on">👁️ Enable all</button></div>
-      <div class="hint" style="margin:2px 4px 8px;">👥 <b>NPCs = SECONDARY characters</b> — they reply less. Use ⇄ to make someone a main (Cast).</div>
-      <div id="npcList"></div>
+    <div data-panel="characters" style="display:none;">
+      <div class="char-segs" id="charSegs">
+        <button class="char-seg active" data-seg="cast">🎭 Cast</button>
+        <button class="char-seg" data-seg="npcs">👥 NPCs</button>
+        <button class="char-seg" data-seg="you">🙋 You</button>
+      </div>
+      <div class="char-group" data-seggrp="cast">
+        <div class="btn-row"><button class="btn alt" id="newCastBtn">＋ New character</button><button class="btn soft" id="galleryBtn">🖼️ Gallery</button></div>
+        <div class="hint" style="margin:2px 4px 8px;">⭐ <b>Cast = MAIN characters</b> — they reply most. Use ⇄ to move someone to NPCs.</div>
+        <div id="castList"></div>
+      </div>
+      <div class="char-group" data-seggrp="npcs" style="display:none;">
+        <div class="btn-row"><button class="btn alt" id="newNpcBtn">＋ New NPC</button><button class="btn soft" id="enableNpcsBtn" title="NPCs appear only when their name comes up — tap to switch them all on">👁️ Enable all</button></div>
+        <div class="hint" style="margin:2px 4px 8px;">👥 <b>NPCs = SECONDARY characters</b> — they reply less. Use ⇄ to make someone a main (Cast).</div>
+        <div id="npcList"></div>
+      </div>
+      <div class="char-group" data-seggrp="you" style="display:none;">
+        <div class="btn-row"><button class="btn alt" id="newUserBtn">＋ New user profile</button></div>
+        <div id="userList"></div>
+      </div>
     </div>
     <div data-panel="lore" style="display:none;">
       <div class="btn-row"><button class="btn alt" id="newLoreBtn">＋ New lore entry</button></div>
       <div id="loreList"></div>
-    </div>
-    <div data-panel="you" style="display:none;">
-      <div class="btn-row"><button class="btn alt" id="newUserBtn">＋ New user profile</button></div>
-      <div id="userList"></div>
     </div>
     <div data-panel="look" style="display:none;">
       <div class="btn-row"><button class="btn" id="customBtn" style="background:linear-gradient(135deg,#c8b3f0,#7fd8e8);">🎛️ Customization Studio — fonts · bubbles · background</button></div>
@@ -824,7 +831,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">95</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">97</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1037,7 +1044,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">95</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">97</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1331,7 +1338,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="95"; /* Build 95: text/font + background-fizz preset galleries with live previews (12 text, 10 fizz). Now every category has preview cards. B94: bubble/avatar/bg/layout preset galleries + Avatars tab. B93: bg from gallery. B92: Customize hub. B91: 30 palettes. B90: fizz custom. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
+  const BUILD="97"; /* Build 97: cleaner Studio — Cast/NPCs/You merged into one Characters tab (segmented), removed the big home-card grid + big tool cards (now compact), 7 clean pills, Studio opens straight to Chats. B96: persistent nav pills. B95: text+fizz preset previews. B94: preset galleries + Avatars tab. B93: bg from gallery. B92: Customize hub. B91: 30 palettes. B90: fizz. B89: Bubble Studio. B88: Image Studio watermark crop. B87: Image Studio. B86: Customization Studio. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -3153,18 +3160,29 @@
   $("#fileInput").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const txt=await f.text(); importJSON(JSON.parse(txt)); closeDrawer(); }catch(err){ toast("Couldn't read that file — is it a valid backup JSON?"); } e.target.value=""; };
 
   /* ---------- drawer + tabs ---------- */
-  function openDrawer(){ $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
+  function openDrawer(){ try{ if(typeof switchTab==="function") switchTab("chats"); }catch(e){} $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeDrawer(){ $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
   function switchTab(name){
-    var SEC=["chats","cast","npcs","world","lore","you","look","tools","settings"]; var TITLE={chats:"💬 Chats",cast:"🎭 Cast",npcs:"👥 NPCs",lore:"📖 Lore",world:"📜 World Bible",you:"🙋 You",look:"🌷 Look",tools:"🧰 Tools",settings:"⚙️ Settings"};
+    if(name==="home"){ name="chats"; }
+    var _seg=null;
+    if(name==="cast"||name==="npcs"||name==="you"){ _seg=name; name="characters"; }
+    var SEC=["chats","characters","world","lore","look","tools","settings"];
+    var TITLE={chats:"\uD83D\uDCAC Chats",characters:"\uD83D\uDC65 Characters",lore:"\uD83D\uDCD6 Lore",world:"\uD83D\uDCDC World",look:"\uD83C\uDF37 Look",tools:"\uD83E\uDDF0 Tools",settings:"\u2699\uFE0F Settings"};
     var isSec=SEC.indexOf(name)>=0;
-    document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active",t.dataset.tab===name); });
     document.querySelectorAll(".home-card").forEach(function(c){ c.classList.toggle("active",c.dataset.tab===name); });
+    document.querySelectorAll(".navpill").forEach(function(nv){ var on=(nv.getAttribute("data-nav")===name); nv.classList.toggle("active",on); if(on){ try{ nv.scrollIntoView({inline:"center",block:"nearest"}); }catch(e){} } });
     document.querySelectorAll("[data-panel]").forEach(function(p){ p.style.display=(isSec && p.getAttribute("data-panel")===name)?"block":"none"; });
-    var home=document.getElementById("drawerHome"); if(home) home.style.display=isSec?"none":"block";
-    var back=document.getElementById("drawerBack"); if(back) back.style.display=isSec?"grid":"none";
+    var home=document.getElementById("drawerHome"); if(home) home.style.display="none";
+    var back=document.getElementById("drawerBack"); if(back) back.style.display="none";
     var title=document.getElementById("drawerTitle"); if(title) title.textContent=isSec?(TITLE[name]||"Your Studio"):"Your Studio";
-    if(name==="cast")renderCast(); if(name==="npcs")renderNpc(); if(name==="lore")renderLore(); if(name==="world")renderWorld(); if(name==="you")renderYou(); if(name==="chats")renderChatList();
+    if(name==="characters"){ try{ showCharSeg(_seg||"cast"); }catch(e){} }
+    if(name==="lore")renderLore(); if(name==="world")renderWorld(); if(name==="chats")renderChatList();
+  }
+  function showCharSeg(seg){
+    var panel=document.querySelector('[data-panel="characters"]'); if(!panel) return;
+    panel.querySelectorAll(".char-seg").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-seg")===seg); });
+    panel.querySelectorAll(".char-group").forEach(function(gp){ gp.style.display=(gp.getAttribute("data-seggrp")===seg)?"block":"none"; });
+    try{ if(seg==="cast")renderCast(); else if(seg==="npcs")renderNpc(); else if(seg==="you")renderYou(); }catch(e){}
   }
 
   /* ---------- look ---------- */
@@ -4171,9 +4189,11 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     var mm=g("imgStudioModal"); if(mm) mm.addEventListener("click",function(e){ if(e.target===mm) mm.classList.remove("show"); });
   })();
 
-/* ===== Build 95: version / what's-new ===== */
+/* ===== Build 97: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:97,t:"\uD83E\uDDF9 Cleaner Studio \u2014 Cast, NPCs & You are now one \u2018Characters\u2019 tab, the big button-grid home is gone, and your Studio opens straight to Chats"},
+      {b:96,t:"\uD83E\uDDED Fast navigation \u2014 a sticky bar at the top of your Studio to jump straight between Home / Chats / Cast / NPCs / Lore / World / You / Look / Tools / Settings (no more going back each time)"},
       {b:95,t:"\uD83D\uDD24 Every category now has picture presets \u2014 added 12 text/font styles (live \u2018Aa\u2019 previews) and 10 background-fizz styles"},
       {b:94,t:"\uD83C\uDFA8 Premium presets with previews \u2014 14 bubble, 12 avatar, 12 background & 10 layout presets, each shown as a picture card. New \u2018Avatars\u2019 tab in the Customize hub"},
       {b:93,t:"\uD83D\uDDBC\uFE0F Chat background from your photo gallery \u2014 pick a photo from your device, not just a URL (Customize \u2192 General \u2192 Chat background)"},
@@ -4551,6 +4571,28 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
     }
     gallery("mkTextPresets",TEXT,applyText,textPrev);
     gallery("mkFizzPresets",FIZZ,applyFizz,fizzPrev);
+  })();
+
+  /* ===== Build 96: persistent studio nav ===== */
+  (function(){
+    var nav=document.getElementById("stdnav");
+    if(!nav) return;
+    nav.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest(".navpill"):null;
+      if(!b) return;
+      var n=b.getAttribute("data-nav");
+      if(n==="home"){ switchTab("home"); } else if(n){ switchTab(n); }
+    });
+  })();
+
+  /* ===== Build 97: characters segments + tidy nav ===== */
+  (function(){
+    document.addEventListener("click", function(e){
+      var b=(e.target&&e.target.closest)?e.target.closest(".char-seg"):null;
+      if(!b) return;
+      var seg=b.getAttribute("data-seg");
+      try{ showCharSeg(seg); }catch(err){}
+    });
   })();
 
   applyLook(); applyLook2(); renderChat(); renderChatList(); updateDemoBanner(); try{ switchTab("home"); }catch(e){}
