@@ -935,7 +935,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v120</span>
+    <span class="ver" id="verTag">v121</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -1125,7 +1125,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">120</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">121</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1338,7 +1338,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">120</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">121</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1741,7 +1741,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="120"; /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
+  const BUILD="121";(function(){try{var _s=document.createElement("style");_s.id="b121css";_s.textContent='.oocnote{margin:10px auto;max-width:86%;background:rgba(232,207,134,.10);border:1px dashed #6a5a3a;border-radius:12px;padding:10px 14px;color:#d8c79a;font-style:italic;font-size:13.5px;line-height:1.5;text-align:center}.oocnote .olbl{display:block;font-style:normal;font-weight:700;letter-spacing:.6px;font-size:11px;color:#e8cf86;text-transform:uppercase;margin-bottom:4px}.gchat{max-width:80%;margin:10px 0;background:#12101a;border:1px solid #3a3350;border-radius:16px;padding:10px 12px;box-shadow:0 10px 28px -18px #000}.gchat .gchead{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a8fc0;margin:0 0 8px;font-weight:700}.gchat .gline{display:flex;gap:8px;padding:3px 0;font-size:13.5px;line-height:1.4}.gchat .gname{flex:0 0 auto;font-weight:700;color:#c8b3f0}.gchat .gmsg{color:#e7e2f2;white-space:pre-wrap;word-wrap:break-word}';(document.head||document.documentElement).appendChild(_s);}catch(e){}})(); /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1988,7 +1988,7 @@
   }
   function scrollBottom(){ requestAnimationFrame(()=>{ const c=$("#chat"); c.scrollTop=c.scrollHeight; }); }
 
-  function isBubbleMsg(m){ if(!m||m.warn) return false; if(m.role==="ai" && /^narrator$/i.test(m.speaker||"")) return false; if(m.role==="user" && m.text && m.text.trim().length>2 && m.text.trim()[0]==="*" && m.text.trim().slice(-1)==="*" && (m.text.match(/\*/g)||[]).length===2) return false; return true; }
+  function isBubbleMsg(m){ if(!m||m.warn) return false; if(m.role==="ooc") return false; if(m.chat===true) return false; if(m.role==="ai" && /^narrator$/i.test(m.speaker||"")) return false; if(m.role==="user" && m.text && m.text.trim().length>2 && m.text.trim()[0]==="*" && m.text.trim().slice(-1)==="*" && (m.text.match(/\*/g)||[]).length===2) return false; return true; }
   function sameDay(a,b){ if(!a||!b) return false; const d1=new Date(a),d2=new Date(b); return d1.getFullYear()===d2.getFullYear()&&d1.getMonth()===d2.getMonth()&&d1.getDate()===d2.getDate(); }
   function dayLabel(ts){ const d=new Date(ts),now=new Date(); const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()); const md=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const diff=Math.round((dd-md)/86400000); if(diff<=0)return "Today"; if(diff===1)return "Yesterday"; return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:d.getFullYear()!==now.getFullYear()?"numeric":undefined}); }
   function daySep(ts){ const d=document.createElement("div"); d.className="daysep"; d.textContent=dayLabel(ts); return d; }
@@ -2019,7 +2019,7 @@
     const ex=extractLoc(rawReply);
     if(!ex.text.trim()) return [];
     const segs=splitReply(th, ex.text, speaker);
-    const built=segs.map(s=>{ const o={role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}; if(ex.loc) o.loc=ex.loc; return o; });
+    const built=segs.map(s=>{ const o={role:"ai",text:s.text,speaker:s.speaker,id:uid("msg"),ts:Date.now()}; if(ex.loc) o.loc=ex.loc; if(s.chat) o.chat=true; return o; });
     if(typeof insertAt==="number") th.messages.splice(insertAt,0,...built);
     else built.forEach(b=>th.messages.push(b));
     return built;
@@ -2038,15 +2038,20 @@
       allowed["narrator"]=1; allowed["narration"]=1;
     }catch(e){ allowed=null; }
     const nameRe=/^\s*(?:\*\*|\*)?([@A-Za-z][A-Za-z0-9'’.\- ()]{0,42}?)(?:\*\*|\*)?\s*:\s*(?:\*\*)?\s*/;
-    const lines=text.split("\n"); const segs=[]; let cur=null;
+    const lines=text.split("\n"); const segs=[]; let cur=null; let _gcoll=false, _gbuf="";
     for(const line of lines){
+      var _gs=line.match(/^\s*\[\[\s*groupchat\s*\]\]\s*(.*)$/i);
+      if(_gs){ if(cur) segs.push(cur); cur=null; _gcoll=true; _gbuf=_gs[1]||""; continue; }
+      if(_gcoll && /^\s*\[\[\s*\/\s*groupchat\s*\]\]\s*$/i.test(line)){ _gcoll=false; segs.push({speaker:"Group Chat",chat:true,text:_gbuf.trim()}); _gbuf=""; continue; }
+      if(_gcoll){ _gbuf+=(_gbuf?"\n":"")+line; continue; }
       const m=line.match(nameRe); let matched=null, content=line;
       if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key]){ matched=idx[key]; content=line.replace(nameRe,""); } }
       if(matched){ if(cur) segs.push(cur); cur={speaker:matched,text:content}; }
       else { if(!cur) cur={speaker:fallback,text:line}; else cur.text+=(cur.text?"\n":"")+line; }
     }
+    if(_gcoll && _gbuf.trim()){ segs.push({speaker:"Group Chat",chat:true,text:_gbuf.trim()}); }
     if(cur) segs.push(cur);
-    let out=segs.map(s=>({speaker:s.speaker,text:String(s.text).trim()})).filter(s=>s.text.length>0);
+    let out=segs.map(s=>{ const o={speaker:s.speaker,text:String(s.text).trim()}; if(s.chat) o.chat=true; return o; }).filter(s=>s.text.length>0);
     if(!out.length) out=[{speaker:fallback,text:text.trim()}];
     return out;
   }
@@ -2137,6 +2142,8 @@
       n.innerHTML='<span class="nlabel">'+(activeUser(th)?esc(activeUser(th).chatName):"You")+'</span>'+md(m.text.trim().slice(1,-1));
       return n;
     }
+    if(m.role==="ooc"){ const w=document.createElement("div"); w.className="oocnote"; const lb=document.createElement("span"); lb.className="olbl"; lb.textContent="🎬 OOC note"; w.appendChild(lb); w.appendChild(document.createTextNode(String(m.text||""))); return w; }
+    if(m.chat===true){ var gc=document.createElement("div"); gc.className="gchat"; var gh=document.createElement("div"); gh.className="gchead"; gh.textContent="📱 SKZ GROUP CHAT"; gc.appendChild(gh); String(m.text||"").split("\n").forEach(function(ln){ if(!ln.trim())return; var row=document.createElement("div"); row.className="gline"; var ci=ln.indexOf(":"); if(ci>0&&ci<26){ var nm=document.createElement("span"); nm.className="gname"; nm.textContent=ln.slice(0,ci).trim(); var tx=document.createElement("span"); tx.className="gmsg"; tx.textContent=ln.slice(ci+1).trim(); row.appendChild(nm); row.appendChild(tx);} else { var tx2=document.createElement("span"); tx2.className="gmsg"; tx2.textContent=ln; row.appendChild(tx2);} gc.appendChild(row); }); return gc; }
     const r=resolve(th,m.speaker);
     if(!isUser && r.kind==="narrator"){
       const n=document.createElement("div"); n.className="narration";
@@ -2272,6 +2279,7 @@
     if(busy) return; const th=cur(); if(!th) return;
     const text=$("#input").value.trim(); if(!text) return;
     $("#input").value=""; $("#input").style.height="auto"; var _cbh=$("#chipBar"); if(_cbh) _cbh.style.display="none";
+    if(/^\s*[\(\[]*\s*ooc\b/i.test(text)){ th.messages.push({role:"ooc",speaker:"OOC",text:text,id:uid("msg"),ts:Date.now()}); th._oocInject=text; th.updatedAt=Date.now(); save(); renderChat(); playPop(); answer(th,""); return; }
     const u=activeUser(th);
     const msg={role:"user",text:text,speaker:(u?u.chatName:"You"),id:uid("msg"),ts:Date.now()};
     if(pendingReply){ msg.reply={name:pendingReply.name,text:pendingReply.text}; clearReply(); }
@@ -2434,6 +2442,7 @@
     }
     try{ th._summon=null; th._presentNames=null; }catch(e){}
     busy=false;
+    try{ delete th._oocInject; }catch(e){}
     try{ if(!(document.getElementById("input")&&document.getElementById("input").value.trim())) renderChips(CANNED_CHIPS); }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key){ condenseMemory(th).catch(()=>{}); } }catch(e){}
     try{ if(state.ui.provider!=="demo" && state.ui.key && th.autoBonds!==false){ autoBonds(th).catch(()=>{}); } }catch(e){}
@@ -2693,10 +2702,12 @@
     let sys=buildSystem(th,responder); if(extraSys) sys+="\n\n"+extraSys;
     const u0=activeUser(th); const uname=(u0&&u0.chatName)||"the user";
     const history=th.messages.slice(-18).map(m=>{
+      if(m.role==="ooc") return null;
       if(m.role==="user") return {role:"user",content:uname+": "+m.text};
+      if(m.chat===true) return {role:"assistant",content:"[private group chat] "+m.text};
       if(/^narrator$/i.test(m.speaker||"")) return {role:"assistant",content:"[Narration] "+m.text};
       return {role:"assistant",content:(m.speaker?m.speaker+": ":"")+m.text};
-    });
+    }).filter(Boolean);
     return await apiChat([{role:"system",content:sys}].concat(history),0.85);
   }
   function openingScene(th){
@@ -2825,6 +2836,10 @@
     if(Array.isArray(th.pins)&&th.pins.length){ const _pin=th.pins.map(function(x){return typeof x==="string"?x:(x&&x.text)||"";}).filter(Boolean); if(_pin.length) p+="\n\nPINNED CANON (the player marked these as unchangeable truth — NEVER contradict or forget them):\n- "+_pin.join("\n- "); }
     if(Array.isArray(th.openThreads)&&th.openThreads.length){ const _ot=th.openThreads.filter(function(x){ return x&&x.done!==true&&x.text; }).map(function(x){ return "- "+String(x.text); }); if(_ot.length) p+="\n\nOPEN THREADS (unresolved plot points — keep these simmering in the background; do NOT resolve them unless the player moves them forward):\n"+_ot.join("\n"); }
     if(th.director&&String(th.director).trim()) p+="\n\nDIRECTOR'S NOTES (obey every turn, they override defaults but not the pinned canon): "+String(th.director).trim();
+    p+="\n\nIDENTITY SECRECY (critical, obeys over everything): NONE of the eight (nor anyone except Yutu himself, Kang Nabi and Nabi's parents) knows, suspects, or may EVER realise that @yu2bunny / 'bunny' is the same person as (A) the boy whose rare scent wrecked them at the year-end festival, and (B) the boy Lee Know met in the library. They may notice a coincidence but must DISMISS it — they must NEVER connect these dots, hint at them, test him about them, or act on them, no matter how clever or suspicious they are. The identity stays fully hidden until Yutu reveals it himself, in character, by his own choice. If a member is about to figure it out, STOP and have them fail to connect it.";
+    p+="\n\nPACK DYNAMICS — ALONE & FLIRTY, AND GETTING CAUGHT: When two or more members are ALONE together (dorm, practice room, van, no cameras or strangers), they are openly flirty and tactile with each other — teasing, playful dominance and pressing boundaries (for example one pinning another to a wall, low teasing, hands, held eye contact). If someone approaches — a manager, staff, Division Head Baek — they either SNAP into a caught panic (freeze, go dead quiet, straighten up, invent a cover) OR CHOOSE TO RISK IT and keep going as silently as they can, hearts pounding, trying not to be caught. Play this as a live tension and let the choice exist; keep it consensual (their established secret dynamic) and non-explicit until the rules allow. NEVER write Yutu into these scenes unless he is physically present.";
+    p+="\n\nPRIVATE GROUP CHAT FORMAT: When the members text each other in their own private group chat (not out loud, and not to Yutu), wrap the whole exchange in [[groupchat]] ... [[/groupchat]] markers on their own lines, with one plain 'Name: message' per line and NO asterisk actions (it is texting). Put each exchange in its own block. It renders as a separate phone-chat bubble, so it is never confused with the room. @afterglow.8 always keeps its own separate plural-'we' gold bubbles.";
+    if(th._oocInject){ p+="\n\nOOC NOTE (temporary direction from the player for THIS reply only — follow it, but it is NOT story canon, is not spoken aloud, and will not persist): "+String(th._oocInject); }
     p+="\nRespond now, in character as "+whoName+".";
     return p;
   }
@@ -4610,6 +4625,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
 /* ===== Build 118: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:121,t:"🎬 OOC notes you can type right in the chat box (one-turn direction, not saved to Director's notes), 📱 a separate SKZ group-chat bubble, hard story rules so the eight can never guess Yutu's identity (only Yutu reveals it), and a flirty-when-alone / almost-caught pack dynamic."},
       {b:120,t:"@afterglow.8 bubble fix — replies now split correctly for @-prefixed account speakers (and any explicitly-labeled speaker), instead of collapsing the whole scene into one blob."},
       {b:119,t:"⚖️ Character priority & air time — Importance (Main/Secondary/Mute) and NPC priority now actually drive who speaks, plus a per-character Air-time weight field (blank = auto · 0 = silent · 10 = double). More accurate casting."},
       {b:118,t:"\uD83D\uDC64 Account view \u2014 see your Cloud Sync email plus a saved name/email/password (masked, with a \uD83D\uDC41 show/hide) in Settings \u2192 \uD83D\uDC64 Account"},
