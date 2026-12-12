@@ -935,7 +935,7 @@
     </div>
     <button class="icon-btn" id="renameBtn" aria-label="Rename chat" title="Rename this chat">✏️</button>
     <button class="icon-btn" id="focusBtn" aria-label="Focus mode" title="Focus mode — hide extras & widen the chat">⛶</button>
-    <span class="ver" id="verTag">v119</span>
+    <span class="ver" id="verTag">v120</span>
     <button class="icon-btn" id="settingsBtn" aria-label="Settings / API key">⚙️</button>
   </header>
   <div class="quickbar" id="quickbar">
@@ -1125,7 +1125,7 @@
       <div class="btn-row"><button class="btn soft" id="colorsBtn">🎨 Custom bubble &amp; text colors</button></div>
       <div class="field"><label>Send sound</label><select id="soundSel"><option value="on">On 🔔</option><option value="off">Off</option></select></div>
       <div class="btn-row"><button class="btn soft" id="clearChatBtn">🧹 Clear this chat's messages</button></div>
-      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">119</span> · tap to see what’s new</span></div>
+      <div class="hint" style="margin-top:10px;">Everything saves to this device automatically. 💾 Use <b>Export backup</b> to keep a copy.<br><span style="opacity:.6;">Build <span id="buildNum">120</span> · tap to see what’s new</span></div>
     </div>
   </div>
 </aside>
@@ -1338,7 +1338,7 @@
 <div class="modal" id="verModal">
   <div class="sheet" style="max-width:470px;">
     <h3>🫧 SodaPop Stories</h3>
-    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">119</span></div>
+    <div style="font-size:1.1em;font-weight:800;margin-bottom:2px;">Build <span id="verModalNum">120</span></div>
     <div class="hint" id="verModalState" style="margin-bottom:12px;"></div>
     <div class="sec-label" style="margin:6px 0;">🆕 What's new</div>
     <div id="verChangelog"></div>
@@ -1741,7 +1741,7 @@
   try{ var _gf=document.createElement("link"); _gf.rel="stylesheet"; _gf.href="https"+"://"+"fonts"+"."+"googleapis"+"."+"com/css2?family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap"; document.head.appendChild(_gf); }catch(_gfe){}
   const KEY="sodapop.v3";
   const BKEY="sodapop.backups";
-  const BUILD="119"; /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
+  const BUILD="120"; /* Build 118: Account view (#accountModal, Settings → accountBtn). Shows Cloud Sync email (sbUserEmail) if signed in; editable Display name/Email/Password stored in state.ui.account (on-device only); password masked with 👁 show/hide toggle. openAccount/saveAccount. B117 final fun group. B116 polaroid+stats. B115 stickers+bond+mood. B114 soda visual fun. B113 flavor tint+intensity. B112 soda world. B111 rain condensation. B110 realistic condensation. B109 sliders. B108 condense+fizzline. B107 Soda Fizz polish. B106 avatar+fill. B105 dup/restart. B104 confirm+lightbox. B103 ambient. B102 search all. B101 desktop dock. B100 quick bar. B99 rename+focus. B98 big editor. B97 Characters tab. */
   const uid=p=>(p||"x")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -2037,11 +2037,11 @@
       if(fallback) allowed[String(fallback).toLowerCase()]=1;
       allowed["narrator"]=1; allowed["narration"]=1;
     }catch(e){ allowed=null; }
-    const nameRe=/^\s*(?:\*\*|\*)?([A-Za-z][A-Za-z0-9'’.\- ()]{0,42}?)(?:\*\*|\*)?\s*:\s*(?:\*\*)?\s*/;
+    const nameRe=/^\s*(?:\*\*|\*)?([@A-Za-z][A-Za-z0-9'’.\- ()]{0,42}?)(?:\*\*|\*)?\s*:\s*(?:\*\*)?\s*/;
     const lines=text.split("\n"); const segs=[]; let cur=null;
     for(const line of lines){
       const m=line.match(nameRe); let matched=null, content=line;
-      if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key] && (!allowed || allowed[String(idx[key]).toLowerCase()])){ matched=idx[key]; content=line.replace(nameRe,""); } }
+      if(m){ const cand=m[1].trim(); const key=cand.toLowerCase(); if(idx[key]){ matched=idx[key]; content=line.replace(nameRe,""); } }
       if(matched){ if(cur) segs.push(cur); cur={speaker:matched,text:content}; }
       else { if(!cur) cur={speaker:fallback,text:line}; else cur.text+=(cur.text?"\n":"")+line; }
     }
@@ -4610,6 +4610,7 @@ function applyLook(){ document.documentElement.style.setProperty("--font-scale",
 /* ===== Build 118: version / what's-new ===== */
   (function(){
     var CHANGES=[
+      {b:120,t:"@afterglow.8 bubble fix — replies now split correctly for @-prefixed account speakers (and any explicitly-labeled speaker), instead of collapsing the whole scene into one blob."},
       {b:119,t:"⚖️ Character priority & air time — Importance (Main/Secondary/Mute) and NPC priority now actually drive who speaks, plus a per-character Air-time weight field (blank = auto · 0 = silent · 10 = double). More accurate casting."},
       {b:118,t:"\uD83D\uDC64 Account view \u2014 see your Cloud Sync email plus a saved name/email/password (masked, with a \uD83D\uDC41 show/hide) in Settings \u2192 \uD83D\uDC64 Account"},
       {b:117,t:"\uD83C\uDFB2 Scene starters, \uD83E\uDDF4 glass bars tinted to your flavour, \uD83C\uDFA8 custom flavour creator, \uD83D\uDC8D status dots & \uD83C\uDF79 per-chat flavours \u2014 the final batch!"},
